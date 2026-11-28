@@ -703,20 +703,23 @@ window.LiveStageCloud = (() => {
     if (fbReady && fbDb && currentUser?.mode === "firebase") {
       const [gSnap, iSnap] = await Promise.all([
         fbDb.collection("groups").where("members", "array-contains", myUid).get(),
-        fbDb.collection("group_invites").where("toUid", "==", myUid).where("status", "==", "pending").get(),
+        // Single-field query (avoids Firestore composite index requirement!)
+        fbDb.collection("group_invites").where("toUid", "==", myUid).get(),
       ]);
       const groups = [];
       for (const doc of gSnap.docs) {
         const g = { ...doc.data(), id: doc.id };
         const [sSnap, nSnap] = await Promise.all([
-          fbDb.collection("groups").doc(doc.id).collection("songs").get(),
-          fbDb.collection("groups").doc(doc.id).collection("notes").orderBy("createdAt", "desc").limit(40).get(),
+          fbDb.collection("groups").doc(doc.id).collection("songs").get().catch(() => ({ docs: [] })),
+          fbDb.collection("groups").doc(doc.id).collection("notes").get().catch(() => ({ docs: [] })),
         ]);
-        g.songs = sSnap.docs.map((d) => ({ ...d.data(), id: d.id }));
-        g.notes = nSnap.docs.map((d) => ({ ...d.data(), id: d.id }));
+        g.songs = sSnap.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        g.notes = nSnap.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 50);
         groups.push(g);
       }
-      const invites = iSnap.docs.map((d) => ({ ...d.data(), id: d.id }));
+      const invites = iSnap.docs
+        .map((d) => ({ ...d.data(), id: d.id }))
+        .filter((inv) => inv.status === "pending");
       return { groups, invites };
     }
     const soc = loadLocalSocial();

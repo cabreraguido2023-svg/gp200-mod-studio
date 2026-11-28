@@ -334,7 +334,7 @@
       font-family: ui-monospace, monospace; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .mkp-pill.active { background: var(--fg); color: var(--ink); border-color: var(--fg); }
-    select, input[type="text"], input[type="number"], input[type="url"], input[type="tel"] {
+    select, input[type="text"], input[type="number"], input[type="url"], input[type="tel"], input[type="email"], input[type="password"] {
       width: 100%; padding: 8px 10px; border-radius: var(--r-inner); background: var(--bg);
       color: var(--fg); border: 1px solid var(--s3); font-size: 13px; font-weight: 600;
     }
@@ -2571,7 +2571,11 @@
       PREFS: "gp200_mobile_prefs_v1",
     };
 
-    const HAS_ANDROID = typeof window.GP200Android === "object" && window.GP200Android !== null;
+    const ANDROID_BRIDGE = (typeof window.GP200Android === "object" && window.GP200Android !== null)
+      ? window.GP200Android
+      : ((typeof window.LiveStageAndroid === "object" && window.LiveStageAndroid !== null) ? window.LiveStageAndroid : null);
+    if (ANDROID_BRIDGE && !window.GP200Android) window.GP200Android = ANDROID_BRIDGE;
+    const HAS_ANDROID = ANDROID_BRIDGE !== null;
     const IS_STANDALONE = HAS_ANDROID || !!(window.__PC_SERVER__ && window.__PC_SERVER__.standalone) || location.protocol === "file:" || location.protocol === "content:";
     const IS_LIVE_STAGE_APP = Boolean(window.__LIVE_STAGE_STANDALONE__);
 
@@ -2830,35 +2834,41 @@
         }
         if (!HAS_ANDROID || M.otaBusy) {
           if (hint) hint.textContent = `Nube sincronizada (${repo} · ${rv.worshipPackCount || 507} temas cristianos).`;
+          if (manual) toast("✓ Repertorio sincronizado con GitHub");
           return;
         }
-        const lv = JSON.parse(window.GP200Android.getAppVersionInfo() || "{}");
+        const lv = JSON.parse(ANDROID_BRIDGE.getAppVersionInfo?.() || "{}");
         const curUi = lv.uiHash || window.__BUNDLED_UI_HASH__ || "";
-        const uiDiff = !!(rv.uiHash && curUi && rv.uiHash !== curUi);
+        const uiDiff = !!(rv.uiHash && rv.uiHash !== curUi);
         const remoteVc = Number(rv.apkVersionCode || 0);
         const localVc = Number(lv.versionCode || 0);
         const apkDiff = !!(remoteVc > 0 && localVc > 0 && remoteVc > localVc && rv.apkUrl);
-        if (uiDiff && M.prefs.autoUpdate !== false && !isUserBusyForReload() && typeof window.GP200Android.otaUpdateUiFromCloud === "function") {
-          M.otaBusy = true;
-          if (hint) hint.textContent = `Actualizando UI desde GitHub (${rv.uiHash})...`;
-          window.GP200Android.otaUpdateUiFromCloud(rawBase, rv.uiHash);
+        if (apkDiff && manual && typeof ANDROID_BRIDGE.otaInstallApkFromUrl === "function") {
+          const apkFull = /^https?:\/\//i.test(rv.apkUrl) ? rv.apkUrl : `${rawBase}/${String(rv.apkUrl).replace(/^\/+/, "")}`;
+          if (hint) hint.textContent = `Descargando APK v${rv.apkVersionName || remoteVc}...`;
+          toast(`Descargando APK v${rv.apkVersionName || remoteVc}...`);
+          ANDROID_BRIDGE.otaInstallApkFromUrl(apkFull, rv.apkHash || String(remoteVc));
           return;
         }
-        if (apkDiff && typeof window.GP200Android.otaInstallApkFromUrl === "function") {
+        if (uiDiff && (manual || (M.prefs.autoUpdate !== false && !isUserBusyForReload())) && typeof ANDROID_BRIDGE.otaUpdateUiFromCloud === "function") {
+          M.otaBusy = true;
+          if (hint) hint.textContent = `Actualizando UI desde GitHub (${rv.uiHash})...`;
+          if (manual) toast(`Actualizando a ${rv.uiHash}...`);
+          ANDROID_BRIDGE.otaUpdateUiFromCloud(rawBase, rv.uiHash);
+          return;
+        }
+        if (apkDiff && typeof ANDROID_BRIDGE.otaInstallApkFromUrl === "function") {
           const apkFull = /^https?:\/\//i.test(rv.apkUrl) ? rv.apkUrl : `${rawBase}/${String(rv.apkUrl).replace(/^\/+/, "")}`;
           rv.apkUrl = apkFull;
           if (hint) hint.textContent = `Nueva APK v${rv.apkVersionName || remoteVc} lista en la nube.`;
-          if (manual) {
-            window.GP200Android.otaInstallApkFromUrl(apkFull, rv.apkHash || String(remoteVc));
-          } else {
-            $("mOtaBanner").classList.remove("hidden");
-            $("mOtaBannerText").textContent = `Nueva APK v${rv.apkVersionName || remoteVc} en la nube`;
-            $("mBtnOtaBannerGo").dataset.otaKind = "cloud_apk";
-            M.cloudVer = rv;
-          }
+          $("mOtaBanner")?.classList.remove("hidden");
+          if ($("mOtaBannerText")) $("mOtaBannerText").textContent = `Nueva APK v${rv.apkVersionName || remoteVc} en la nube`;
+          if ($("mBtnOtaBannerGo")) $("mBtnOtaBannerGo").dataset.otaKind = "cloud_apk";
+          M.cloudVer = rv;
           return;
         }
-        if (hint) hint.textContent = `Al día con GitHub (${repo} · UI ${rv.uiHash || "—"}).`;
+        if (hint) hint.textContent = `Al día con GitHub (${repo} · v${rv.apkVersionName || lv.versionName || "1.0"} · UI ${rv.uiHash || "—"}).`;
+        if (manual) toast("✓ Ya tenés la última versión");
       } catch (e) {
         if (manual && hint) hint.textContent = `No se encontró ota-manifest.json en ${repo} (${e.message}).`;
       }
@@ -5553,10 +5563,13 @@ Bm    G    D    A`,
         return;
       }
 
-      filtered.forEach((s, idx) => {
+      const pageLimit = SB.songRenderLimit || 120;
+      const frag = document.createDocumentFragment();
+      filtered.slice(0, pageLimit).forEach((s, idx) => {
         const card = document.createElement("div");
-        card.className = `sb-song-card${s.gpSlot >= 0 ? " has-gp" : ""}${s.fav ? " is-fav" : ""}`;
-        const slotTxt = sbSlotLabel(s.gpSlot);
+        const hasGp = !IS_LIVE_STAGE_APP && s.gpSlot >= 0;
+        card.className = `sb-song-card${hasGp ? " has-gp" : ""}${s.fav ? " is-fav" : ""}`;
+        const slotTxt = hasGp ? sbSlotLabel(s.gpSlot) : "";
         const keyTxt = (s.key || "—").slice(0, 4);
         const showNum = Boolean(activeSlObj) || SB.setlistFilter.startsWith("tag:");
         card.innerHTML = `
@@ -5595,8 +5608,21 @@ Bm    G    D    A`,
           queueIds: SB.filteredIds,
           setlistName: activeSlObj ? activeSlObj.name : "",
         }));
-        listEl.appendChild(card);
+        frag.appendChild(card);
       });
+      listEl.appendChild(frag);
+      if (filtered.length > pageLimit) {
+        const moreBtn = document.createElement("button");
+        moreBtn.type = "button";
+        moreBtn.className = "btn btn-sm";
+        moreBtn.style.cssText = "width:100%;margin-top:4px;grid-column:1/-1;";
+        moreBtn.textContent = `Mostrar más canciones (quedan ${filtered.length - pageLimit})`;
+        moreBtn.addEventListener("click", () => {
+          SB.songRenderLimit = pageLimit + 140;
+          renderSongsList();
+        });
+        listEl.appendChild(moreBtn);
+      }
     }
 
     function openSongViewer(songId, opts = {}) {
@@ -7807,6 +7833,10 @@ Bm    G    D    A`,
         }
         $("mLsAuthForm")?.classList.toggle("hidden", isFb);
         $("mLsSignedInBar")?.classList.toggle("hidden", !isFb);
+        // Google blocks popup login inside Android file:// WebViews; keep Email+Password clean on APK
+        if (HAS_ANDROID || location.protocol === "file:") {
+          $("mLsGoogleInBtn")?.classList.add("hidden");
+        }
         if ($("mLsProfName")) $("mLsProfName").value = u.displayName || "";
         if ($("mLsProfHandle")) $("mLsProfHandle").value = u.username || "";
         if ($("mLsProfInst")) $("mLsProfInst").value = u.instrument || "Guitarra";
@@ -7838,12 +7868,14 @@ Bm    G    D    A`,
 
       async function refreshLiveStageHub() {
         renderLsAccount();
-        const [{ groups, invites }, { incoming, outgoing, friends }, shares, subs] = await Promise.all([
-          CL.listMyGroupsAndInvites(),
-          CL.listFriendRequestsAndFriends(),
-          CL.listDirectShares(),
-          CL.listCatalogSubmissions(),
+        const [grpRes, frRes, shares, subs] = await Promise.all([
+          CL.listMyGroupsAndInvites().catch((e) => { console.warn("groups err:", e); return { groups: [], invites: [] }; }),
+          CL.listFriendRequestsAndFriends().catch((e) => { console.warn("friends err:", e); return { incoming: [], outgoing: [], friends: [] }; }),
+          CL.listDirectShares().catch((e) => { console.warn("shares err:", e); return []; }),
+          CL.listCatalogSubmissions().catch((e) => { console.warn("subs err:", e); return []; }),
         ]);
+        const { groups, invites } = grpRes;
+        const { incoming, outgoing, friends } = frRes;
         lsGroups = groups; lsFriends = friends; lsOutReqs = outgoing;
 
         // Group invites
