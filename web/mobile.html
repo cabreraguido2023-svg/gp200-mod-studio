@@ -1162,6 +1162,93 @@
     .icon-btn .m-ico, .p-save-mini .m-ico { width: 17px; height: 17px; vertical-align: middle; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
     .select-opt > span:first-child { display: inline-flex; align-items: center; gap: 7px; }
+
+    /* ==================== LIVE STAGE FLOATING GLASSMORPHIC DESIGN (body.ls-skin) ==================== */
+    body.ls-skin .app {
+      max-width: 1120px; margin: 0 auto; position: relative;
+    }
+    body.ls-skin .hdr {
+      padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+      background: color-mix(in srgb, var(--s1) 94%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid color-mix(in srgb, var(--fg) 9%, transparent);
+    }
+    body.ls-skin .hdr-brand {
+      gap: 10px;
+    }
+    body.ls-skin .hdr-brand img {
+      width: 32px; height: 32px; border-radius: 10px;
+    }
+    body.ls-skin .ls-hdr-meta {
+      display: flex; flex-direction: column; min-width: 0; line-height: 1.15;
+    }
+    body.ls-skin .ls-hdr-title-row {
+      display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 15.5px; letter-spacing: -0.015em;
+    }
+    body.ls-skin .ls-hdr-badge {
+      font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: color-mix(in srgb, var(--accent, var(--amber)) 18%, transparent);
+      color: var(--accent, var(--amber));
+      border: 1px solid color-mix(in srgb, var(--accent, var(--amber)) 38%, transparent);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    body.ls-skin .ls-hdr-sub {
+      font-size: 11px; color: var(--grey); font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    body.ls-skin #mBtnTuner {
+      width: auto; padding: 0 11px; gap: 5px; border-radius: 11px;
+      font-size: 11.5px; font-weight: 800;
+    }
+    body.ls-skin #mBtnStyle {
+      border-radius: 11px;
+    }
+    body.ls-skin .main {
+      padding: 12px 13px calc(98px + env(safe-area-inset-bottom));
+    }
+    body.ls-skin .card,
+    body.ls-skin .sb-song-card,
+    body.ls-skin .sb-setlist-card {
+      border-radius: 15px;
+      border-color: color-mix(in srgb, var(--fg) 9%, transparent);
+    }
+    body.ls-skin .bnav {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: max(10px, env(safe-area-inset-bottom));
+      width: min(560px, calc(100% - 18px)); z-index: 45;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      padding: 6px; border-radius: 22px;
+      background: color-mix(in srgb, var(--s1) 92%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid color-mix(in srgb, var(--fg) 11%, transparent);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+    body.ls-skin .bnav button {
+      border-radius: 16px; padding: 8px 4px; min-height: 48px;
+      font-size: 10.5px; font-weight: 700; gap: 3px;
+      color: var(--grey); transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+    body.ls-skin .bnav button:active { transform: scale(0.95); }
+    body.ls-skin .bnav button.active {
+      background: color-mix(in srgb, var(--accent, var(--amber)) 18%, var(--s2));
+      color: var(--accent, var(--amber));
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, var(--amber)) 35%, transparent);
+    }
+    body.ls-skin .sb-fab {
+      bottom: calc(86px + env(safe-area-inset-bottom));
+      background: var(--accent, var(--amber));
+      color: #111111;
+      border-color: color-mix(in srgb, var(--accent, var(--amber)) 60%, #fff);
+    }
+    body.ls-skin .toast {
+      bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 860px) {
+      body.ls-skin #mSongsList {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
+      }
+    }
   </style>
 </head>
 <body data-theme="glyph-dark">
@@ -2461,18 +2548,18 @@
     const IS_LIVE_STAGE_APP = Boolean(window.__LIVE_STAGE_STANDALONE__);
 
     const THEMES = [
-      { id: "glyph-dark", name: "Glyph Dark", c: "#111111", dot: "#d71921" },
-      { id: "glyph-color", name: "Glyph Color", c: "#121212", dot: "#2563eb" },
-      { id: "glyph-light", name: "Glyph Light", c: "#e9e9e9", dot: "#111111" },
-      { id: "gp200-hw", name: "GP-200 HW", c: "#0b0d12", dot: "#38bdf8" },
-      { id: "line6-helix", name: "Line 6 Helix", c: "#111215", dot: "#f97316" },
-      { id: "nux-quicktone", name: "NUX QuickTone", c: "#0e1116", dot: "#10b981" },
-      { id: "neural-qc", name: "Quad Cortex", c: "#0a0c10", dot: "#00d4ff" },
-      { id: "boss-bts", name: "BOSS Tone", c: "#131417", dot: "#3b82f6" },
-      { id: "studio-amber", name: "Studio Amber", c: "#100c08", dot: "#f59e0b" },
-      { id: "cyber-neon", name: "Cyber Neon", c: "#070512", dot: "#ec4899" },
-      { id: "nord-frost", name: "Nord Frost", c: "#1d222b", dot: "#88c0d0" },
-      { id: "boutique-cream", name: "Boutique Cream", c: "#ece5d8", dot: "#c2410c" },
+      { id: "studio-amber", name: "Fuego de Altar", c: "#100c08", dot: "#f59e0b" },
+      { id: "glyph-dark", name: "Obsidiana Carmesí", c: "#111111", dot: "#d71921" },
+      { id: "glyph-color", name: "Cobalto Nocturno", c: "#121212", dot: "#2563eb" },
+      { id: "glyph-light", name: "Partitura Día", c: "#e9e9e9", dot: "#111111" },
+      { id: "gp200-hw", name: "Escenario Polar", c: "#0b0d12", dot: "#38bdf8" },
+      { id: "line6-helix", name: "Brasas del Vivo", c: "#111215", dot: "#f97316" },
+      { id: "nux-quicktone", name: "Consola Esmeralda", c: "#0e1116", dot: "#10b981" },
+      { id: "neural-qc", name: "Horizonte Neón", c: "#0a0c10", dot: "#00d4ff" },
+      { id: "boss-bts", name: "Acústica Índigo", c: "#131417", dot: "#3b82f6" },
+      { id: "cyber-neon", name: "Atmósfera Violeta", c: "#070512", dot: "#ec4899" },
+      { id: "nord-frost", name: "Bruma Nórdica", c: "#1d222b", dot: "#88c0d0" },
+      { id: "boutique-cream", name: "Pergamino Vintage", c: "#ece5d8", dot: "#c2410c" },
     ];
 
     const FAM_COLORS = {
@@ -2861,10 +2948,17 @@
     }, 950);
 
     function loadPrefs() {
+      let hasSavedTheme = false;
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE.PREFS) || "{}");
-        if (saved && typeof saved === "object") M.prefs = { ...M.prefs, ...saved };
+        if (saved && typeof saved === "object") {
+          hasSavedTheme = Boolean(saved.theme);
+          M.prefs = { ...M.prefs, ...saved };
+        }
       } catch (_) {}
+      if (IS_LIVE_STAGE_APP && !hasSavedTheme) {
+        M.prefs.theme = "studio-amber";
+      }
       applyPrefs();
     }
 
@@ -4573,9 +4667,27 @@
     }
 
     function applyLiveStageStandaloneMode() {
+      document.body.classList.add("ls-skin");
       document.title = "Live Stage · Cancionero & Banda de Alabanza";
-      const brandSpan = document.querySelector(".hdr-brand span");
-      if (brandSpan) brandSpan.textContent = "LIVE STAGE";
+      const brandEl = document.querySelector(".hdr-brand");
+      if (brandEl) {
+        const u = window.LiveStageCloud?.getUser?.();
+        const isFb = window.LiveStageCloud?.isFirebaseActive?.();
+        brandEl.innerHTML = `
+          <img src="icon.svg" alt="Live Stage" id="mLogoImg">
+          <div class="ls-hdr-meta">
+            <div class="ls-hdr-title-row">
+              <span>Live Stage</span>
+              <span class="ls-hdr-badge" id="mLsHdrBadge">${isFb ? "Nube" : "Local"}</span>
+            </div>
+            <span class="ls-hdr-sub" id="mLsHdrSub">@${esc(u?.username || "guido_stage")}</span>
+          </div>
+        `;
+      }
+      const tunerBtn = $("mBtnTuner");
+      if (tunerBtn) {
+        tunerBtn.innerHTML = `<svg class="m-ico" viewBox="0 0 24 24"><path d="M9 3v7a3 3 0 0 0 6 0V3"/><line x1="12" y1="13" x2="12" y2="21"/><line x1="9.5" y1="21" x2="14.5" y2="21"/></svg><span>Afinador</span>`;
+      }
       $("mConnPill")?.classList.add("hidden");
       $("mDsp")?.classList.add("hidden");
       $("mSvGpToggleBtn")?.classList.add("hidden");
@@ -4599,6 +4711,12 @@
       $("mLsStandaloneOtaCard")?.classList.remove("hidden");
       $("mLsCheckOtaBtn")?.addEventListener("click", () => checkCloudOtaUpdates(true));
       $("mLsBackupBtn")?.addEventListener("click", () => $("mBtnSongExportJson")?.click());
+      window.LiveStageCloud?.onEvent?.(() => {
+        const u = window.LiveStageCloud?.getUser?.();
+        const isFb = window.LiveStageCloud?.isFirebaseActive?.();
+        if ($("mLsHdrBadge")) $("mLsHdrBadge").textContent = isFb ? "Nube" : "Local";
+        if ($("mLsHdrSub")) $("mLsHdrSub").textContent = `@${u?.username || "guido_stage"}`;
+      });
 
       // Dedicated 5-tab Live Stage bottom dock (Canciones, Setlists, Acordes, Escalas, Banda ★)
       const bnav = document.querySelector(".bnav");
