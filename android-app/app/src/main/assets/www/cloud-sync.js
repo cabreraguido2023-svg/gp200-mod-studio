@@ -395,7 +395,7 @@ window.LiveStageCloud = (() => {
     emit("auth", currentUser);
   }
 
-  async function updateMyProfile({ displayName, username, instrument }) {
+  async function updateMyProfile({ displayName, username, instrument, photoData, avatarId }) {
     const cleanU = normHandle(username || currentUser?.username || "musico");
     if (cleanU.length < 3) throw new Error("El @usuario debe tener al menos 3 caracteres (letras, números, _ o .).");
     const patch = {
@@ -404,6 +404,8 @@ window.LiveStageCloud = (() => {
       usernameLower: cleanU.toLowerCase(),
       instrument: String(instrument || "Guitarra").trim().slice(0, 32),
     };
+    if (photoData !== undefined) patch.photoData = String(photoData || "");
+    if (avatarId !== undefined) patch.avatarId = String(avatarId || "");
     currentUser = { ...(currentUser || loadProfileLocal()), ...patch };
     localStorage.setItem(LS.PROFILE, JSON.stringify(currentUser));
     if (fbReady && fbDb && currentUser.mode === "firebase") {
@@ -843,15 +845,25 @@ window.LiveStageCloud = (() => {
     }
   }
 
-  async function postGroupNote(groupId, text) {
-    const clean = String(text || "").trim();
-    if (!clean) return null;
+  async function postGroupNote(groupId, textOrPayload) {
+    const isObj = textOrPayload && typeof textOrPayload === "object";
+    const rawText = isObj ? String(textOrPayload.text || "") : String(textOrPayload || "");
+    const clean = rawText.trim();
+    if (!isObj && !clean) return null;
     const note = {
       id: "gn_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
       authorUid: currentUser?.uid || "local_me",
       author: currentUser?.username || "guido_stage",
       authorName: currentUser?.displayName || "Guido",
-      text: clean.slice(0, 500),
+      authorPhoto: currentUser?.photoData || currentUser?.photoURL || "",
+      authorAvatar: currentUser?.avatarId || "",
+      type: isObj ? (textOrPayload.type || "text") : "text",
+      text: clean.slice(0, 24000),
+      song: isObj && textOrPayload.song ? textOrPayload.song : null,
+      event: isObj && textOrPayload.event ? textOrPayload.event : null,
+      poll: isObj && textOrPayload.poll ? textOrPayload.poll : null,
+      replyTo: isObj && textOrPayload.replyTo ? textOrPayload.replyTo : null,
+      reactions: {},
       createdAt: Date.now(),
     };
     if (fbReady && fbDb && currentUser?.mode === "firebase") {
@@ -866,6 +878,141 @@ window.LiveStageCloud = (() => {
       saveLocalSocial(soc);
     }
     return note;
+  }
+
+  async function toggleGroupReaction(groupId, msgId, reactionKey) {
+    const myU = currentUser?.username || "guido_stage";
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      const ref = fbDb.collection("groups").doc(groupId).collection("notes").doc(msgId);
+      const snap = await ref.get();
+      if (!snap.exists) return;
+      const cur = snap.data().reactions || {};
+      const arr = Array.isArray(cur[reactionKey]) ? [...cur[reactionKey]] : [];
+      const idx = arr.indexOf(myU);
+      if (idx >= 0) arr.splice(idx, 1); else arr.push(myU);
+      cur[reactionKey] = arr;
+      await ref.update({ reactions: cur });
+      return;
+    }
+    const soc = loadLocalSocial();
+    const g = soc.groups.find((x) => x.id === groupId);
+    const m = g?.notes?.find((x) => x.id === msgId);
+    if (m) {
+      m.reactions = m.reactions || {};
+      const arr = Array.isArray(m.reactions[reactionKey]) ? [...m.reactions[reactionKey]] : [];
+      const idx = arr.indexOf(myU);
+      if (idx >= 0) arr.splice(idx, 1); else arr.push(myU);
+      m.reactions[reactionKey] = arr;
+      saveLocalSocial(soc);
+    }
+  }
+
+  async function voteGroupPoll(groupId, msgId, optIdx) {
+    const myU = currentUser?.username || "guido_stage";
+    const applyVote = (poll) => {
+      if (!poll || !Array.isArray(poll.opts)) return poll;
+      poll.votes = poll.votes && typeof poll.votes === "object" ? { ...poll.votes } : {};
+      poll.votes[myU] = Number(optIdx);
+      return poll;
+    };
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      const ref = fbDb.collection("groups").doc(groupId).collection("notes").doc(msgId);
+      const snap = await ref.get();
+      if (!snap.exists) return;
+      const d = snap.data();
+      if (d.poll) await ref.update({ poll: applyVote(d.poll) });
+      return;
+    }
+    const soc = loadLocalSocial();
+    const g = soc.groups.find((x) => x.id === groupId);
+    const m = g?.notes?.find((x) => x.id === msgId);
+    if (m?.poll) {
+      m.poll = applyVote(m.poll);
+      saveLocalSocial(soc);
+    }
+  }
+
+  /* ---------------- 1-TO-1 PRIVATE DIRECT CHATS (TELEGRAM / WHATSAPP ENGINE) ---------------- */
+  function getDmChatId(uidA, uidB) {
+    return [String(uidA || "local_me"), String(uidB || "friend")].sort().join("__");
+  }
+
+  async function listDirectMessages(friendUid) {
+    const myUid = currentUser?.uid || "local_me";
+    const cid = getDmChatId(myUid, friendUid);
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      const snap = await fbDb.collection("direct_chats").doc(cid).collection("messages").get().catch(() => ({ docs: [] }));
+      return snap.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).slice(-80);
+    }
+    const key = "ls_dm_" + cid;
+    try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) { return []; }
+  }
+
+  async function sendDirectMessage(friend, payload) {
+    const myUid = currentUser?.uid || "local_me";
+    const cid = getDmChatId(myUid, friend.uid);
+    const isObj = payload && typeof payload === "object";
+    const msg = {
+      id: "dm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+      authorUid: myUid,
+      author: currentUser?.username || "guido_stage",
+      authorName: currentUser?.displayName || "Guido",
+      authorPhoto: currentUser?.photoData || currentUser?.photoURL || "",
+      authorAvatar: currentUser?.avatarId || "",
+      toUid: friend.uid,
+      type: isObj ? (payload.type || "text") : "text",
+      text: String(isObj ? (payload.text || "") : (payload || "")).trim().slice(0, 24000),
+      song: isObj && payload.song ? payload.song : null,
+      event: isObj && payload.event ? payload.event : null,
+      replyTo: isObj && payload.replyTo ? payload.replyTo : null,
+      reactions: {},
+      createdAt: Date.now(),
+    };
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await fbDb.collection("direct_chats").doc(cid).set({
+        members: [myUid, friend.uid],
+        updatedAt: Date.now(),
+        lastText: msg.type === "song" ? `Canción: ${msg.song?.title || ""}` : msg.text.slice(0, 90),
+      }, { merge: true });
+      await fbDb.collection("direct_chats").doc(cid).collection("messages").doc(msg.id).set(msg);
+      return msg;
+    }
+    const key = "ls_dm_" + cid;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) {}
+    list.push(msg);
+    localStorage.setItem(key, JSON.stringify(list.slice(-80)));
+    return msg;
+  }
+
+  async function toggleDirectReaction(friendUid, msgId, reactionKey) {
+    const myUid = currentUser?.uid || "local_me";
+    const myU = currentUser?.username || "guido_stage";
+    const cid = getDmChatId(myUid, friendUid);
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      const ref = fbDb.collection("direct_chats").doc(cid).collection("messages").doc(msgId);
+      const snap = await ref.get();
+      if (!snap.exists) return;
+      const cur = snap.data().reactions || {};
+      const arr = Array.isArray(cur[reactionKey]) ? [...cur[reactionKey]] : [];
+      const idx = arr.indexOf(myU);
+      if (idx >= 0) arr.splice(idx, 1); else arr.push(myU);
+      cur[reactionKey] = arr;
+      await ref.update({ reactions: cur });
+      return;
+    }
+    const key = "ls_dm_" + cid;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) {}
+    const m = list.find((x) => x.id === msgId);
+    if (m) {
+      m.reactions = m.reactions || {};
+      const arr = Array.isArray(m.reactions[reactionKey]) ? [...m.reactions[reactionKey]] : [];
+      const idx = arr.indexOf(myU);
+      if (idx >= 0) arr.splice(idx, 1); else arr.push(myU);
+      m.reactions[reactionKey] = arr;
+      localStorage.setItem(key, JSON.stringify(list));
+    }
   }
 
   async function addSongToGroup(groupId, song, note = "") {
@@ -918,6 +1065,7 @@ window.LiveStageCloud = (() => {
     searchUsers, listFriendRequestsAndFriends, sendFriendRequest, respondFriendRequest,
     shareSongWithFriend, listDirectShares, dismissDirectShare,
     listMyGroupsAndInvites, createGroup, joinGroupByCode, inviteUserToGroup, respondGroupInvite,
-    postGroupNote, addSongToGroup, removeSongFromGroup,
+    postGroupNote, toggleGroupReaction, voteGroupPoll, addSongToGroup, removeSongFromGroup,
+    listDirectMessages, sendDirectMessage, toggleDirectReaction,
   };
 })();
