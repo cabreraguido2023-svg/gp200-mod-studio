@@ -2513,12 +2513,19 @@
     async function syncCloudWorshipPack(rawBase, targetVer = "") {
       try {
         const curVer = localStorage.getItem("gp200_worship_pack_ver") || "";
-        if (targetVer && curVer === targetVer) return 0;
+        // Always self-heal any non-object entries in SB.setlists
+        if (typeof SB !== "undefined" && Array.isArray(SB.setlists)) {
+          const cleanSl = SB.setlists.filter((sl) => sl && typeof sl === "object" && typeof sl.name === "string");
+          if (cleanSl.length !== SB.setlists.length) {
+            SB.setlists = cleanSl;
+            if (typeof persistSetlists === "function") persistSetlists();
+          }
+        }
+        if (targetVer && curVer === targetVer && typeof SB !== "undefined" && (SB.songs || []).length >= 200) return 0;
         const resp = await fetch(`${rawBase}/web/worship-pack.json?t=${Date.now()}`, { cache: "no-store" });
         if (!resp.ok) return 0;
         const pack = await resp.json();
         if (!pack || !Array.isArray(pack.songs) || !pack.songs.length) return 0;
-        if (curVer && pack.version && curVer === pack.version) return 0;
         const normT = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
         const existing = new Set((SB.songs || []).map((s) => normT(s.title)));
         let added = 0;
@@ -2529,19 +2536,13 @@
           existing.add(k);
           added++;
         }
-        if (Array.isArray(pack.setlists)) {
-          SB.setlists = SB.setlists || [];
-          for (const sl of pack.setlists) {
-            if (sl && !SB.setlists.includes(sl)) SB.setlists.push(sl);
-          }
-        }
         if (added > 0) {
-          persistSongbook();
-          if (typeof renderSongbookList === "function") renderSongbookList();
-          if (typeof renderSetlistChips === "function") renderSetlistChips();
+          if (typeof persistSongbook === "function") persistSongbook();
+          if (typeof renderSongsList === "function") renderSongsList();
+          if (typeof renderSetlists === "function") renderSetlists();
           toast(`✓ Repertorio sincronizado (+${added} canciones cristianas verificadas)`);
         }
-        if (pack.version) localStorage.setItem("gp200_worship_pack_ver", pack.version);
+        if (pack.version) localStorage.setItem("gp200_worship_pack_ver", targetVer || pack.version);
         return added;
       } catch (_) {
         return 0;
@@ -2656,8 +2657,15 @@
         if (repoInp) localStorage.setItem("gp200_cloud_ota_repo", repoInp.value.trim());
         checkCloudOtaUpdates(true);
       });
-      // Automatic cloud check on startup when PC isn't reachable (zero-PC updates!)
-      setTimeout(() => { if (!isPcConnected()) checkCloudOtaUpdates(false); }, 3200);
+      // Always sync cloud worship pack + check cloud OTA when PC isn't connected
+      setTimeout(() => {
+        if (!isPcConnected()) {
+          checkCloudOtaUpdates(false);
+        } else {
+          const repo = (localStorage.getItem("gp200_cloud_ota_repo") || DEFAULT_CLOUD_OTA_REPO).trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
+          if (repo && repo.includes("/")) syncCloudWorshipPack(`https://raw.githubusercontent.com/${repo}/main`, "").catch(() => {});
+        }
+      }, 2200);
     }
     setTimeout(initMobileFsColorsAndCloudOta, 0);
 
@@ -4924,7 +4932,9 @@ Bm    G    D    A`,
       try {
         const rawSl = JSON.parse(localStorage.getItem(STORAGE.SETLISTS) || "null");
         if (Array.isArray(rawSl)) {
-          SB.setlists = rawSl;
+          const cleanSl = rawSl.filter((sl) => sl && typeof sl === "object" && typeof sl.name === "string");
+          SB.setlists = cleanSl;
+          if (cleanSl.length !== rawSl.length) persistSetlists();
         } else {
           SB.setlists = SB.songs.length ? [{ id: "sl_show_1", name: "Show en Vivo", songIds: [SB.songs[0].id] }] : [];
           persistSetlists();
@@ -5127,14 +5137,15 @@ Bm    G    D    A`,
 
       $("mBtnSongSort").textContent = SORT_LABELS[SB.sortMode] || "↕ A–Z";
 
-      const activeSlObj = SB.setlists.find((x) => `sl:${x.id}` === SB.setlistFilter);
+      const safeSetlists = (SB.setlists || []).filter((sl) => sl && typeof sl === "object" && typeof sl.name === "string");
+      const activeSlObj = safeSetlists.find((x) => `sl:${x.id}` === SB.setlistFilter);
       const tagSetlists = Array.from(new Set(SB.songs.map((s) => (s.setlist || "").trim()).filter(Boolean))).sort();
       const chipDefs = [
         { id: "__ALL__", label: `Todas (${SB.songs.length})` },
         { id: "__FAV__", label: `★ Favoritas (${SB.songs.filter((s) => s.fav).length})` },
-        ...SB.setlists.map((sl) => ({ id: `sl:${sl.id}`, label: sl.name })),
+        ...safeSetlists.map((sl) => ({ id: `sl:${sl.id}`, label: sl.name })),
         ...tagSetlists
-          .filter((t) => !SB.setlists.some((sl) => sl.name.toLowerCase() === t.toLowerCase()))
+          .filter((t) => !safeSetlists.some((sl) => sl.name.toLowerCase() === t.toLowerCase()))
           .map((t) => ({ id: `tag:${t}`, label: t })),
       ];
       chipsEl.innerHTML = "";
