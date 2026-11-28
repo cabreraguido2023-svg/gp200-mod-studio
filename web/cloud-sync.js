@@ -642,6 +642,41 @@ window.LiveStageCloud = (() => {
     return matchAndRank(soc.directory || []);
   }
 
+  const _userProfileCache = new Map();
+  async function hydrateUserProfiles(uids) {
+    const clean = Array.from(new Set((uids || []).filter((u) => u && u !== "local_me")));
+    const result = new Map();
+    if (!clean.length) return result;
+    const now = Date.now();
+    const missing = [];
+    for (const uid of clean) {
+      const hit = _userProfileCache.get(uid);
+      if (hit && now - hit.ts < 120000) result.set(uid, hit.data);
+      else missing.push(uid);
+    }
+    if (missing.length) {
+      if (fbReady && fbDb && currentUser?.mode === "firebase") {
+        await Promise.all(missing.map(async (uid) => {
+          try {
+            const snap = await fbDb.collection("users").doc(uid).get();
+            if (snap.exists) {
+              const d = { ...snap.data(), uid };
+              _userProfileCache.set(uid, { ts: now, data: d });
+              result.set(uid, d);
+            }
+          } catch (_) {}
+        }));
+      } else {
+        const dir = loadLocalSocial().directory || [];
+        for (const uid of missing) {
+          const d = dir.find((x) => x.uid === uid);
+          if (d) { _userProfileCache.set(uid, { ts: now, data: d }); result.set(uid, d); }
+        }
+      }
+    }
+    return result;
+  }
+
   async function listFriendRequestsAndFriends() {
     const myUid = currentUser?.uid || "local_me";
     let all = [];
@@ -654,16 +689,38 @@ window.LiveStageCloud = (() => {
     } else {
       all = loadLocalSocial().friendRequests;
     }
-    const incoming = all.filter((r) => r.toUid === myUid && r.status === "pending");
-    const outgoing = all.filter((r) => r.fromUid === myUid && r.status === "pending");
+    const uidsToHydrate = all.map((r) => (r.fromUid !== myUid ? r.fromUid : r.toUid)).filter(Boolean);
+    const profiles = await hydrateUserProfiles(uidsToHydrate);
+
+    const incoming = all.filter((r) => r.toUid === myUid && r.status === "pending").map((r) => {
+      const p = profiles.get(r.fromUid);
+      return {
+        ...r,
+        fromName: p?.displayName || r.fromName,
+        fromUsername: p?.username || r.fromUsername,
+        fromPhoto: p?.photoURL || p?.photoData || r.fromPhoto || "",
+      };
+    });
+    const outgoing = all.filter((r) => r.fromUid === myUid && r.status === "pending").map((r) => {
+      const p = profiles.get(r.toUid);
+      return {
+        ...r,
+        toName: p?.displayName || r.toName,
+        toUsername: p?.username || r.toUsername,
+        toPhoto: p?.photoURL || p?.photoData || r.toPhoto || "",
+      };
+    });
     const friends = all.filter((r) => r.status === "accepted").map((r) => {
       const otherIsFrom = r.fromUid !== myUid;
+      const uid = otherIsFrom ? r.fromUid : r.toUid;
+      const p = profiles.get(uid);
       return {
         reqId: r.id,
-        uid: otherIsFrom ? r.fromUid : r.toUid,
-        username: otherIsFrom ? r.fromUsername : r.toUsername,
-        displayName: otherIsFrom ? r.fromName : (r.toName || r.toUsername),
-        photoURL: otherIsFrom ? (r.fromPhoto || "") : (r.toPhoto || ""),
+        uid,
+        username: p?.username || (otherIsFrom ? r.fromUsername : r.toUsername),
+        displayName: p?.displayName || (otherIsFrom ? r.fromName : (r.toName || r.toUsername)),
+        instrument: p?.instrument || "",
+        photoURL: p?.photoURL || p?.photoData || (otherIsFrom ? (r.fromPhoto || "") : (r.toPhoto || "")),
       };
     });
     return { incoming, outgoing, friends };
@@ -693,7 +750,14 @@ window.LiveStageCloud = (() => {
 
   async function respondFriendRequest(reqId, accept) {
     if (fbReady && fbDb && currentUser?.mode === "firebase") {
-      if (accept) await fbDb.collection("friend_requests").doc(reqId).update({ status: "accepted", acceptedAt: Date.now() });
+      if (accept) {
+        const myPhoto = currentUser?.photoURL || currentUser?.photoData || "";
+        await fbDb.collection("friend_requests").doc(reqId).update({
+          status: "accepted",
+          acceptedAt: Date.now(),
+          ...(myPhoto ? { toPhoto: myPhoto } : {}),
+        });
+      }
       else await fbDb.collection("friend_requests").doc(reqId).delete();
       return;
     }
@@ -828,6 +892,37 @@ window.LiveStageCloud = (() => {
         const byUid = new Map();
         [...existing, ...fromInv].forEach((r) => { if (r?.uid) byUid.set(r.uid, r); });
         g.pendingRequests = Array.from(byUid.values());
+      });
+      // Hydrate fresh profile photos for all group members & pending join requests
+      const allGrpUids = [];
+      groups.forEach((g) => {
+        (g.members || []).forEach((u) => allGrpUids.push(u));
+        (g.pendingRequests || []).forEach((r) => { if (r?.uid) allGrpUids.push(r.uid); });
+      });
+      const grpProfiles = await hydrateUserProfiles(allGrpUids);
+      groups.forEach((g) => {
+        if (!g.memberInfo || typeof g.memberInfo !== "object") g.memberInfo = {};
+        (g.members || []).forEach((u) => {
+          const p = grpProfiles.get(u);
+          if (p) {
+            g.memberInfo[u] = {
+              ...(g.memberInfo[u] || {}),
+              displayName: p.displayName || g.memberInfo[u]?.displayName || p.username || "Músico",
+              username: p.username || g.memberInfo[u]?.username || "musico",
+              instrument: p.instrument || g.memberInfo[u]?.instrument || "",
+              photoURL: p.photoURL || p.photoData || g.memberInfo[u]?.photoURL || "",
+            };
+          } else if (u === myUid && currentUser) {
+            g.memberInfo[u] = {
+              ...(g.memberInfo[u] || {}),
+              photoURL: currentUser.photoURL || currentUser.photoData || g.memberInfo[u]?.photoURL || "",
+            };
+          }
+        });
+        (g.pendingRequests || []).forEach((r) => {
+          const p = grpProfiles.get(r.uid);
+          if (p) r.photoURL = p.photoURL || p.photoData || r.photoURL || "";
+        });
       });
       return { groups, invites };
     }
