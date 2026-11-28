@@ -1028,14 +1028,14 @@ window.SongbookEngine = (() => {
 
   function renderChordSvg(symbol, voicingIdx = 0, opts = {}) {
     const voicings = Array.isArray(opts.voicings) ? opts.voicings : getChordVoicings(symbol);
-    const v = opts.voicing || voicings[voicingIdx] || voicings[0];
+    const v = opts.voicing || (voicingIdx && typeof voicingIdx === "object" && Array.isArray(voicingIdx.f) ? voicingIdx : (voicings[voicingIdx] || voicings[0]));
     const compact = !!opts.compact;
     const showNotesInDots = !!opts.showNotes;
     const leftHanded = !!opts.leftHanded;
     // Voicings are defined in standard chord-shape coordinates so notes always match the chord symbol
     const midiBase = TUNING;
-    const w = compact ? 88 : 196;
-    const h = compact ? 104 : 226;
+    const w = Number(opts.width) || (compact ? 88 : 196);
+    const h = Number(opts.height) || (compact ? 104 : 226);
     if (!v) {
       return `<svg viewBox="0 0 132 152" width="${w}" height="${h}"><text x="66" y="76" text-anchor="middle" dominant-baseline="central" fill="var(--grey)" font-size="11">${escHtml(symbol)}</text></svg>`;
     }
@@ -1193,7 +1193,7 @@ window.SongbookEngine = (() => {
 
   function strumChord(symbol, voicingIdx = 0, opts = {}) {
     const voicings = Array.isArray(opts.voicings) ? opts.voicings : getChordVoicings(symbol);
-    const v = opts.voicing || voicings[voicingIdx] || voicings[0];
+    const v = opts.voicing || (voicingIdx && typeof voicingIdx === "object" && Array.isArray(voicingIdx.f) ? voicingIdx : (voicings[voicingIdx] || voicings[0]));
     if (!v) return;
     try {
       const ctx = getAudioCtx();
@@ -1491,6 +1491,10 @@ window.SongbookEngine = (() => {
   }
 
   function renderScaleFretboardSvg(rootPc, scaleId, opts = {}) {
+    if (typeof rootPc === "string") {
+      const pc = noteToPc(rootPc);
+      rootPc = pc >= 0 ? pc : 0;
+    }
     const def = getScaleDef(scaleId);
     const useFlats = !!opts.useFlats;
     const showIntervals = !!opts.showIntervals;
@@ -1561,7 +1565,8 @@ window.SongbookEngine = (() => {
       svg += `<text x="${showOpen ? 10 : 12}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="var(--grey)">${strNames[row]}</text>`;
     }
 
-    // Scale notes
+    // Scale notes (clickable exact MIDI pitch!)
+    const gOpenMidi = [40, 45, 50, 55, 59, 64];
     for (let row = 0; row < 6; row++) {
       const strIdx = 5 - row; // 5=high e, 0=low E
       const y = topPad + row * stringGap;
@@ -1573,6 +1578,7 @@ window.SongbookEngine = (() => {
         const isRoot = iv === 0;
         const isBlue = scaleId === "blues" && iv === blueTone;
         const isKeyTone = !isRoot && !isBlue && chordTones.has(iv);
+        const midi = gOpenMidi[strIdx] + f;
 
         const cx = f === 0 ? (leftPad - 13) : (leftPad + (f - firstFretNum + 0.5) * fretW);
         const fill = isRoot ? "var(--sb-root-color, #d71921)" : (isBlue ? "var(--sb-dom-color, #38bdf8)" : (isKeyTone ? "var(--sb-key-color, #fbbf24)" : "var(--fg)"));
@@ -1581,8 +1587,10 @@ window.SongbookEngine = (() => {
         const label = showIntervals ? mapIv.get(iv) : pcToNote(pc, useFlats);
         const fs = label.length >= 2 ? 7.6 : 9.4;
 
+        svg += `<g class="ls-pkey" data-midi="${midi}" style="cursor:pointer;">`;
         svg += `<circle cx="${cx.toFixed(1)}" cy="${y}" r="${r}" fill="${fill}"${f === 0 ? ` stroke="var(--bg)" stroke-width="1.2"` : ""}/>`;
         svg += `<text x="${cx.toFixed(1)}" y="${y}" dy="0.3" text-anchor="middle" dominant-baseline="central" font-family="ui-monospace, monospace" font-size="${fs}" font-weight="900" fill="${txtFill}">${label}</text>`;
+        svg += `</g>`;
       }
     }
 
@@ -1591,6 +1599,10 @@ window.SongbookEngine = (() => {
   }
 
   function playScaleAudio(rootPc, scaleId) {
+    if (typeof rootPc === "string") {
+      const pc = noteToPc(rootPc);
+      rootPc = pc >= 0 ? pc : 0;
+    }
     const def = getScaleDef(scaleId);
     try {
       const ctx = getAudioCtx();
@@ -2155,9 +2167,405 @@ window.SongbookEngine = (() => {
     };
   }
 
+  /* ==================== MULTI-INSTRUMENT CHORDS & SCALES (PIANO, GUITAR, BASS, UKULELE, CHARANGO) ==================== */
+  const MUSIC_INSTRUMENTS = [
+    { id: "guitar",   name: "Guitarra (6c)",  short: "Guitarra", kind: "fretted", strings: [40, 45, 50, 55, 59, 64], labels: ["E", "A", "D", "G", "B", "e"] },
+    { id: "piano",    name: "Piano / Teclado", short: "Piano",    kind: "piano",   strings: [], labels: [] },
+    { id: "bass",     name: "Bajo (4c)",      short: "Bajo",     kind: "fretted", strings: [28, 33, 38, 43], labels: ["E", "A", "D", "G"] },
+    { id: "ukulele",  name: "Ukelele (GCEA)", short: "Ukelele",  kind: "fretted", strings: [67, 60, 64, 69], labels: ["G", "C", "E", "A"] },
+    { id: "charango", name: "Charango (5c)",  short: "Charango", kind: "fretted", strings: [67, 72, 76, 69, 76], labels: ["G", "C", "E", "A", "E"] },
+  ];
+
+  function _resolveChordPcs(symbol) {
+    const p = parseChord(symbol);
+    if (!p) return { rootPc: 0, bassPc: -1, pcs: [0, 4, 7], intervals: [0, 4, 7], useFlats: false };
+    const th = getChordTheory(symbol);
+    const pcs = [];
+    const seen = new Set();
+    const notes = th?.notes || [p.root];
+    for (const n of notes) {
+      const pc = noteToPc(n);
+      if (pc >= 0 && !seen.has(pc)) { seen.add(pc); pcs.push(pc); }
+    }
+    if (!pcs.length) pcs.push(p.rootPc, (p.rootPc + 4) % 12, (p.rootPc + 7) % 12);
+    const bassPc = p.bass ? noteToPc(p.bass) : -1;
+    const intervals = pcs.map((pc) => (pc - p.rootPc + 12) % 12);
+    return { rootPc: p.rootPc, bassPc, pcs, intervals, useFlats: shouldUseFlats(p.root) };
+  }
+
+  function playNoteMidi(midi, timbre = "piano", startDelay = 0, dur = 1.25) {
+    try {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + startDelay;
+      const freq = 440 * Math.pow(2, (midi - 69) / 12);
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const filt = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      if (timbre === "piano") {
+        osc1.type = "triangle"; osc1.frequency.setValueAtTime(freq, now);
+        osc2.type = "sine"; osc2.frequency.setValueAtTime(freq * 2, now);
+        filt.type = "lowpass"; filt.frequency.setValueAtTime(Math.min(5200, freq * 6), now);
+        filt.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.6), now + dur);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      } else if (timbre === "bass") {
+        osc1.type = "triangle"; osc1.frequency.setValueAtTime(freq, now);
+        osc2.type = "sine"; osc2.frequency.setValueAtTime(freq * 0.5, now);
+        filt.type = "lowpass"; filt.frequency.setValueAtTime(680, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.28, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      } else {
+        osc1.type = "triangle"; osc1.frequency.setValueAtTime(freq, now);
+        osc2.type = "sawtooth"; osc2.frequency.setValueAtTime(freq, now);
+        filt.type = "lowpass"; filt.frequency.setValueAtTime(timbre === "ukulele" ? 3600 : 2400, now);
+        filt.frequency.exponentialRampToValueAtTime(520, now + dur);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      }
+      const g2 = ctx.createGain();
+      g2.gain.value = timbre === "piano" ? 0.28 : (timbre === "bass" ? 0.35 : 0.16);
+      osc1.connect(filt);
+      osc2.connect(g2); g2.connect(filt);
+      filt.connect(gain); gain.connect(ctx.destination);
+      osc1.start(now); osc2.start(now);
+      osc1.stop(now + dur + 0.05); osc2.stop(now + dur + 0.05);
+    } catch (_) {}
+  }
+
+  function _getPianoChordMidis(symbol, inversion = 0) {
+    const info = _resolveChordPcs(symbol);
+    let base = 48 + info.rootPc; // C3..B3
+    let midis = info.intervals.map((iv) => base + iv);
+    const inv = ((Number(inversion) || 0) % Math.max(1, midis.length));
+    for (let i = 0; i < inv; i++) {
+      const low = midis.shift();
+      midis.push(low + 12);
+    }
+    // Keep within 2-octave display range C3 (48) .. B4 (71)
+    while (midis.some((m) => m > 71)) midis = midis.map((m) => m - 12);
+    while (midis.some((m) => m < 48)) midis = midis.map((m) => m + 12);
+    let bassMidi = -1;
+    if (info.bassPc >= 0 && info.bassPc !== info.rootPc) {
+      bassMidi = 48 + info.bassPc;
+      if (bassMidi >= midis[0]) midis = midis.map((m) => (m + 12 <= 71 ? m + 12 : m));
+    }
+    return { midis, bassMidi, rootPc: info.rootPc, useFlats: info.useFlats };
+  }
+
+  function _renderPianoKeyboardSvg(activeMap, opts = {}) {
+    // 2 octaves: C3 (48) .. B4 (71) -> 14 white keys, 10 black keys
+    const startMidi = 48;
+    const whiteOffsets = [0, 2, 4, 5, 7, 9, 11];
+    const blackPos = { 1: 0.68, 3: 1.72, 6: 3.66, 8: 4.70, 10: 5.74 };
+    const compact = !!opts.compact;
+    const ww = compact ? 15 : 26;
+    const wh = compact ? 54 : 104;
+    const bw = Math.round(ww * 0.64);
+    const bh = Math.round(wh * 0.62);
+    const totalW = ww * 14 + 4;
+    const totalH = wh + (compact ? 6 : 12);
+
+    let whites = "", blacks = "";
+    for (let oct = 0; oct < 2; oct++) {
+      whiteOffsets.forEach((semi, wi) => {
+        const midi = startMidi + oct * 12 + semi;
+        const x = 2 + (oct * 7 + wi) * ww;
+        const st = activeMap.get(midi);
+        const fill = st ? (st.role === "root" ? "#ef4444" : (st.role === "bass" ? "#38bdf8" : "#f59e0b")) : "#f4f6fa";
+        const txtCol = st ? "#111111" : "#64748b";
+        whites += `<g class="ls-pkey" data-midi="${midi}" style="cursor:pointer;">
+          <rect x="${x}" y="2" width="${ww - 1}" height="${wh}" rx="${compact ? 2 : 4}" fill="${fill}" stroke="#1e2433" stroke-width="1"/>
+          ${st && !compact ? `<text x="${x + (ww - 1) / 2}" y="${wh - 8}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="900" fill="${txtCol}">${escHtml(st.label)}</text>` : ""}
+        </g>`;
+      });
+      Object.entries(blackPos).forEach(([semiStr, pos]) => {
+        const semi = Number(semiStr);
+        const midi = startMidi + oct * 12 + semi;
+        const x = 2 + (oct * 7 + pos) * ww - bw / 2;
+        const st = activeMap.get(midi);
+        const fill = st ? (st.role === "root" ? "#ef4444" : (st.role === "bass" ? "#38bdf8" : "#f59e0b")) : "#131620";
+        blacks += `<g class="ls-pkey" data-midi="${midi}" style="cursor:pointer;">
+          <rect x="${x.toFixed(1)}" y="2" width="${bw}" height="${bh}" rx="${compact ? 1.5 : 3}" fill="${fill}" stroke="#08090e" stroke-width="1"/>
+          ${st && !compact ? `<text x="${(x + bw / 2).toFixed(1)}" y="${bh - 6}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" font-weight="900" fill="#111">${escHtml(st.label)}</text>` : ""}
+        </g>`;
+      });
+    }
+    return `<svg viewBox="0 0 ${totalW} ${totalH}" style="width:100%;max-width:${totalW}px;height:auto;display:block;margin:0 auto;">${whites}${blacks}</svg>`;
+  }
+
+  function renderPianoChordSvg(symbol, inversion = 0, opts = {}) {
+    const { midis, bassMidi, rootPc, useFlats } = _getPianoChordMidis(symbol, inversion);
+    const map = new Map();
+    if (bassMidi >= 48 && bassMidi <= 71) {
+      map.set(bassMidi, { role: "bass", label: pcToNote(bassMidi % 12, useFlats) });
+    }
+    midis.forEach((m) => {
+      if (m >= 48 && m <= 71) {
+        const isR = (m % 12) === rootPc;
+        map.set(m, { role: isR ? "root" : "tone", label: pcToNote(m % 12, useFlats) });
+      }
+    });
+    return _renderPianoKeyboardSvg(map, opts);
+  }
+
+  function playPianoChord(symbol, inversion = 0) {
+    const { midis, bassMidi } = _getPianoChordMidis(symbol, inversion);
+    const all = bassMidi >= 0 ? [bassMidi, ...midis] : midis;
+    all.forEach((m, idx) => playNoteMidi(m, "piano", idx * 0.03, 1.5));
+  }
+
+  function renderPianoScaleSvg(rootPc, scaleId, opts = {}) {
+    if (typeof rootPc === "string") {
+      const pc = noteToPc(rootPc);
+      rootPc = pc >= 0 ? pc : 0;
+    }
+    const def = getScaleDef(scaleId);
+    const useFlats = !!opts.useFlats;
+    const showIntervals = !!opts.showIntervals;
+    const ivMap = new Map();
+    def.ints.forEach((iv, i) => ivMap.set(iv, def.labels[i]));
+    const map = new Map();
+    for (let m = 48; m <= 71; m++) {
+      const iv = ((m % 12) - rootPc + 12) % 12;
+      if (ivMap.has(iv)) {
+        const lbl = showIntervals ? ivMap.get(iv) : pcToNote(m % 12, useFlats);
+        map.set(m, { role: iv === 0 ? "root" : "tone", label: lbl });
+      }
+    }
+    return _renderPianoKeyboardSvg(map, opts);
+  }
+
+  function _solveFrettedChordVoicings(symbol, inst) {
+    const info = _resolveChordPcs(symbol);
+    const wanted = new Set(info.pcs);
+    const strings = inst.strings;
+    const nStr = strings.length;
+    const results = [];
+    // Try 3 fret windows: open (0..4), mid (3..7), high (5..9)
+    for (const winStart of [0, 3, 5]) {
+      const frets = [];
+      let matched = new Set();
+      for (let s = 0; s < nStr; s++) {
+        let bestF = -1;
+        // Prefer open string if winStart === 0 and note belongs to chord
+        if (winStart === 0 && wanted.has(strings[s] % 12)) {
+          bestF = 0;
+        } else {
+          for (let f = Math.max(1, winStart); f <= winStart + 4; f++) {
+            const pc = (strings[s] + f) % 12;
+            if (wanted.has(pc)) {
+              // Prefer root on lowest string or missing chord tone
+              if (bestF < 0 || (s === 0 && pc === info.rootPc) || (!matched.has(pc) && matched.has((strings[s] + bestF) % 12))) {
+                bestF = f;
+              }
+            }
+          }
+        }
+        frets.push(bestF);
+        if (bestF >= 0) matched.add((strings[s] + bestF) % 12);
+      }
+      if (inst.id === "bass") {
+        // For bass: highlight root on lowest playable string + 5th/3rd arpeggio shape
+        const rootFrets = strings.map((openM, si) => {
+          for (let f = winStart; f <= winStart + 4; f++) {
+            const pc = (openM + f) % 12;
+            if (si === 0 && pc === (info.bassPc >= 0 ? info.bassPc : info.rootPc)) return f;
+            if (si > 0 && wanted.has(pc)) return f;
+          }
+          return -1;
+        });
+        const key = rootFrets.join(",");
+        if (rootFrets.some((x) => x >= 0) && !results.some((r) => r.f.join(",") === key)) {
+          results.push({ f: rootFrets, label: winStart === 0 ? "Posición Abierta" : `Traste ${winStart}` });
+        }
+      } else {
+        const key = frets.join(",");
+        if (matched.size >= Math.min(2, wanted.size) && !results.some((r) => r.f.join(",") === key)) {
+          results.push({ f: frets, label: winStart === 0 ? "Posición Abierta" : `Traste ${winStart}` });
+        }
+      }
+    }
+    return results.length ? results : [{ f: strings.map(() => 0), label: "Base" }];
+  }
+
+  function _renderGenericFrettedChordSvg(symbol, inst, voicing, opts = {}) {
+    const nStr = inst.strings.length;
+    const frets = voicing.f;
+    const p = parseChord(symbol);
+    const rootPc = p ? p.rootPc : 0;
+    const posFrets = frets.filter((x) => x > 0);
+    const minF = posFrets.length ? Math.min(...posFrets) : 1;
+    const maxF = posFrets.length ? Math.max(...posFrets) : 1;
+    const baseFret = maxF <= 4 ? 1 : minF;
+    const numFrets = 4;
+    const compact = !!opts.compact;
+    const w = Number(opts.width) || (compact ? 88 : 148);
+    const h = Number(opts.height) || (compact ? 104 : 172);
+    const x0 = 26, y0 = 32, gridW = 76, gridH = 84;
+    const strGap = gridW / Math.max(1, nStr - 1);
+    const fretGap = gridH / numFrets;
+
+    let svg = `<svg viewBox="0 0 128 144" width="${w}" height="${h}" style="display:block;margin:0 auto;">`;
+    // Nut or fret indicator
+    if (baseFret === 1) {
+      svg += `<rect x="${x0}" y="${y0 - 3}" width="${gridW}" height="4" rx="1.5" fill="var(--fg)"/>`;
+    } else {
+      svg += `<text x="${x0 - 8}" y="${y0 + fretGap * 0.55}" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="var(--accent)">${baseFret}fr</text>`;
+    }
+    // Grid lines
+    for (let f = 0; f <= numFrets; f++) {
+      const y = y0 + f * fretGap;
+      svg += `<line x1="${x0}" y1="${y}" x2="${x0 + gridW}" y2="${y}" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>`;
+    }
+    for (let s = 0; s < nStr; s++) {
+      const x = x0 + s * strGap;
+      svg += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0 + gridH}" stroke="rgba(255,255,255,0.34)" stroke-width="${1.2 + (nStr - 1 - s) * 0.25}"/>`;
+      svg += `<text x="${x}" y="${y0 + gridH + 14}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="var(--muted)">${inst.labels[s] || ""}</text>`;
+      const fr = frets[s];
+      if (fr < 0) {
+        svg += `<text x="${x}" y="${y0 - 9}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--muted)">×</text>`;
+      } else if (fr === 0) {
+        const isR = (inst.strings[s] % 12) === rootPc;
+        svg += `<circle cx="${x}" cy="${y0 - 12}" r="4.5" fill="none" stroke="${isR ? "#ef4444" : "var(--fg)"}" stroke-width="1.6"/>`;
+      } else {
+        const rel = fr - baseFret + 0.5;
+        const cy = y0 + rel * fretGap;
+        const midi = inst.strings[s] + fr;
+        const isR = (midi % 12) === rootPc;
+        svg += `<g class="ls-pkey" data-midi="${midi}" style="cursor:pointer;">
+          <circle cx="${x}" cy="${cy}" r="7.5" fill="${isR ? "#ef4444" : "#f59e0b"}"/>
+          <text x="${x}" y="${cy + 3}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="7.5" font-weight="900" fill="#111">${pcToNote(midi % 12, false)}</text>
+        </g>`;
+      }
+    }
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function getInstrumentChordVoicings(symbol, instId = "guitar") {
+    if (instId === "guitar") return getChordVoicings(symbol);
+    if (instId === "piano") {
+      return [
+        { idx: 0, label: "Fundamental" },
+        { idx: 1, label: "1ª Inversión" },
+        { idx: 2, label: "2ª Inversión" },
+      ];
+    }
+    const inst = MUSIC_INSTRUMENTS.find((x) => x.id === instId) || MUSIC_INSTRUMENTS[0];
+    return _solveFrettedChordVoicings(symbol, inst);
+  }
+
+  function renderInstrumentChordSvg(symbol, instId = "guitar", voicingIdx = 0, opts = {}) {
+    if (instId === "guitar") return renderChordSvg(symbol, voicingIdx, opts);
+    if (instId === "piano") return renderPianoChordSvg(symbol, Number(voicingIdx) || 0, opts);
+    const inst = MUSIC_INSTRUMENTS.find((x) => x.id === instId) || MUSIC_INSTRUMENTS[0];
+    const vs = _solveFrettedChordVoicings(symbol, inst);
+    const v = vs[voicingIdx] || vs[0];
+    return _renderGenericFrettedChordSvg(symbol, inst, v, opts);
+  }
+
+  function playInstrumentChord(symbol, instId = "guitar", voicingIdx = 0) {
+    if (instId === "guitar") return strumChord(symbol, voicingIdx);
+    if (instId === "piano") return playPianoChord(symbol, Number(voicingIdx) || 0);
+    const inst = MUSIC_INSTRUMENTS.find((x) => x.id === instId) || MUSIC_INSTRUMENTS[0];
+    const vs = _solveFrettedChordVoicings(symbol, inst);
+    const v = vs[voicingIdx] || vs[0];
+    if (!v) return;
+    const timbre = inst.id === "bass" ? "bass" : (inst.id === "ukulele" || inst.id === "charango" ? "ukulele" : "guitar");
+    let delay = 0;
+    v.f.forEach((fr, si) => {
+      if (fr < 0) return;
+      playNoteMidi(inst.strings[si] + fr, timbre, delay, timbre === "bass" ? 0.9 : 1.3);
+      delay += timbre === "bass" ? 0.14 : 0.038;
+    });
+  }
+
+  function renderInstrumentScaleSvg(rootPc, scaleId, instId = "guitar", opts = {}) {
+    if (typeof rootPc === "string") {
+      const pc = noteToPc(rootPc);
+      rootPc = pc >= 0 ? pc : 0;
+    }
+    if (instId === "piano") return renderPianoScaleSvg(rootPc, scaleId, opts);
+    if (instId === "guitar") return renderScaleFretboardSvg(rootPc, scaleId, opts);
+
+    // Custom fretted fretboard for Bass (4c), Ukulele (4c), Charango (5c)
+    const inst = MUSIC_INSTRUMENTS.find((x) => x.id === instId) || MUSIC_INSTRUMENTS[2];
+    const def = getScaleDef(scaleId);
+    const useFlats = !!opts.useFlats;
+    const showIntervals = !!opts.showIntervals;
+    const boxIdx = Number(opts.boxIdx || 0);
+    const startFret = boxIdx > 0 ? Math.max(0, (boxIdx - 1) * 3) : 0;
+    const endFret = boxIdx > 0 ? Math.min(12, startFret + 4) : 12;
+    const showOpen = startFret === 0;
+    const numFrets = endFret - (showOpen ? 1 : startFret) + 1;
+
+    const mapIv = new Map();
+    def.ints.forEach((iv, i) => mapIv.set(iv, def.labels[i]));
+
+    const nStr = inst.strings.length;
+    const leftPad = 36, rightPad = 14, topPad = 24, botPad = 22;
+    const fretW = boxIdx === 0 ? 44 : 58;
+    const strH = 28;
+    const totalW = leftPad + numFrets * fretW + rightPad;
+    const totalH = topPad + (nStr - 1) * strH + botPad;
+
+    let svg = `<svg viewBox="0 0 ${totalW} ${totalH}" style="width:100%;min-width:${Math.min(540, totalW)}px;height:auto;display:block;">`;
+    svg += `<rect x="${leftPad}" y="${topPad - 8}" width="${numFrets * fretW}" height="${(nStr - 1) * strH + 16}" rx="6" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)"/>`;
+    for (let c = 0; c <= numFrets; c++) {
+      const x = leftPad + c * fretW;
+      const isNut = showOpen && c === 0;
+      svg += `<line x1="${x}" y1="${topPad - 6}" x2="${x}" y2="${topPad + (nStr - 1) * strH + 6}" stroke="${isNut ? "var(--fg)" : "rgba(255,255,255,0.22)"}" stroke-width="${isNut ? 3.2 : 1.2}"/>`;
+      if (c > 0) {
+        const fNum = (showOpen ? 0 : startFret - 1) + c;
+        svg += `<text x="${x - fretW / 2}" y="${totalH - 5}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="var(--muted)">${fNum}</text>`;
+      }
+    }
+    // Render high string at top, low string at bottom (standard TAB orientation!)
+    for (let row = 0; row < nStr; row++) {
+      const sIdx = nStr - 1 - row;
+      const y = topPad + row * strH;
+      const openM = inst.strings[sIdx];
+      svg += `<line x1="${leftPad}" y1="${y}" x2="${leftPad + numFrets * fretW}" y2="${y}" stroke="rgba(255,255,255,0.34)" stroke-width="${1.2 + row * 0.3}"/>`;
+      svg += `<text x="12" y="${y + 3.5}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800" fill="var(--muted)">${inst.labels[sIdx]}</text>`;
+      for (let f = startFret; f <= endFret; f++) {
+        const midi = openM + f;
+        const iv = ((midi % 12) - rootPc + 12) % 12;
+        if (!mapIv.has(iv)) continue;
+        const cx = f === 0 ? (leftPad - 12) : (leftPad + (f - (showOpen ? 1 : startFret) + 0.5) * fretW);
+        const isR = iv === 0;
+        const lbl = showIntervals ? mapIv.get(iv) : pcToNote(midi % 12, useFlats);
+        svg += `<g class="ls-pkey" data-midi="${midi}" style="cursor:pointer;">
+          <circle cx="${cx}" cy="${y}" r="${isR ? 10.5 : 9}" fill="${isR ? "#ef4444" : "#f59e0b"}" stroke="#08090e" stroke-width="1.2"/>
+          <text x="${cx}" y="${y + 3.3}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="900" fill="#111">${escHtml(lbl)}</text>
+        </g>`;
+      }
+    }
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function playInstrumentScale(rootPc, scaleId, instId = "guitar") {
+    if (typeof rootPc === "string") {
+      const pc = noteToPc(rootPc);
+      rootPc = pc >= 0 ? pc : 0;
+    }
+    const def = getScaleDef(scaleId);
+    const baseMidi = instId === "bass" ? (36 + rootPc) : (instId === "ukulele" || instId === "charango" ? (60 + rootPc) : (48 + rootPc));
+    const timbre = instId === "piano" ? "piano" : (instId === "bass" ? "bass" : (instId === "ukulele" || instId === "charango" ? "ukulele" : "guitar"));
+    const steps = [...def.ints, 12];
+    steps.forEach((iv, i) => playNoteMidi(baseMidi + iv, timbre, i * 0.21, 0.55));
+  }
+
   return {
     SHARPS, FLATS, DICT_ROOTS, DICT_QUALITIES, TUNINGS, STRUM_PATTERNS, SCALE_DEFS, CIRCLE_OF_FIFTHS, TUNER_INSTRUMENTS, TUNER_MODES,
-    CERTIFIED_CHORD_DOMAINS, cleanAndAlignChords, analyzeSongQuality,
+    MUSIC_INSTRUMENTS, CERTIFIED_CHORD_DOMAINS, cleanAndAlignChords, analyzeSongQuality,
+    playNoteMidi, renderPianoChordSvg, renderPianoScaleSvg, playPianoChord,
+    getInstrumentChordVoicings, renderInstrumentChordSvg, playInstrumentChord, renderInstrumentScaleSvg, playInstrumentScale,
     getTuning, getScaleDef, parseStrumTokens, formatDuration, parseDuration,
     isChordToken, parseChord, transposeChord, simplifyChord, shouldUseFlats, suggestBestCapo,
     extractChordProMeta, detectKeyFromText, renderSongHtml, exportChordPro,

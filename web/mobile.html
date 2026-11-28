@@ -1491,12 +1491,20 @@
         <div class="conn-pane" id="ssub-dict">
           <div class="card" style="display:flex;flex-direction:column;gap:8px;">
             <div class="row" style="justify-content:space-between;">
-              <span class="eyebrow">ACORDES DE GUITARRA</span>
+              <span class="eyebrow" id="mDictEyebrow">ACORDES MULTI-INSTRUMENTO</span>
               <div class="row" style="gap:4px;">
                 <button type="button" class="btn btn-sm" id="mDictModeBtn">Dedos</button>
                 <button type="button" class="btn btn-sm" id="mDictHandBtn">Diestro</button>
                 <button type="button" class="btn btn-sm" id="mDictColorBtn" title="Colores de raíz, grados y círculo"><svg class="m-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="15" cy="14" r="1"/></svg></button>
               </div>
+            </div>
+
+            <div class="sb-mode-row" id="mDictInstRow">
+              <button type="button" class="sb-mode-pill active" data-dinst="guitar">Guitarra</button>
+              <button type="button" class="sb-mode-pill" data-dinst="piano">Piano</button>
+              <button type="button" class="sb-mode-pill" data-dinst="bass">Bajo</button>
+              <button type="button" class="sb-mode-pill" data-dinst="ukulele">Ukelele</button>
+              <button type="button" class="sb-mode-pill" data-dinst="charango">Charango</button>
             </div>
 
             <div class="sb-dict-roots" id="mDictRoots"></div>
@@ -1549,14 +1557,21 @@
             <button type="button" class="btn btn-sm" id="mScViewCofBtn" style="flex:1;">Círculo de Quintas &amp; Grados</button>
           </div>
 
-          <!-- VIEW A: FREE GUITAR SCALE EXPLORER -->
+          <!-- VIEW A: FREE MULTI-INSTRUMENT SCALE EXPLORER -->
           <div class="card" id="mScFretPane" style="display:flex;flex-direction:column;gap:9px;">
             <div class="row" style="justify-content:space-between;">
-              <span class="eyebrow">ESCALAS PARA PUNTEOS Y MELODÍAS</span>
+              <span class="eyebrow">ESCALAS MULTI-INSTRUMENTO</span>
               <div class="row" style="gap:4px;">
                 <button type="button" class="btn btn-sm" id="mScExpLabelBtn">Notas</button>
                 <button type="button" class="btn btn-primary btn-sm" id="mScExpPlayBtn"><svg class="m-ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg> Oír</button>
               </div>
+            </div>
+            <div class="sb-mode-row" id="mScExpInstRow">
+              <button type="button" class="sb-mode-pill active" data-sinst="guitar">Guitarra</button>
+              <button type="button" class="sb-mode-pill" data-sinst="piano">Piano</button>
+              <button type="button" class="sb-mode-pill" data-sinst="bass">Bajo</button>
+              <button type="button" class="sb-mode-pill" data-sinst="ukulele">Ukelele</button>
+              <button type="button" class="sb-mode-pill" data-sinst="charango">Charango</button>
             </div>
             <div class="sb-dict-roots" id="mScExpRoots"></div>
             <div class="sb-dict-quals" id="mScExpTypes"></div>
@@ -6019,12 +6034,33 @@ Bm    G    D    A`,
       $("mScExpLabelBtn").textContent = SB.expScaleIntervals ? "Intervalos" : "Notas";
       $("mScExpLabelBtn").classList.toggle("btn-primary", SB.expScaleIntervals);
 
+      const scInst = SB.expScaleInst || "guitar";
+      document.querySelectorAll("#mScExpInstRow [data-sinst]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.sinst === scInst);
+      });
+      $("mScExpBoxes")?.classList.toggle("hidden", scInst === "piano");
+
       const useFlats = E.DICT_ROOTS[SB.expScaleRoot]?.includes("b");
       const def = E.getScaleDef(SB.expScaleId);
-      $("mScExpFretboard").innerHTML = E.renderScaleFretboardSvg(SB.expScaleRoot, SB.expScaleId, {
-        useFlats,
-        showIntervals: SB.expScaleIntervals,
-        boxIdx: SB.expScaleBox,
+      const fbEl = $("mScExpFretboard");
+      fbEl.innerHTML = E.renderInstrumentScaleSvg
+        ? E.renderInstrumentScaleSvg(SB.expScaleRoot, SB.expScaleId, scInst, {
+            useFlats,
+            showIntervals: SB.expScaleIntervals,
+            boxIdx: SB.expScaleBox,
+          })
+        : E.renderScaleFretboardSvg(SB.expScaleRoot, SB.expScaleId, {
+            useFlats,
+            showIntervals: SB.expScaleIntervals,
+            boxIdx: SB.expScaleBox,
+          });
+      const timbre = scInst === "piano" ? "piano" : (scInst === "bass" ? "bass" : (scInst === "ukulele" || scInst === "charango" ? "ukulele" : "guitar"));
+      fbEl.querySelectorAll(".ls-pkey[data-midi]").forEach((el) => {
+        el.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const m = Number(el.dataset.midi);
+          if (Number.isFinite(m) && E.playNoteMidi) E.playNoteMidi(m, timbre, 0, 1.0);
+        });
       });
       const notes = def.ints.map((iv) => (useFlats ? E.FLATS : E.SHARPS)[(SB.expScaleRoot + iv) % 12]);
       $("mScExpTheory").innerHTML = `<span class="sb-theory-chip">${esc(E.DICT_ROOTS[SB.expScaleRoot])} ${esc(def.name)}</span><span>${esc(notes.join(" · "))}</span>`;
@@ -6104,23 +6140,48 @@ Bm    G    D    A`,
       $("mDictHandBtn").textContent = SB.leftHanded ? "Zurdo" : "Diestro";
       $("mDictHandBtn").classList.toggle("btn-primary", SB.leftHanded);
 
+      const dInst = SB.dictInst || "guitar";
+      document.querySelectorAll("#mDictInstRow [data-dinst]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.dinst === dInst);
+      });
+      const isGuitar = dInst === "guitar";
+      $("mDictVoicingModes")?.classList.toggle("hidden", !isGuitar);
+      $("mDictModeBtn")?.classList.toggle("hidden", !isGuitar);
+      $("mDictHandBtn")?.classList.toggle("hidden", !isGuitar);
+
       const fullSym = SB.dictRoot + SB.dictQual + (SB.dictBass >= 0 ? "/" + E.DICT_ROOTS[SB.dictBass] : "");
-      const vs = E.searchChordVoicings(fullSym, { mode: SB.dictVoicingMode, bassPc: SB.dictBass, maxResults: 36 });
+      const vs = isGuitar
+        ? E.searchChordVoicings(fullSym, { mode: SB.dictVoicingMode, bassPc: SB.dictBass, maxResults: 36 })
+        : (E.getInstrumentChordVoicings ? E.getInstrumentChordVoicings(fullSym, dInst) : []);
       SB.dictVoicingsCache = vs;
       const total = Math.max(1, vs.length);
       SB.dictVoicing = ((SB.dictVoicing % total) + total) % total;
       const curV = vs[SB.dictVoicing] || null;
       const th = E.getChordTheory(fullSym);
 
-      $("mDictCountHint").textContent = `${vs.length} digitaci${vs.length === 1 ? "ón" : "ones"}`;
-      $("mDictSvgWrap").innerHTML = E.renderChordSvg(fullSym, SB.dictVoicing, {
-        voicing: curV,
-        showNotes: SB.showNotesInDots,
-        leftHanded: SB.leftHanded,
+      $("mDictCountHint").textContent = `${vs.length} ${dInst === "piano" ? (vs.length === 1 ? "inversión" : "inversiones") : (vs.length === 1 ? "digitación" : "digitaciones")}`;
+      const svgWrap = $("mDictSvgWrap");
+      svgWrap.innerHTML = isGuitar
+        ? E.renderChordSvg(fullSym, SB.dictVoicing, {
+            voicing: curV,
+            showNotes: SB.showNotesInDots,
+            leftHanded: SB.leftHanded,
+          })
+        : E.renderInstrumentChordSvg(fullSym, dInst, SB.dictVoicing, {
+            width: dInst === "piano" ? 360 : 154,
+            height: dInst === "piano" ? 116 : 178,
+          });
+      const timbre = dInst === "piano" ? "piano" : (dInst === "bass" ? "bass" : (dInst === "ukulele" || dInst === "charango" ? "ukulele" : "guitar"));
+      svgWrap.querySelectorAll(".ls-pkey[data-midi]").forEach((el) => {
+        el.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const m = Number(el.dataset.midi);
+          if (Number.isFinite(m) && E.playNoteMidi) E.playNoteMidi(m, timbre, 0, 1.1);
+        });
       });
-      $("mDictVoicingTag").textContent = curV ? curV.tag : "Sin digitación en este filtro — probá 'Todas'";
+      $("mDictVoicingTag").textContent = curV ? (curV.tag || curV.label || `Posición ${SB.dictVoicing + 1}`) : "Sin digitación en este filtro — probá 'Todas'";
       $("mDictTheoryBar").innerHTML = `<span class="sb-theory-chip">${esc(th.name)}</span><span>${esc(th.formula)}</span><span class="sb-theory-chip">${esc(th.notes.join(" · "))}</span>`;
-      $("mDictPosLabel").textContent = `Posición ${vs.length ? SB.dictVoicing + 1 : 0}/${vs.length}`;
+      $("mDictPosLabel").textContent = `${dInst === "piano" ? "Inversión" : "Posición"} ${vs.length ? SB.dictVoicing + 1 : 0}/${vs.length}`;
 
       // Quick jump position chips strip
       const strip = $("mDictPosStrip");
@@ -6129,7 +6190,7 @@ Bm    G    D    A`,
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = "sb-pos-chip" + (idx === SB.dictVoicing ? " active" : "");
-        chip.textContent = `#${idx + 1} · Tr.${v.minF || 0}`;
+        chip.textContent = isGuitar ? `#${idx + 1} · Tr.${v.minF || 0}` : (v.label || `#${idx + 1}`);
         chip.addEventListener("click", () => { SB.dictVoicing = idx; haptic(); renderChordDict(); });
         strip.appendChild(chip);
       });
@@ -6541,7 +6602,15 @@ Bm    G    D    A`,
       b.addEventListener("click", () => { SB.scaleBox = Number(b.dataset.sbox); haptic(); renderSongScaleSheet(); });
     });
     $("mScExpLabelBtn").addEventListener("click", () => { SB.expScaleIntervals = !SB.expScaleIntervals; haptic(); renderScaleExplorer(); });
-    $("mScExpPlayBtn").addEventListener("click", () => window.SongbookEngine?.playScaleAudio(SB.expScaleRoot, SB.expScaleId));
+    $("mScExpPlayBtn").addEventListener("click", () => {
+      const E = window.SongbookEngine;
+      const scInst = SB.expScaleInst || "guitar";
+      if (E?.playInstrumentScale) E.playInstrumentScale(SB.expScaleRoot, SB.expScaleId, scInst);
+      else E?.playScaleAudio(SB.expScaleRoot, SB.expScaleId);
+    });
+    document.querySelectorAll("#mScExpInstRow [data-sinst]").forEach((b) => {
+      b.addEventListener("click", () => { SB.expScaleInst = b.dataset.sinst; haptic(); renderScaleExplorer(); });
+    });
     document.querySelectorAll("#mScExpBoxes button").forEach((b) => {
       b.addEventListener("click", () => { SB.expScaleBox = Number(b.dataset.sbox); haptic(); renderScaleExplorer(); });
     });
@@ -6820,17 +6889,24 @@ Bm    G    D    A`,
     });
     $("mDictPrevPos").addEventListener("click", () => { SB.dictVoicing--; haptic(); renderChordDict(); });
     $("mDictNextPos").addEventListener("click", () => { SB.dictVoicing++; haptic(); renderChordDict(); });
+    document.querySelectorAll("#mDictInstRow [data-dinst]").forEach((b) => {
+      b.addEventListener("click", () => { SB.dictInst = b.dataset.dinst; SB.dictVoicing = 0; haptic(); renderChordDict(); });
+    });
     $("mDictStrum").addEventListener("click", () => {
       haptic();
       const E = window.SongbookEngine;
+      const dInst = SB.dictInst || "guitar";
       const sym = SB.dictRoot + SB.dictQual + (SB.dictBass >= 0 ? "/" + E.DICT_ROOTS[SB.dictBass] : "");
-      E?.strumChord(sym, SB.dictVoicing, { voicing: SB.dictVoicingsCache[SB.dictVoicing], arpeggio: false });
+      if (dInst === "guitar") E?.strumChord(sym, SB.dictVoicing, { voicing: SB.dictVoicingsCache[SB.dictVoicing], arpeggio: false });
+      else E?.playInstrumentChord(sym, dInst, SB.dictVoicing);
     });
     $("mDictArp").addEventListener("click", () => {
       haptic();
       const E = window.SongbookEngine;
+      const dInst = SB.dictInst || "guitar";
       const sym = SB.dictRoot + SB.dictQual + (SB.dictBass >= 0 ? "/" + E.DICT_ROOTS[SB.dictBass] : "");
-      E?.strumChord(sym, SB.dictVoicing, { voicing: SB.dictVoicingsCache[SB.dictVoicing], arpeggio: true });
+      if (dInst === "guitar") E?.strumChord(sym, SB.dictVoicing, { voicing: SB.dictVoicingsCache[SB.dictVoicing], arpeggio: true });
+      else E?.playInstrumentChord(sym, dInst, SB.dictVoicing);
     });
     // Horizontal swipe on chord diagram to cycle voicings effortlessly
     (() => {
@@ -7547,13 +7623,35 @@ Bm    G    D    A`,
           gBox.querySelectorAll("[data-lginv]").forEach((b) => b.addEventListener("click", async () => {
             const g = groups.find((x) => x.id === b.dataset.lginv);
             if (!g) return;
-            const handle = prompt(`Escribí el @usuario del compañero para invitar a "${g.name}" (o pasale el código ${g.inviteCode}):`);
-            if (!handle) return;
-            const found = (await CL.searchUsers(handle))[0];
-            if (!found) return toast(`No se encontró @${handle}`, true);
-            await CL.inviteUserToGroup(g, found);
-            toast(`✓ Invitación enviada a @${found.username}`);
-            refreshLiveStageHub();
+            const users = await CL.searchUsers("");
+            openLsHubModal(`
+              <div class="row" style="justify-content:space-between;"><strong>Invitar a "${esc(g.name)}"</strong><button type="button" class="btn btn-sm" id="lhmCl">✕</button></div>
+              <div class="hint">Código de invitación: <strong>${esc(g.inviteCode)}</strong></div>
+              <input type="text" id="lhmHandle" placeholder="Buscar @usuario...">
+              <div id="lhmList" style="display:flex;flex-direction:column;gap:6px;max-height:42dvh;overflow-y:auto;"></div>
+            `, (box, close) => {
+              box.querySelector("#lhmCl").addEventListener("click", close);
+              const drawU = () => {
+                const q = (box.querySelector("#lhmHandle").value || "").trim().toLowerCase();
+                const arr = users.filter((u) => !q || `${u.username} ${u.displayName}`.toLowerCase().includes(q));
+                box.querySelector("#lhmList").innerHTML = arr.length ? arr.map((u) => `
+                  <div class="row" style="justify-content:space-between;padding:8px;border:1px solid var(--s3);border-radius:10px;">
+                    <div><strong>${esc(u.displayName)}</strong><div class="hint">@${esc(u.username)}</div></div>
+                    <button type="button" class="btn btn-primary btn-sm" data-invuid="${esc(u.uid)}">Invitar</button>
+                  </div>
+                `).join("") : `<div class="hint">Sin resultados</div>`;
+                box.querySelectorAll("[data-invuid]").forEach((btn) => btn.addEventListener("click", async () => {
+                  const found = users.find((x) => x.uid === btn.dataset.invuid);
+                  if (!found) return;
+                  await CL.inviteUserToGroup(g, found);
+                  close();
+                  toast(`✓ Invitación enviada a @${found.username}`);
+                  refreshLiveStageHub();
+                }));
+              };
+              box.querySelector("#lhmHandle").addEventListener("input", drawU);
+              drawU();
+            });
           }));
         }
 
@@ -7636,21 +7734,60 @@ Bm    G    D    A`,
         }
       }
 
+      function openLsHubModal(innerHtml, onBind) {
+        let ov = document.getElementById("mLsHubModal");
+        if (!ov) {
+          ov = document.createElement("div");
+          ov.id = "mLsHubModal";
+          ov.style.cssText = "position:fixed;inset:0;z-index:260;background:rgba(0,0,0,0.75);display:flex;align-items:flex-end;justify-content:center;padding:10px;";
+          document.body.appendChild(ov);
+        }
+        ov.innerHTML = `<div id="mLsHubModalBox" style="width:min(520px,100%);max-height:82dvh;overflow-y:auto;background:var(--s1);border:1px solid var(--s3);border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:10px;">${innerHtml}</div>`;
+        ov.style.display = "flex";
+        const close = () => { ov.style.display = "none"; };
+        ov.onclick = (e) => { if (e.target === ov) close(); };
+        if (onBind) onBind(ov.querySelector("#mLsHubModalBox"), close);
+      }
+
       window.__refreshLiveStageHub = refreshLiveStageHub;
       $("mLsRefreshBtn")?.addEventListener("click", () => { refreshLiveStageHub(); toast("Live Stage sincronizado"); });
       $("mLsUserSearchBtn")?.addEventListener("click", renderLsUserSearch);
-      $("mLsCreateGrpBtn")?.addEventListener("click", async () => {
-        const name = prompt("Nombre del grupo de alabanza (ej: Alabanza Domingo):");
-        if (!name) return;
-        const g = await CL.createGroup(name, "");
-        toast(`✓ Grupo creado · Código ${g.inviteCode}`);
-        refreshLiveStageHub();
+      $("mLsCreateGrpBtn")?.addEventListener("click", () => {
+        openLsHubModal(`
+          <div class="row" style="justify-content:space-between;"><strong>Crear Grupo de Alabanza</strong><button type="button" class="btn btn-sm" id="lhmCl">✕</button></div>
+          <input type="text" id="lhmGrpName" placeholder="Nombre (ej: Alabanza Domingo, Jóvenes)">
+          <input type="text" id="lhmGrpDesc" placeholder="Descripción breve (opcional)">
+          <button type="button" class="btn btn-primary" id="lhmGrpGo">Crear grupo</button>
+        `, (box, close) => {
+          box.querySelector("#lhmCl").addEventListener("click", close);
+          box.querySelector("#lhmGrpGo").addEventListener("click", async () => {
+            const name = box.querySelector("#lhmGrpName").value.trim();
+            if (!name) return toast("Escribí un nombre para el grupo", true);
+            const g = await CL.createGroup(name, box.querySelector("#lhmGrpDesc").value.trim());
+            close();
+            toast(`✓ Grupo creado · Código ${g.inviteCode}`);
+            refreshLiveStageHub();
+          });
+        });
       });
-      $("mLsJoinGrpBtn")?.addEventListener("click", async () => {
-        const code = prompt("Código del grupo (ej: STAGE-2026):");
-        if (!code) return;
-        try { const g = await CL.joinGroupByCode(code); toast(`✓ Unido a ${g.name}`); refreshLiveStageHub(); }
-        catch (e) { toast(e.message, true); }
+      $("mLsJoinGrpBtn")?.addEventListener("click", () => {
+        openLsHubModal(`
+          <div class="row" style="justify-content:space-between;"><strong>Unirme por Código</strong><button type="button" class="btn btn-sm" id="lhmCl">✕</button></div>
+          <input type="text" id="lhmJoinCode" placeholder="Pegá el código (ej: STAGE-2026)">
+          <button type="button" class="btn btn-primary" id="lhmJoinGo">Unirme ahora</button>
+        `, (box, close) => {
+          box.querySelector("#lhmCl").addEventListener("click", close);
+          box.querySelector("#lhmJoinGo").addEventListener("click", async () => {
+            const code = box.querySelector("#lhmJoinCode").value.trim();
+            if (!code) return toast("Pegá el código del grupo", true);
+            try {
+              const g = await CL.joinGroupByCode(code);
+              close();
+              toast(`✓ Unido a ${g.name}`);
+              refreshLiveStageHub();
+            } catch (e) { toast(e.message, true); }
+          });
+        });
       });
       $("mLsSaveProfBtn")?.addEventListener("click", async () => {
         try {
@@ -7671,38 +7808,61 @@ Bm    G    D    A`,
       });
       $("mLsClearFbBtn")?.addEventListener("click", () => { CL.clearFirebaseConfig(); renderLsAccount(); toast("Modo Local activado"); });
 
-      // Share button inside Song Viewer (Amigo / Grupo / Catálogo Principal)
+      // Share button inside Song Viewer (Amigo / Grupo / Catálogo Principal — clean modal)
       $("mSvLiveStageShareBtn")?.addEventListener("click", async () => {
         const song = SB.songs.find((x) => x.id === SB.viewerId);
         if (!song) return;
         await refreshLiveStageHub();
-        const choice = prompt(
-          `Compartir "${song.title}":\n1 = Enviar a un amigo\n2 = Enviar a un grupo de alabanza\n3 = Proponer al Catálogo Principal\n\nEscribí 1, 2 o 3:`,
-          "2"
-        );
-        if (choice === "1") {
-          if (!lsFriends.length) return toast("Agregá un amigo primero en Canciones → Banda ★ → Agenda", true);
-          const listTxt = lsFriends.map((f, i) => `${i + 1}. ${f.displayName} (@${f.username})`).join("\n");
-          const idx = Number(prompt(`Elegí amigo:\n${listTxt}`, "1")) - 1;
-          const fr = lsFriends[idx];
-          if (!fr) return;
-          const note = prompt("Nota opcional para tu amigo:", "") || "";
-          await CL.shareSongWithFriend(fr, song, note);
-          toast(`✓ Enviada a @${fr.username}`);
-        } else if (choice === "2") {
-          if (!lsGroups.length) return toast("Creá o unite a un grupo primero en Canciones → Banda ★", true);
-          const listTxt = lsGroups.map((g, i) => `${i + 1}. ${g.name} (${g.inviteCode})`).join("\n");
-          const idx = Number(prompt(`Elegí grupo:\n${listTxt}`, "1")) - 1;
-          const g = lsGroups[idx];
-          if (!g) return;
-          const note = prompt("Nota para la banda (ej: intro piano, puente x2):", "") || "";
-          await CL.addSongToGroup(g.id, song, note);
-          toast(`✓ Publicada en ${g.name}`);
-        } else if (choice === "3") {
-          const note = prompt("Comentario para el Catálogo Principal:", "") || "";
-          await CL.proposeSongToMasterCatalog(song, note);
-          toast("✓ Propuesta enviada al Catálogo Principal");
-        }
+        openLsHubModal(`
+          <div class="row" style="justify-content:space-between;"><strong>Compartir "${esc(song.title)}"</strong><button type="button" class="btn btn-sm" id="lhmCl">✕</button></div>
+          <div class="hint">Elegí adónde enviar esta canción sin pisar el catálogo de los demás:</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="padding:10px;border:1px solid var(--s3);border-radius:11px;display:flex;flex-direction:column;gap:6px;">
+              <strong style="font-size:12.5px;">👥 A un grupo de alabanza</strong>
+              ${lsGroups.length ? `
+                <select id="lhmShGrp">${lsGroups.map((g) => `<option value="${esc(g.id)}">${esc(g.name)} (${esc(g.inviteCode)})</option>`).join("")}</select>
+                <input type="text" id="lhmShGrpNote" placeholder="Nota para la banda (ej: intro piano, puente x2)">
+                <button type="button" class="btn btn-primary btn-sm" id="lhmSendGrp">Publicar en el grupo</button>
+              ` : `<div class="hint">Creá o unite a un grupo primero en Canciones → Banda ★</div>`}
+            </div>
+            <div style="padding:10px;border:1px solid var(--s3);border-radius:11px;display:flex;flex-direction:column;gap:6px;">
+              <strong style="font-size:12.5px;">↗ A un amigo</strong>
+              ${lsFriends.length ? `
+                <select id="lhmShFr">${lsFriends.map((f) => `<option value="${esc(f.uid)}">${esc(f.displayName)} (@${esc(f.username)})</option>`).join("")}</select>
+                <input type="text" id="lhmShFrNote" placeholder="Nota opcional para tu amigo">
+                <button type="button" class="btn btn-primary btn-sm" id="lhmSendFr">Enviar a mi amigo</button>
+              ` : `<div class="hint">Agregá un amigo primero en Canciones → Banda ★ → Agenda</div>`}
+            </div>
+            <div style="padding:10px;border:1px solid var(--s3);border-radius:11px;display:flex;flex-direction:column;gap:6px;">
+              <strong style="font-size:12.5px;">★ Proponer al Catálogo Principal</strong>
+              <input type="text" id="lhmShCatNote" placeholder="Comentario para el catálogo (opcional)">
+              <button type="button" class="btn btn-sm" id="lhmSendCat">Enviar propuesta al catálogo</button>
+            </div>
+          </div>
+        `, (box, close) => {
+          box.querySelector("#lhmCl").addEventListener("click", close);
+          box.querySelector("#lhmSendGrp")?.addEventListener("click", async () => {
+            const gid = box.querySelector("#lhmShGrp").value;
+            const g = lsGroups.find((x) => x.id === gid);
+            if (!g) return;
+            await CL.addSongToGroup(g.id, song, box.querySelector("#lhmShGrpNote").value.trim());
+            close();
+            toast(`✓ Publicada en ${g.name}`);
+          });
+          box.querySelector("#lhmSendFr")?.addEventListener("click", async () => {
+            const uid = box.querySelector("#lhmShFr").value;
+            const fr = lsFriends.find((x) => x.uid === uid);
+            if (!fr) return;
+            await CL.shareSongWithFriend(fr, song, box.querySelector("#lhmShFrNote").value.trim());
+            close();
+            toast(`✓ Enviada a @${fr.username}`);
+          });
+          box.querySelector("#lhmSendCat")?.addEventListener("click", async () => {
+            await CL.proposeSongToMasterCatalog(song, box.querySelector("#lhmShCatNote").value.trim());
+            close();
+            toast("✓ Propuesta enviada al Catálogo Principal");
+          });
+        });
       });
 
       CL.initFirebaseIfConfigured().then(() => renderLsAccount());
