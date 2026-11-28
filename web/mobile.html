@@ -2571,13 +2571,21 @@
       PREFS: "gp200_mobile_prefs_v1",
     };
 
+    const _PARENT_ANDROID = (() => {
+      try {
+        return (window.parent && window.parent !== window && window.parent.GP200Android) ? window.parent.GP200Android : null;
+      } catch (_) { return null; }
+    })();
     const ANDROID_BRIDGE = (typeof window.GP200Android === "object" && window.GP200Android !== null)
       ? window.GP200Android
-      : ((typeof window.LiveStageAndroid === "object" && window.LiveStageAndroid !== null) ? window.LiveStageAndroid : null);
+      : ((typeof window.LiveStageAndroid === "object" && window.LiveStageAndroid !== null)
+          ? window.LiveStageAndroid
+          : _PARENT_ANDROID);
     if (ANDROID_BRIDGE && !window.GP200Android) window.GP200Android = ANDROID_BRIDGE;
     const HAS_ANDROID = ANDROID_BRIDGE !== null;
     const IS_STANDALONE = HAS_ANDROID || !!(window.__PC_SERVER__ && window.__PC_SERVER__.standalone) || location.protocol === "file:" || location.protocol === "content:";
     const IS_LIVE_STAGE_APP = Boolean(window.__LIVE_STAGE_STANDALONE__);
+    const IS_EMBEDDED_RIG = Boolean(window.__GP200_EMBEDDED_RIG__);
 
     const THEMES = [
       { id: "studio-amber", name: "Fuego de Altar", c: "#100c08", dot: "#f59e0b" },
@@ -2814,6 +2822,7 @@
     }
 
     async function checkCloudOtaUpdates(manual = false) {
+      if (IS_EMBEDDED_RIG) return;
       const repo = IS_LIVE_STAGE_APP
         ? DEFAULT_CLOUD_OTA_REPO
         : (localStorage.getItem("gp200_cloud_ota_repo") || DEFAULT_CLOUD_OTA_REPO).trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
@@ -8279,6 +8288,56 @@ Bm    G    D    A`,
     })();
 
     init();
+
+    if (IS_EMBEDDED_RIG) {
+      try {
+        document.body.classList.add("gp200-embedded-rig");
+        const hdrBrand = document.querySelector(".hdr-brand");
+        if (hdrBrand) {
+          const backBtn = document.createElement("button");
+          backBtn.type = "button";
+          backBtn.id = "mBtnBackLiveStage";
+          backBtn.className = "btn btn-sm";
+          backBtn.style.cssText = "padding:5px 10px;border-radius:999px;font-weight:800;font-size:12px;margin-right:4px;background:var(--s2);border:1px solid var(--s3);color:var(--fg);display:inline-flex;align-items:center;gap:4px;";
+          backBtn.innerHTML = "‹ Live Stage";
+          backBtn.addEventListener("click", () => {
+            try { window.parent && window.parent.__closeGp200Editor && window.parent.__closeGp200Editor(); } catch (_) {}
+          });
+          hdrBrand.prepend(backBtn);
+          const span = hdrBrand.querySelector("span");
+          if (span) span.textContent = "GP-200";
+          const img = hdrBrand.querySelector("img");
+          if (img) img.style.display = "none";
+        }
+        const songsTab = document.querySelector('.bnav button[data-pg="songs"]');
+        if (songsTab) songsTab.style.display = "none";
+        const bnav = document.querySelector(".bnav");
+        if (bnav) bnav.style.gridTemplateColumns = "repeat(4, 1fr)";
+        const otaBanner = $("mOtaBanner");
+        if (otaBanner) otaBanner.classList.add("hidden");
+        window.__selectGpSlot = async function (slot) {
+          const idx = Number(slot);
+          if (!Number.isFinite(idx) || idx < 0 || idx > 255) return false;
+          if (M.transport === "offline") return false;
+          try {
+            M.dev = await api("/api/preset/select", { method: "POST", body: { slot: idx } });
+            renderChainAndHeader();
+            renderKnobDeck();
+            return true;
+          } catch (_) {
+            return false;
+          }
+        };
+        window.__getGpStatus = function () {
+          return {
+            transport: M.transport,
+            connected: M.transport !== "offline",
+            slot: M.dev?.active_slot ?? -1,
+            preset: M.dev?.active_preset?.name || "",
+          };
+        };
+      } catch (_) {}
+    }
   </script>
 </body>
 </html>
