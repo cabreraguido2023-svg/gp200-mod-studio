@@ -157,6 +157,10 @@ class MainActivity : Activity() {
         ws.javaScriptEnabled = true
         ws.domStorageEnabled = true
         ws.allowFileAccess = true
+        @Suppress("DEPRECATION")
+        ws.allowUniversalAccessFromFileURLs = true
+        @Suppress("DEPRECATION")
+        ws.allowFileAccessFromFileURLs = true
         ws.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
         ws.cacheMode = WebSettings.LOAD_DEFAULT
 
@@ -1105,6 +1109,7 @@ class MainActivity : Activity() {
                     val htmlBytes = downloadBytes("$base/mobile", pin)
                     val pedalBytes = downloadBytes("$base/pedal-art.js", pin)
                     val songbookBytes = downloadBytes("$base/songbook.js", pin)
+                    val cloudBytes = try { downloadBytes("$base/cloud-sync.js", pin) } catch (_: Exception) { ByteArray(0) }
                     val iconBytes = downloadBytes("$base/icon.svg", pin)
                     val catBytes = downloadBytes("$base/api/mobile/catalog.js", pin)
 
@@ -1113,6 +1118,7 @@ class MainActivity : Activity() {
                         .replace("href=\"/icon.svg\"", "href=\"icon.svg\"")
                         .replace("src=\"/pedal-art.js\"", "src=\"pedal-art.js\"")
                         .replace("src=\"/songbook.js\"", "src=\"songbook.js\"")
+                        .replace("src=\"/cloud-sync.js\"", "src=\"cloud-sync.js\"")
                         .toByteArray(Charsets.UTF_8)
 
                     val dir = File(filesDir, "www")
@@ -1127,6 +1133,7 @@ class MainActivity : Activity() {
                     writeAtomic("icon.svg", iconBytes)
                     writeAtomic("pedal-art.js", pedalBytes)
                     writeAtomic("songbook.js", songbookBytes)
+                    if (cloudBytes.isNotEmpty()) writeAtomic("cloud-sync.js", cloudBytes)
                     writeAtomic("catalog.js", catBytes)
                     writeAtomic("mobile.html", htmlFixed)
 
@@ -1247,6 +1254,7 @@ class MainActivity : Activity() {
                     val htmlBytes = downloadBytes("$base/web/mobile.html", "")
                     val pedalBytes = downloadBytes("$base/web/pedal-art.js", "")
                     val songbookBytes = downloadBytes("$base/web/songbook.js", "")
+                    val cloudBytes = try { downloadBytes("$base/web/cloud-sync.js", "") } catch (_: Exception) { ByteArray(0) }
                     val iconBytes = downloadBytes("$base/web/icon.svg", "")
                     val catBytes = try {
                         downloadBytes("$base/android-app/app/src/main/assets/www/catalog.js", "")
@@ -1259,6 +1267,7 @@ class MainActivity : Activity() {
                         .replace("href=\"/icon.svg\"", "href=\"icon.svg\"")
                         .replace("src=\"/pedal-art.js\"", "src=\"pedal-art.js\"")
                         .replace("src=\"/songbook.js\"", "src=\"songbook.js\"")
+                        .replace("src=\"/cloud-sync.js\"", "src=\"cloud-sync.js\"")
                         .toByteArray(Charsets.UTF_8)
 
                     val dir = File(filesDir, "www")
@@ -1273,6 +1282,7 @@ class MainActivity : Activity() {
                     writeAtomic("icon.svg", iconBytes)
                     writeAtomic("pedal-art.js", pedalBytes)
                     writeAtomic("songbook.js", songbookBytes)
+                    if (cloudBytes.isNotEmpty()) writeAtomic("cloud-sync.js", cloudBytes)
                     writeAtomic("catalog.js", catBytes)
                     writeAtomic("mobile.html", htmlFixed)
 

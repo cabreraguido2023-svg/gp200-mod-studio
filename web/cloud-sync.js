@@ -1,0 +1,778 @@
+/* Live Stage — Dual-Engine Multi-User Cloud & Social Layer
+ * Works 100% offline/local from minute 1, and seamlessly switches to real-time
+ * Google Sign-In + Firebase Cloud Firestore as soon as a firebaseConfig is pasted!
+ */
+window.LiveStageCloud = (() => {
+  // Paste your free Firebase web config here before building APK so the whole band signs in directly with Google!
+  const DEFAULT_FIREBASE_CONFIG = null;
+  const DEFAULT_OTA_REPO = "cabreraguido2023-svg/live-stage";
+
+  const LS = {
+    FB_CFG: "ls_firebase_config_v1",
+    PROFILE: "ls_profile_v1",
+    MY_SONGS: "ls_my_songs_v1",
+    HIDDEN_CAT: "ls_hidden_catalog_v1",
+    SETLISTS: "ls_setlists_v1",
+    SOCIAL_LOCAL: "ls_social_local_v1",
+    SUBMISSIONS: "ls_submissions_local_v1",
+    PREFS: "ls_prefs_v1",
+    OTA_REPO: "ls_ota_repo_v1",
+  };
+
+  let fbApp = null, fbAuth = null, fbDb = null, fbReady = false;
+  let currentUser = null; // { uid, displayName, username, email, photoURL, instrument, role, mode: 'firebase'|'local' }
+  const listeners = new Set();
+
+  function emit(ev, payload) {
+    listeners.forEach((fn) => { try { fn(ev, payload); } catch (_) {} });
+  }
+  function onEvent(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+
+  function normHandle(s) {
+    return String(s || "").toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9._-]/g, "").slice(0, 24);
+  }
+  function genCode(prefix = "STAGE") {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let s = "";
+    for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return `${prefix}-${s}`;
+  }
+
+  /* ---------------- LOCAL / DEMO STORE (INSTANT ZERO-CONFIG MODE) ---------------- */
+  function defaultLocalSocial() {
+    return {
+      directory: [
+        { uid: "demo_lucas", username: "lucas_keys", displayName: "Lucas Fernández", instrument: "Teclado / Piano", role: "member" },
+        { uid: "demo_sofia", username: "sofia_voz", displayName: "Sofía Morales", instrument: "Voz / Líder", role: "member" },
+        { uid: "demo_mateo", username: "mateo_bajo", displayName: "Mateo Ruiz", instrument: "Bajo", role: "member" },
+        { uid: "demo_cami", username: "cami_bateria", displayName: "Camila Gómez", instrument: "Batería", role: "member" },
+        { uid: "demo_tomas", username: "tomas_elec", displayName: "Tomás Herrera", instrument: "Guitarra Eléctrica", role: "member" },
+      ],
+      friendRequests: [
+        {
+          id: "fr_demo_1", fromUid: "demo_sofia", fromUsername: "sofia_voz", fromName: "Sofía Morales",
+          toUid: "local_me", toUsername: "guido_stage", status: "accepted", createdAt: Date.now() - 86400000,
+        },
+        {
+          id: "fr_demo_2", fromUid: "demo_lucas", fromUsername: "lucas_keys", fromName: "Lucas Fernández",
+          toUid: "local_me", toUsername: "guido_stage", status: "pending", createdAt: Date.now() - 3600000,
+        },
+      ],
+      directShares: [
+        {
+          id: "ds_demo_1", fromUid: "demo_sofia", fromUsername: "sofia_voz", fromName: "Sofía Morales",
+          toUid: "local_me", note: "Para el domingo en el momento de altar, la hacemos en Sol!",
+          song: {
+            id: "sh_demo_1", title: "Sublime Gracia (Versión Banda)", artist: "Himno · Arreglo Domingo",
+            key: "G", capo: 0, bpm: 72, setlist: "Recibidas",
+            body: "[Intro]\n|G       |C2      |Em7     |D       |\n\n[Verso 1]\n   G              C2     G\nSublime gracia del Señor\n                    D\nQue a un infeliz salvó\n   G            C2     G\nFui ciego mas hoy veo ya\n   Em7      D      G\nPerdido y Él me halló",
+          },
+          createdAt: Date.now() - 7200000,
+        },
+      ],
+      groups: [
+        {
+          id: "grp_domingo", name: "Alabanza Domingo", description: "Repertorio semanal y notas del equipo de adoración",
+          inviteCode: "STAGE-2026", ownerUid: "local_me",
+          members: ["local_me", "demo_sofia", "demo_mateo"],
+          memberInfo: {
+            local_me: { username: "guido_stage", displayName: "Guido (Vos)", instrument: "Guitarra" },
+            demo_sofia: { username: "sofia_voz", displayName: "Sofía Morales", instrument: "Voz / Líder" },
+            demo_mateo: { username: "mateo_bajo", displayName: "Mateo Ruiz", instrument: "Bajo" },
+          },
+          songs: [
+            {
+              id: "gs_1", title: "No Hay Lugar Más Alto", artist: "Miel San Marcos", key: "A", bpm: 68, addedBy: "sofia_voz",
+              body: "[Intro]\n|D2      |A       |E       |F#m7    |\n\n[Verso 1]\n|A       |E/G#    |F#m7    |D2      |\n\n[Coro]\n|A       |E       |F#m7    |D2      |\n\n[Puente]\n|D2      |E       |F#m7    |A/C#    |",
+              note: "Intro solo piano + swells suaves de guitarra",
+            },
+            {
+              id: "gs_2", title: "Way Maker (Aquí Estás)", artist: "Sinach / Leeland", key: "E", bpm: 68, addedBy: "guido_stage",
+              body: "[Intro]\n|A2      |E       |B       |C#m7    |\n\n[Verso / Coro / Puente]\n|A2      |E       |B       |C#m7    |",
+              note: "Delay dotted 8th en el coro 2, subimos intensidad en el puente",
+            },
+          ],
+          notes: [
+            { id: "n_1", author: "sofia_voz", authorName: "Sofía Morales", text: "Ensayo sábado 18:30 hs. Probamos 'No Hay Lugar Más Alto' en A y bajamos a E para Way Maker.", pinned: true, createdAt: Date.now() - 18000000 },
+            { id: "n_2", author: "mateo_bajo", authorName: "Mateo Ruiz", text: "Llevo el bajo de 5 cuerdas para el puente final.", pinned: false, createdAt: Date.now() - 5400000 },
+          ],
+        },
+      ],
+      groupInvites: [
+        {
+          id: "gi_demo_1", groupId: "grp_jovenes", groupName: "Noche de Jóvenes", inviteCode: "JOVEN-7741",
+          fromUid: "demo_tomas", fromUsername: "tomas_elec", fromName: "Tomás Herrera",
+          toUid: "local_me", status: "pending", createdAt: Date.now() - 1800000,
+        },
+      ],
+    };
+  }
+
+  function loadLocalSocial() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS.SOCIAL_LOCAL) || "null");
+      if (raw && typeof raw === "object" && Array.isArray(raw.groups)) return raw;
+    } catch (_) {}
+    const d = defaultLocalSocial();
+    localStorage.setItem(LS.SOCIAL_LOCAL, JSON.stringify(d));
+    return d;
+  }
+  function saveLocalSocial(s) {
+    try { localStorage.setItem(LS.SOCIAL_LOCAL, JSON.stringify(s)); } catch (_) {}
+  }
+
+  function loadProfileLocal() {
+    try {
+      const p = JSON.parse(localStorage.getItem(LS.PROFILE) || "null");
+      if (p && p.uid) return p;
+    } catch (_) {}
+    const def = {
+      uid: "local_me", displayName: "Guido", username: "guido_stage",
+      email: "", photoURL: "", instrument: "Guitarra Eléctrica", role: "admin", mode: "local",
+    };
+    localStorage.setItem(LS.PROFILE, JSON.stringify(def));
+    return def;
+  }
+
+  /* ---------------- FIREBASE DYNAMIC LOADER (COMPAT SDK) ---------------- */
+  function getFirebaseConfig() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS.FB_CFG) || "null");
+      if (saved && saved.apiKey && saved.projectId) return saved;
+    } catch (_) {}
+    return DEFAULT_FIREBASE_CONFIG;
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) return resolve();
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("No se pudo cargar SDK de Firebase (revisá tu conexión)"));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function initFirebaseIfConfigured() {
+    const cfg = getFirebaseConfig();
+    if (!cfg || !cfg.apiKey || !cfg.projectId) {
+      fbReady = false;
+      currentUser = loadProfileLocal();
+      emit("auth", currentUser);
+      return false;
+    }
+    try {
+      await loadScript("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
+      await loadScript("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js");
+      await loadScript("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js");
+      if (!window.firebase.apps.length) fbApp = window.firebase.initializeApp(cfg);
+      else fbApp = window.firebase.app();
+      fbAuth = window.firebase.auth();
+      fbDb = window.firebase.firestore();
+      try { await fbDb.enablePersistence({ synchronizeTabs: true }); } catch (_) {}
+      fbReady = true;
+
+      fbAuth.onAuthStateChanged(async (u) => {
+        if (u) {
+          const ref = fbDb.collection("users").doc(u.uid);
+          const snap = await ref.get();
+          let prof;
+          if (snap.exists) {
+            prof = { ...snap.data(), uid: u.uid, mode: "firebase" };
+          } else {
+            const baseUser = normHandle((u.email || u.displayName || "musico").split("@")[0]) || `user_${u.uid.slice(0, 6)}`;
+            prof = {
+              uid: u.uid,
+              displayName: u.displayName || "Músico",
+              username: baseUser,
+              usernameLower: baseUser.toLowerCase(),
+              email: u.email || "",
+              photoURL: u.photoURL || "",
+              instrument: "Guitarra",
+              role: "member",
+              createdAt: Date.now(),
+              mode: "firebase",
+            };
+            await ref.set(prof, { merge: true });
+          }
+          currentUser = prof;
+          localStorage.setItem(LS.PROFILE, JSON.stringify(prof));
+          emit("auth", currentUser);
+          emit("sync_ready", currentUser);
+        } else {
+          currentUser = loadProfileLocal();
+          currentUser.mode = "firebase_signed_out";
+          emit("auth", currentUser);
+        }
+      });
+      return true;
+    } catch (e) {
+      console.warn("Firebase init fallback to local:", e);
+      fbReady = false;
+      currentUser = loadProfileLocal();
+      emit("auth", currentUser);
+      return false;
+    }
+  }
+
+  async function saveFirebaseConfig(cfgObj) {
+    if (!cfgObj || !cfgObj.apiKey || !cfgObj.projectId) {
+      throw new Error("El JSON de Firebase necesita al menos apiKey, authDomain y projectId.");
+    }
+    localStorage.setItem(LS.FB_CFG, JSON.stringify(cfgObj));
+    return await initFirebaseIfConfigured();
+  }
+
+  function clearFirebaseConfig() {
+    localStorage.removeItem(LS.FB_CFG);
+    fbReady = false;
+    currentUser = loadProfileLocal();
+    emit("auth", currentUser);
+  }
+
+  async function signInWithGoogle() {
+    if (!fbReady || !fbAuth) {
+      throw new Error("Primero pegá tu configuración gratuita de Firebase en Perfil → Conectar Nube (Google).");
+    }
+    const provider = new window.firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    try {
+      await fbAuth.signInWithPopup(provider);
+    } catch (e) {
+      if (String(e.code || "").includes("popup")) {
+        await fbAuth.signInWithRedirect(provider);
+      } else {
+        throw e;
+      }
+    }
+  }
+
+  async function signOutGoogle() {
+    if (fbReady && fbAuth) await fbAuth.signOut();
+    currentUser = loadProfileLocal();
+    emit("auth", currentUser);
+  }
+
+  async function updateMyProfile({ displayName, username, instrument }) {
+    const cleanU = normHandle(username || currentUser?.username || "musico");
+    if (cleanU.length < 3) throw new Error("El @usuario debe tener al menos 3 caracteres (letras, números, _ o .).");
+    const patch = {
+      displayName: String(displayName || currentUser?.displayName || "Músico").trim().slice(0, 40),
+      username: cleanU,
+      usernameLower: cleanU.toLowerCase(),
+      instrument: String(instrument || "Guitarra").trim().slice(0, 32),
+    };
+    currentUser = { ...(currentUser || loadProfileLocal()), ...patch };
+    localStorage.setItem(LS.PROFILE, JSON.stringify(currentUser));
+    if (fbReady && fbDb && currentUser.mode === "firebase") {
+      await fbDb.collection("users").doc(currentUser.uid).set(patch, { merge: true });
+    }
+    emit("auth", currentUser);
+    return currentUser;
+  }
+
+  /* ---------------- PERSONAL REPERTOIRE + PROTECTED MASTER CATALOG ---------------- */
+  function loadLocalMySongs() {
+    try { return JSON.parse(localStorage.getItem(LS.MY_SONGS) || "[]"); } catch (_) { return []; }
+  }
+  function saveLocalMySongs(arr) {
+    try { localStorage.setItem(LS.MY_SONGS, JSON.stringify(arr)); } catch (_) {}
+  }
+  function loadHiddenCatalogIds() {
+    try { return new Set(JSON.parse(localStorage.getItem(LS.HIDDEN_CAT) || "[]")); } catch (_) { return new Set(); }
+  }
+  function saveHiddenCatalogIds(set) {
+    try { localStorage.setItem(LS.HIDDEN_CAT, JSON.stringify([...set])); } catch (_) {}
+  }
+
+  async function fetchCloudPersonalState() {
+    const localSongs = loadLocalMySongs();
+    const hidden = loadHiddenCatalogIds();
+    let cloudCatalogExtra = [];
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      try {
+        const [uSongsSnap, metaSnap, catSnap] = await Promise.all([
+          fbDb.collection("users").doc(currentUser.uid).collection("songs").get(),
+          fbDb.collection("users").doc(currentUser.uid).collection("meta").doc("prefs").get(),
+          fbDb.collection("catalog_songs").get(),
+        ]);
+        const byId = new Map(localSongs.map((s) => [s.id, s]));
+        uSongsSnap.forEach((doc) => {
+          const s = { ...doc.data(), id: doc.id, source: "personal" };
+          const cur = byId.get(s.id);
+          if (!cur || (s.updatedAt || 0) >= (cur.updatedAt || 0)) byId.set(s.id, s);
+        });
+        const mergedPersonal = [...byId.values()];
+        saveLocalMySongs(mergedPersonal);
+        if (metaSnap.exists) {
+          const md = metaSnap.data() || {};
+          if (Array.isArray(md.hiddenCatalogIds)) {
+            md.hiddenCatalogIds.forEach((id) => hidden.add(id));
+            saveHiddenCatalogIds(hidden);
+          }
+        }
+        catSnap.forEach((doc) => cloudCatalogExtra.push({ ...doc.data(), id: doc.id, source: "catalog" }));
+        return { personalSongs: mergedPersonal, hiddenIds: hidden, cloudCatalogExtra };
+      } catch (e) {
+        console.warn("Cloud personal fetch fallback:", e);
+      }
+    }
+    return { personalSongs: localSongs, hiddenIds: hidden, cloudCatalogExtra };
+  }
+
+  async function savePersonalSong(song) {
+    const clean = { ...song, source: "personal", updatedAt: Date.now() };
+    const arr = loadLocalMySongs();
+    const idx = arr.findIndex((s) => s.id === clean.id);
+    if (idx >= 0) arr[idx] = clean;
+    else arr.unshift(clean);
+    saveLocalMySongs(arr);
+    // If user customized a catalog song, keep it visible
+    const hidden = loadHiddenCatalogIds();
+    if (hidden.has(clean.id)) { hidden.delete(clean.id); saveHiddenCatalogIds(hidden); }
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await fbDb.collection("users").doc(currentUser.uid).collection("songs").doc(clean.id).set(clean, { merge: true });
+    }
+    return clean;
+  }
+
+  async function deleteSongForMe(songId, isCatalogSong) {
+    // NEVER deletes from Master Catalog! Removes personal copy OR hides catalog song only for this user.
+    const arr = loadLocalMySongs().filter((s) => s.id !== songId);
+    saveLocalMySongs(arr);
+    const hidden = loadHiddenCatalogIds();
+    if (isCatalogSong) {
+      hidden.add(songId);
+      saveHiddenCatalogIds(hidden);
+    }
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await fbDb.collection("users").doc(currentUser.uid).collection("songs").doc(songId).delete().catch(() => {});
+      if (isCatalogSong) {
+        await fbDb.collection("users").doc(currentUser.uid).collection("meta").doc("prefs")
+          .set({ hiddenCatalogIds: [...hidden] }, { merge: true });
+      }
+    }
+  }
+
+  async function restoreHiddenCatalogSongs() {
+    saveHiddenCatalogIds(new Set());
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await fbDb.collection("users").doc(currentUser.uid).collection("meta").doc("prefs")
+        .set({ hiddenCatalogIds: [] }, { merge: true });
+    }
+  }
+
+  /* ---------------- MASTER CATALOG PROPOSALS & ADMIN MODERATION ---------------- */
+  async function proposeSongToMasterCatalog(song, note = "") {
+    const item = {
+      id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      fromUid: currentUser?.uid || "local_me",
+      fromUsername: currentUser?.username || "usuario",
+      fromName: currentUser?.displayName || "Músico",
+      note: String(note || "").trim().slice(0, 180),
+      status: "pending",
+      song: {
+        id: "cat_" + Date.now(),
+        title: song.title, artist: song.artist || "", key: song.key || "G",
+        capo: Number(song.capo) || 0, bpm: Number(song.bpm) || 80,
+        setlist: song.setlist || "Alabanza & Adoración",
+        strumPattern: song.strumPattern || "", notes: song.notes || "",
+        body: song.body || "", verified: true,
+      },
+      createdAt: Date.now(),
+    };
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await fbDb.collection("catalog_submissions").doc(item.id).set(item);
+      return item;
+    }
+    const list = JSON.parse(localStorage.getItem(LS.SUBMISSIONS) || "[]");
+    list.unshift(item);
+    localStorage.setItem(LS.SUBMISSIONS, JSON.stringify(list));
+    return item;
+  }
+
+  async function listCatalogSubmissions() {
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      const snap = await fbDb.collection("catalog_submissions").where("status", "==", "pending").get();
+      return snap.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+    return (JSON.parse(localStorage.getItem(LS.SUBMISSIONS) || "[]")).filter((x) => x.status === "pending");
+  }
+
+  async function reviewCatalogSubmission(subId, approve) {
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      const ref = fbDb.collection("catalog_submissions").doc(subId);
+      const snap = await ref.get();
+      if (!snap.exists) return;
+      const data = snap.data();
+      if (approve && data.song) {
+        const s = { ...data.song, approvedBy: currentUser.username, updatedAt: Date.now() };
+        await fbDb.collection("catalog_songs").doc(s.id).set(s);
+      }
+      await ref.update({ status: approve ? "approved" : "rejected", reviewedAt: Date.now() });
+      return data.song;
+    }
+    const list = JSON.parse(localStorage.getItem(LS.SUBMISSIONS) || "[]");
+    const sub = list.find((x) => x.id === subId);
+    if (!sub) return null;
+    sub.status = approve ? "approved" : "rejected";
+    localStorage.setItem(LS.SUBMISSIONS, JSON.stringify(list));
+    if (approve && sub.song) {
+      await savePersonalSong({ ...sub.song, notes: `${sub.song.notes || ""} · Aprobada al catálogo principal`.trim() });
+    }
+    return sub.song;
+  }
+
+  /* ---------------- USER DIRECTORY, FRIEND REQUESTS & DIRECT SHARES ---------------- */
+  async function searchUsers(query) {
+    const q = normHandle(query);
+    const rawQ = String(query || "").trim().toLowerCase();
+    const myUid = currentUser?.uid || "local_me";
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      let snap;
+      if (q) {
+        snap = await fbDb.collection("users")
+          .orderBy("usernameLower")
+          .startAt(q)
+          .endAt(q + "\uf8ff")
+          .limit(25)
+          .get();
+      } else {
+        snap = await fbDb.collection("users").limit(25).get();
+      }
+      return snap.docs.map((d) => ({ ...d.data(), uid: d.id })).filter((u) => u.uid !== myUid);
+    }
+    const soc = loadLocalSocial();
+    return soc.directory.filter((u) =>
+      u.uid !== myUid && (!rawQ || u.username.toLowerCase().includes(q) || u.displayName.toLowerCase().includes(rawQ) || (u.instrument || "").toLowerCase().includes(rawQ))
+    );
+  }
+
+  async function listFriendRequestsAndFriends() {
+    const myUid = currentUser?.uid || "local_me";
+    let all = [];
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      const [s1, s2] = await Promise.all([
+        fbDb.collection("friend_requests").where("fromUid", "==", myUid).get(),
+        fbDb.collection("friend_requests").where("toUid", "==", myUid).get(),
+      ]);
+      all = [...s1.docs, ...s2.docs].map((d) => ({ ...d.data(), id: d.id }));
+    } else {
+      all = loadLocalSocial().friendRequests;
+    }
+    const incoming = all.filter((r) => r.toUid === myUid && r.status === "pending");
+    const outgoing = all.filter((r) => r.fromUid === myUid && r.status === "pending");
+    const friends = all.filter((r) => r.status === "accepted").map((r) => {
+      const otherIsFrom = r.fromUid !== myUid;
+      return {
+        reqId: r.id,
+        uid: otherIsFrom ? r.fromUid : r.toUid,
+        username: otherIsFrom ? r.fromUsername : r.toUsername,
+        displayName: otherIsFrom ? r.fromName : (r.toName || r.toUsername),
+      };
+    });
+    return { incoming, outgoing, friends };
+  }
+
+  async function sendFriendRequest(targetUser) {
+    const myUid = currentUser?.uid || "local_me";
+    const req = {
+      id: "fr_" + [myUid, targetUser.uid].sort().join("_"),
+      fromUid: myUid, fromUsername: currentUser?.username || "guido_stage", fromName: currentUser?.displayName || "Guido",
+      toUid: targetUser.uid, toUsername: targetUser.username, toName: targetUser.displayName || targetUser.username,
+      status: "pending", createdAt: Date.now(),
+    };
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await fbDb.collection("friend_requests").doc(req.id).set(req, { merge: true });
+      return req;
+    }
+    const soc = loadLocalSocial();
+    if (!soc.friendRequests.some((r) => r.id === req.id)) {
+      soc.friendRequests.unshift(req);
+      saveLocalSocial(soc);
+    }
+    return req;
+  }
+
+  async function respondFriendRequest(reqId, accept) {
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      if (accept) await fbDb.collection("friend_requests").doc(reqId).update({ status: "accepted", acceptedAt: Date.now() });
+      else await fbDb.collection("friend_requests").doc(reqId).delete();
+      return;
+    }
+    const soc = loadLocalSocial();
+    const r = soc.friendRequests.find((x) => x.id === reqId);
+    if (r) {
+      if (accept) r.status = "accepted";
+      else soc.friendRequests = soc.friendRequests.filter((x) => x.id !== reqId);
+      saveLocalSocial(soc);
+    }
+  }
+
+  async function shareSongWithFriend(friend, song, note = "") {
+    const share = {
+      id: "ds_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      fromUid: currentUser?.uid || "local_me",
+      fromUsername: currentUser?.username || "guido_stage",
+      fromName: currentUser?.displayName || "Guido",
+      toUid: friend.uid,
+      note: String(note || "").trim().slice(0, 180),
+      song: {
+        id: "sh_" + Date.now(),
+        title: song.title, artist: song.artist || "", key: song.key || "G",
+        capo: Number(song.capo) || 0, bpm: Number(song.bpm) || 80,
+        setlist: "Recibidas", strumPattern: song.strumPattern || "",
+        notes: song.notes || "", body: song.body || "",
+      },
+      createdAt: Date.now(),
+    };
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await fbDb.collection("direct_shares").doc(share.id).set(share);
+      return share;
+    }
+    const soc = loadLocalSocial();
+    soc.directShares.unshift({ ...share, toUid: "local_me", note: `(Enviada a @${friend.username}) ${share.note}`.trim() });
+    saveLocalSocial(soc);
+    return share;
+  }
+
+  async function listDirectShares() {
+    const myUid = currentUser?.uid || "local_me";
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      const snap = await fbDb.collection("direct_shares").where("toUid", "==", myUid).get();
+      return snap.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+    return loadLocalSocial().directShares;
+  }
+
+  async function dismissDirectShare(shareId) {
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await fbDb.collection("direct_shares").doc(shareId).delete();
+      return;
+    }
+    const soc = loadLocalSocial();
+    soc.directShares = soc.directShares.filter((x) => x.id !== shareId);
+    saveLocalSocial(soc);
+  }
+
+  /* ---------------- WORSHIP BAND GROUPS, INVITES, SHARED SONGS & BAND NOTES ---------------- */
+  async function listMyGroupsAndInvites() {
+    const myUid = currentUser?.uid || "local_me";
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      const [gSnap, iSnap] = await Promise.all([
+        fbDb.collection("groups").where("members", "array-contains", myUid).get(),
+        fbDb.collection("group_invites").where("toUid", "==", myUid).where("status", "==", "pending").get(),
+      ]);
+      const groups = [];
+      for (const doc of gSnap.docs) {
+        const g = { ...doc.data(), id: doc.id };
+        const [sSnap, nSnap] = await Promise.all([
+          fbDb.collection("groups").doc(doc.id).collection("songs").get(),
+          fbDb.collection("groups").doc(doc.id).collection("notes").orderBy("createdAt", "desc").limit(40).get(),
+        ]);
+        g.songs = sSnap.docs.map((d) => ({ ...d.data(), id: d.id }));
+        g.notes = nSnap.docs.map((d) => ({ ...d.data(), id: d.id }));
+        groups.push(g);
+      }
+      const invites = iSnap.docs.map((d) => ({ ...d.data(), id: d.id }));
+      return { groups, invites };
+    }
+    const soc = loadLocalSocial();
+    return {
+      groups: soc.groups.filter((g) => (g.members || []).includes(myUid)),
+      invites: soc.groupInvites.filter((i) => i.toUid === myUid && i.status === "pending"),
+    };
+  }
+
+  async function createGroup(name, description = "") {
+    const cleanName = String(name || "").trim();
+    if (!cleanName) throw new Error("Poné un nombre para el grupo (ej: Alabanza Domingo).");
+    const myUid = currentUser?.uid || "local_me";
+    const g = {
+      id: "grp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+      name: cleanName.slice(0, 48),
+      description: String(description || "").trim().slice(0, 140),
+      inviteCode: genCode("STAGE"),
+      ownerUid: myUid,
+      members: [myUid],
+      memberInfo: {
+        [myUid]: {
+          username: currentUser?.username || "guido_stage",
+          displayName: currentUser?.displayName || "Guido",
+          instrument: currentUser?.instrument || "Guitarra",
+        },
+      },
+      createdAt: Date.now(),
+    };
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await fbDb.collection("groups").doc(g.id).set(g);
+      return { ...g, songs: [], notes: [] };
+    }
+    const soc = loadLocalSocial();
+    soc.groups.unshift({ ...g, songs: [], notes: [] });
+    saveLocalSocial(soc);
+    return g;
+  }
+
+  async function joinGroupByCode(code) {
+    const c = String(code || "").trim().toUpperCase();
+    if (!c) throw new Error("Ingresá el código del grupo (ej: STAGE-2026).");
+    const myUid = currentUser?.uid || "local_me";
+    const myInfo = {
+      username: currentUser?.username || "guido_stage",
+      displayName: currentUser?.displayName || "Guido",
+      instrument: currentUser?.instrument || "Guitarra",
+    };
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      const snap = await fbDb.collection("groups").where("inviteCode", "==", c).limit(1).get();
+      if (snap.empty) throw new Error(`No se encontró ningún grupo con el código ${c}.`);
+      const doc = snap.docs[0];
+      const data = doc.data();
+      const members = Array.from(new Set([...(data.members || []), myUid]));
+      await doc.ref.update({ members, [`memberInfo.${myUid}`]: myInfo });
+      return { ...data, id: doc.id, members };
+    }
+    const soc = loadLocalSocial();
+    let g = soc.groups.find((x) => (x.inviteCode || "").toUpperCase() === c);
+    if (!g) {
+      g = {
+        id: "grp_" + Date.now(), name: `Banda ${c}`, description: "Unido por código de invitación",
+        inviteCode: c, ownerUid: "demo_tomas", members: ["demo_tomas", myUid],
+        memberInfo: { demo_tomas: { username: "tomas_elec", displayName: "Tomás Herrera", instrument: "Guitarra" }, [myUid]: myInfo },
+        songs: [], notes: [{ id: "n_" + Date.now(), author: "tomas_elec", authorName: "Tomás Herrera", text: "¡Bienvenido al grupo!", createdAt: Date.now() }],
+      };
+      soc.groups.unshift(g);
+    } else if (!g.members.includes(myUid)) {
+      g.members.push(myUid);
+      g.memberInfo = { ...(g.memberInfo || {}), [myUid]: myInfo };
+    }
+    saveLocalSocial(soc);
+    return g;
+  }
+
+  async function inviteUserToGroup(group, targetUser) {
+    const inv = {
+      id: "gi_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+      groupId: group.id, groupName: group.name, inviteCode: group.inviteCode,
+      fromUid: currentUser?.uid || "local_me",
+      fromUsername: currentUser?.username || "guido_stage",
+      fromName: currentUser?.displayName || "Guido",
+      toUid: targetUser.uid, toUsername: targetUser.username,
+      status: "pending", createdAt: Date.now(),
+    };
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await fbDb.collection("group_invites").doc(inv.id).set(inv);
+      return inv;
+    }
+    const soc = loadLocalSocial();
+    const g = soc.groups.find((x) => x.id === group.id);
+    if (g && !g.members.includes(targetUser.uid)) {
+      g.members.push(targetUser.uid);
+      g.memberInfo = { ...(g.memberInfo || {}), [targetUser.uid]: { username: targetUser.username, displayName: targetUser.displayName, instrument: targetUser.instrument || "Músico" } };
+      saveLocalSocial(soc);
+    }
+    return inv;
+  }
+
+  async function respondGroupInvite(invId, accept) {
+    const myUid = currentUser?.uid || "local_me";
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      const ref = fbDb.collection("group_invites").doc(invId);
+      const snap = await ref.get();
+      if (!snap.exists) return;
+      const inv = snap.data();
+      if (accept) {
+        await joinGroupByCode(inv.inviteCode);
+        await ref.update({ status: "accepted" });
+      } else {
+        await ref.delete();
+      }
+      return;
+    }
+    const soc = loadLocalSocial();
+    const inv = soc.groupInvites.find((x) => x.id === invId);
+    if (inv) {
+      if (accept) await joinGroupByCode(inv.inviteCode);
+      soc.groupInvites = soc.groupInvites.filter((x) => x.id !== invId);
+      saveLocalSocial(soc);
+    }
+  }
+
+  async function postGroupNote(groupId, text) {
+    const clean = String(text || "").trim();
+    if (!clean) return null;
+    const note = {
+      id: "gn_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+      authorUid: currentUser?.uid || "local_me",
+      author: currentUser?.username || "guido_stage",
+      authorName: currentUser?.displayName || "Guido",
+      text: clean.slice(0, 500),
+      createdAt: Date.now(),
+    };
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await fbDb.collection("groups").doc(groupId).collection("notes").doc(note.id).set(note);
+      return note;
+    }
+    const soc = loadLocalSocial();
+    const g = soc.groups.find((x) => x.id === groupId);
+    if (g) {
+      g.notes = g.notes || [];
+      g.notes.unshift(note);
+      saveLocalSocial(soc);
+    }
+    return note;
+  }
+
+  async function addSongToGroup(groupId, song, note = "") {
+    const gs = {
+      id: "gs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+      title: song.title, artist: song.artist || "", key: song.key || "G",
+      capo: Number(song.capo) || 0, bpm: Number(song.bpm) || 80,
+      strumPattern: song.strumPattern || "", body: song.body || "",
+      note: String(note || "").trim().slice(0, 180),
+      addedBy: currentUser?.username || "guido_stage",
+      createdAt: Date.now(),
+    };
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await fbDb.collection("groups").doc(groupId).collection("songs").doc(gs.id).set(gs);
+      return gs;
+    }
+    const soc = loadLocalSocial();
+    const g = soc.groups.find((x) => x.id === groupId);
+    if (g) {
+      g.songs = g.songs || [];
+      g.songs.unshift(gs);
+      saveLocalSocial(soc);
+    }
+    return gs;
+  }
+
+  async function removeSongFromGroup(groupId, songId) {
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await fbDb.collection("groups").doc(groupId).collection("songs").doc(songId).delete();
+      return;
+    }
+    const soc = loadLocalSocial();
+    const g = soc.groups.find((x) => x.id === groupId);
+    if (g) {
+      g.songs = (g.songs || []).filter((x) => x.id !== songId);
+      saveLocalSocial(soc);
+    }
+  }
+
+  return {
+    DEFAULT_OTA_REPO, LS, onEvent, normHandle,
+    getUser: () => currentUser || loadProfileLocal(),
+    isFirebaseActive: () => fbReady && currentUser?.mode === "firebase",
+    hasFirebaseConfig: () => !!getFirebaseConfig(),
+    initFirebaseIfConfigured, saveFirebaseConfig, clearFirebaseConfig,
+    signInWithGoogle, signOutGoogle, updateMyProfile,
+    fetchCloudPersonalState, savePersonalSong, deleteSongForMe, restoreHiddenCatalogSongs,
+    proposeSongToMasterCatalog, listCatalogSubmissions, reviewCatalogSubmission,
+    searchUsers, listFriendRequestsAndFriends, sendFriendRequest, respondFriendRequest,
+    shareSongWithFriend, listDirectShares, dismissDirectShare,
+    listMyGroupsAndInvites, createGroup, joinGroupByCode, inviteUserToGroup, respondGroupInvite,
+    postGroupNote, addSongToGroup, removeSongFromGroup,
+  };
+})();

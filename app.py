@@ -129,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"error": "Control Móvil Wi-Fi desactivado en el editor de PC."}, 403)
             return False
         # Public static shell assets needed to render the PIN screen & PWA
-        if path in ("/", "/mobile", "/mobile/", "/mobile.html", "/pedal-art.js", "/songbook.js", "/manifest.json", "/sw.js", "/icon.svg", "/favicon.ico", "/api/remote/auth"):
+        if path in ("/", "/mobile", "/mobile/", "/mobile.html", "/pedal-art.js", "/songbook.js", "/cloud-sync.js", "/worship-pack.json", "/manifest.json", "/sw.js", "/icon.svg", "/favicon.ico", "/api/remote/auth"):
             return True
         # Check PIN in header, cookie, or query string
         pin = self.headers.get("X-GP200-Pin", "").strip()
@@ -246,7 +246,7 @@ class Handler(BaseHTTPRequestHandler):
                     return h.hexdigest()[:12]
 
                 ui_h = hashlib.sha256()
-                for rel_f in ("mobile.html", "pedal-art.js", "songbook.js", "icon.svg"):
+                for rel_f in ("mobile.html", "pedal-art.js", "songbook.js", "cloud-sync.js", "icon.svg"):
                     fp = os.path.join(WEB_DIR, rel_f)
                     if os.path.isfile(fp):
                         with open(fp, "rb") as f:

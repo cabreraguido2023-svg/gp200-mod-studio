@@ -16,12 +16,13 @@ gradle assembleDebug --no-daemon
 APK_SRC="${DIR}/android-app/app/build/outputs/apk/debug/app-debug.apk"
 APK_OUT="${DIR}/GP200-Mod-Studio.apk"
 cp -f "$APK_SRC" "$APK_OUT"
+cp -f "$APK_SRC" "${DIR}/Live-Studio.apk"
 
 python3 - <<'PY' "${DIR}"
 import hashlib, json, os, re, sys
 root = sys.argv[1]
 h = hashlib.sha256()
-for rel in ("web/mobile.html", "web/pedal-art.js", "web/songbook.js", "web/icon.svg"):
+for rel in ("web/mobile.html", "web/pedal-art.js", "web/songbook.js", "web/cloud-sync.js", "web/icon.svg"):
     p = os.path.join(root, rel)
     if os.path.isfile(p):
         h.update(open(p, "rb").read())

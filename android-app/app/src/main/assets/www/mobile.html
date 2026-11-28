@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>GP-200 Mod Studio</title>
+  <title>Live Studio</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <style>
@@ -1168,8 +1168,8 @@
   <div class="app">
     <header class="hdr">
       <div class="hdr-brand">
-        <img src="icon.svg" alt="GP-200" id="mLogoImg">
-        <span>GP-200 STUDIO</span>
+        <img src="icon.svg" alt="Live Studio" id="mLogoImg">
+        <span>LIVE STUDIO</span>
       </div>
       <div class="hdr-right">
         <button type="button" class="conn-pill offline" id="mConnPill" title="Cambiar conexión (Wi-Fi / Hotspot / USB GP-200 / Offline)">
@@ -1444,11 +1444,12 @@
 
       <!-- TAB 2: SONGBOOK, SETLIST MANAGER, CHORDS & SCALES (ONSTAGE + SMARTCHORD ENGINES) -->
       <section class="page" id="pg-songs">
-        <div class="conn-tabs" id="mSongSubTabs" style="grid-template-columns:repeat(4,1fr);">
-          <button type="button" class="conn-tab active" data-ssub="lib"><span><svg class="m-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Repertorio</button>
+        <div class="conn-tabs" id="mSongSubTabs" style="grid-template-columns:repeat(5,1fr);">
+          <button type="button" class="conn-tab active" data-ssub="lib"><span><svg class="m-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Temas</button>
           <button type="button" class="conn-tab" data-ssub="sets"><span><svg class="m-ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span>Setlists</button>
           <button type="button" class="conn-tab" data-ssub="dict"><span><svg class="m-ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="3" x2="8" y2="21"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="16" y1="3" x2="16" y2="21"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg></span>Acordes</button>
           <button type="button" class="conn-tab" data-ssub="scales"><span><svg class="m-ico" viewBox="0 0 24 24"><path d="M3 17l4-4 4 2 4-6 6-2"/><circle cx="7" cy="13" r="1.5"/><circle cx="15" cy="9" r="1.5"/><circle cx="21" cy="7" r="1.5"/></svg></span>Escalas</button>
+          <button type="button" class="conn-tab" data-ssub="band"><span><svg class="m-ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Banda ★</button>
         </div>
 
         <!-- SUB 1: SONGBOOK LIBRARY & SETLISTS (MODERN ONSTAGE STYLE) -->
@@ -1607,6 +1608,87 @@
 
             <span class="eyebrow" style="margin-top:2px;">PROGRESIONES CLÁSICAS EN ESTA TONALIDAD</span>
             <div style="display:flex;flex-direction:column;gap:6px;" id="mCofProgList"></div>
+          </div>
+        </div>
+
+        <!-- SUB 5: LIVE STAGE INTEGRADO (GOOGLE CLOUD, GRUPOS, AMIGOS, AGENDA Y CATÁLOGO) -->
+        <div class="conn-pane" id="ssub-band" style="padding-bottom:74px;">
+          <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="row" style="justify-content:space-between;">
+              <div>
+                <div style="font-weight:900;font-size:14px;">Live Stage · Banda &amp; Nube</div>
+                <div class="hint" id="mLsUserLine">@guido_stage · Modo Local</div>
+              </div>
+              <button type="button" class="btn btn-sm" id="mLsRefreshBtn">↻ Sync</button>
+            </div>
+            <div class="conn-tabs" id="mLsInnerTabs" style="grid-template-columns:repeat(4,1fr);">
+              <button type="button" class="conn-tab active" data-lsub="groups">Grupos</button>
+              <button type="button" class="conn-tab" data-lsub="users">Agenda</button>
+              <button type="button" class="conn-tab" data-lsub="inbox">Bandeja</button>
+              <button type="button" class="conn-tab" data-lsub="account">Google</button>
+            </div>
+          </div>
+
+          <!-- LIVE STAGE: GRUPOS DE ALABANZA -->
+          <div id="mLsPane-groups" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-primary btn-sm" id="mLsCreateGrpBtn" style="flex:1;">＋ Crear grupo</button>
+              <button type="button" class="btn btn-sm" id="mLsJoinGrpBtn" style="flex:1;">Unirme por código</button>
+            </div>
+            <div id="mLsGrpInvites" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <div id="mLsGroupsWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <!-- LIVE STAGE: AGENDA DE USUARIOS Y AMIGOS -->
+          <div id="mLsPane-users" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+              <span class="eyebrow">BUSCAR MÚSICOS POR @USUARIO</span>
+              <div class="row" style="gap:6px;">
+                <input type="text" id="mLsUserSearch" placeholder="@usuario, nombre o instrumento..." style="flex:1;height:36px;">
+                <button type="button" class="btn btn-primary btn-sm" id="mLsUserSearchBtn">Buscar</button>
+              </div>
+              <div id="mLsUserResults" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+            <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+              <span class="eyebrow">SOLICITUDES RECIBIDAS Y AMIGOS</span>
+              <div id="mLsFriendReqs" style="display:flex;flex-direction:column;gap:6px;"></div>
+              <div id="mLsFriendsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+          </div>
+
+          <!-- LIVE STAGE: BANDEJA RECIBIDAS + MODERACIÓN CATÁLOGO -->
+          <div id="mLsPane-inbox" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+              <span class="eyebrow">CANCIONES RECIBIDAS DE AMIGOS</span>
+              <div id="mLsDirectShares" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+            <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+              <span class="eyebrow">PROPUESTAS AL CATÁLOGO PRINCIPAL (ADMIN)</span>
+              <div id="mLsCatSubs" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+          </div>
+
+          <!-- LIVE STAGE: CUENTA DE GOOGLE Y FIREBASE -->
+          <div id="mLsPane-account" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+              <span class="eyebrow">CUENTA DE GOOGLE &amp; PERFIL PÚBLICO</span>
+              <div class="row" style="gap:6px;">
+                <button type="button" class="btn btn-primary btn-sm" id="mLsGoogleInBtn" style="flex:1;">Iniciar sesión con Google</button>
+                <button type="button" class="btn btn-sm hidden" id="mLsGoogleOutBtn">Salir</button>
+              </div>
+              <input type="text" id="mLsProfName" placeholder="Tu nombre visible">
+              <input type="text" id="mLsProfHandle" placeholder="@usuario (ej: guido_stage)">
+              <button type="button" class="btn btn-sm" id="mLsSaveProfBtn">Guardar @usuario</button>
+            </div>
+            <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+              <span class="eyebrow">NUBE FIREBASE (MISMA DE LIVE STAGE)</span>
+              <div class="hint">Pegá el mismo JSON de Firebase que usa tu banda en Live Stage para sincronizar grupos, notas y amigos en tiempo real.</div>
+              <textarea id="mLsFbCfg" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' style="width:100%;font-family:monospace;font-size:11px;background:var(--bg);color:var(--fg);border:1px solid var(--s3);border-radius:10px;padding:8px;"></textarea>
+              <div class="row" style="gap:6px;">
+                <button type="button" class="btn btn-primary btn-sm" id="mLsSaveFbBtn" style="flex:1;">Conectar Firebase</button>
+                <button type="button" class="btn btn-sm" id="mLsClearFbBtn">Modo Local</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1913,6 +1995,7 @@
       <div class="sb-stage-gpbar hidden" id="mSvGpBar">
         <button type="button" class="btn btn-amber btn-sm hidden" id="mSvLoadPresetBtn">01-A</button>
         <button type="button" class="btn btn-sm" id="mSvPinPresetBtn" title="Vincular esta canción al preset y escena actual de tu GP-200">Vincular</button>
+        <button type="button" class="btn btn-sm" id="mSvLiveStageShareBtn" title="Compartir a un amigo, grupo de alabanza o proponer al catálogo principal">↗ Banda</button>
         <div class="sb-stage-scenes" id="mSvScenesRow">
           <button type="button" class="sc-btn base" data-svsc="base">BASE</button>
           <button type="button" class="sc-btn" data-svsc="0">A</button>
@@ -2308,6 +2391,7 @@
   <script src="catalog.js" onerror="void 0"></script>
   <script src="pedal-art.js" onerror="void 0"></script>
   <script src="songbook.js" onerror="void 0"></script>
+  <script src="cloud-sync.js" onerror="void 0"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const M_ICONS = {
@@ -5009,6 +5093,7 @@ Bm    G    D    A`,
       if (sub === "dict") renderChordDict();
       else if (sub === "scales") setScalesSubMode(SB.scalesMode || "fret");
       else if (sub === "sets") renderSetlists();
+      else if (sub === "band") { if (typeof window.__refreshLiveStageHub === "function") window.__refreshLiveStageHub(); }
       else renderSongsList();
     }
 
@@ -7324,6 +7409,304 @@ Bm    G    D    A`,
     $("mSelectSheet").addEventListener("click", (e) => { if (e.target === $("mSelectSheet")) $("mSelectSheet").classList.add("hidden"); });
     $("mSelectSearch").addEventListener("input", (e) => renderThemedSelectList(e.target.value));
     syncAllThemedSelects();
+
+    /* ==================== INTEGRATED LIVE STAGE HUB (BANDA · SOCIAL · GOOGLE) ==================== */
+    (function initLiveStageIntegration() {
+      const CL = window.LiveStageCloud;
+      if (!CL) return;
+      let lsGroups = [], lsFriends = [], lsOutReqs = [];
+
+      document.querySelectorAll("#mLsInnerTabs .conn-tab").forEach((b) => {
+        b.addEventListener("click", () => {
+          const sub = b.dataset.lsub;
+          document.querySelectorAll("#mLsInnerTabs .conn-tab").forEach((x) => x.classList.toggle("active", x === b));
+          ["groups", "users", "inbox", "account"].forEach((k) => $(`mLsPane-${k}`)?.classList.toggle("hidden", k !== sub));
+        });
+      });
+
+      function renderLsAccount() {
+        const u = CL.getUser();
+        const isFb = CL.isFirebaseActive();
+        if ($("mLsUserLine")) $("mLsUserLine").textContent = `@${u.username} · ${isFb ? "Google Cloud activo" : "Modo Local"}`;
+        if ($("mLsProfName")) $("mLsProfName").value = u.displayName || "";
+        if ($("mLsProfHandle")) $("mLsProfHandle").value = u.username || "";
+        $("mLsGoogleOutBtn")?.classList.toggle("hidden", !isFb);
+      }
+
+      async function renderLsUserSearch() {
+        const q = $("mLsUserSearch")?.value || "";
+        const users = await CL.searchUsers(q);
+        const fSet = new Set(lsFriends.map((f) => f.uid));
+        const oSet = new Set(lsOutReqs.map((r) => r.toUid));
+        const box = $("mLsUserResults");
+        if (!box) return;
+        box.innerHTML = users.length ? users.map((u) => `
+          <div class="row" style="justify-content:space-between;padding:8px;border:1px solid var(--s3);border-radius:10px;background:var(--bg);">
+            <div><strong style="font-size:12.5px;">${esc(u.displayName)}</strong><div class="hint">@${esc(u.username)} · ${esc(u.instrument || "")}</div></div>
+            ${fSet.has(u.uid) ? `<span class="hint" style="color:var(--ok);font-weight:700;">✓ Amigo</span>`
+              : (oSet.has(u.uid) ? `<span class="hint">Enviada</span>`
+                : `<button type="button" class="btn btn-primary btn-sm" data-lsfr="${esc(u.uid)}">＋ Solicitud</button>`)}
+          </div>
+        `).join("") : `<div class="hint">Sin resultados.</div>`;
+        box.querySelectorAll("[data-lsfr]").forEach((b) => b.addEventListener("click", async () => {
+          const u = users.find((x) => x.uid === b.dataset.lsfr);
+          if (!u) return;
+          await CL.sendFriendRequest(u);
+          toast(`✓ Solicitud enviada a @${u.username}`);
+          refreshLiveStageHub();
+        }));
+      }
+
+      async function refreshLiveStageHub() {
+        renderLsAccount();
+        const [{ groups, invites }, { incoming, outgoing, friends }, shares, subs] = await Promise.all([
+          CL.listMyGroupsAndInvites(),
+          CL.listFriendRequestsAndFriends(),
+          CL.listDirectShares(),
+          CL.listCatalogSubmissions(),
+        ]);
+        lsGroups = groups; lsFriends = friends; lsOutReqs = outgoing;
+
+        // Group invites
+        const invBox = $("mLsGrpInvites");
+        if (invBox) {
+          invBox.innerHTML = invites.map((inv) => `
+            <div class="card amber" style="padding:9px;gap:6px;">
+              <div class="row" style="justify-content:space-between;">
+                <div><strong>Invitación: ${esc(inv.groupName)}</strong><div class="hint">De @${esc(inv.fromUsername)}</div></div>
+                <div class="row" style="gap:5px;">
+                  <button type="button" class="btn btn-primary btn-sm" data-lgiacc="${esc(inv.id)}">Aceptar</button>
+                  <button type="button" class="btn btn-sm" data-lgirej="${esc(inv.id)}">✕</button>
+                </div>
+              </div>
+            </div>
+          `).join("");
+          invBox.querySelectorAll("[data-lgiacc]").forEach((b) => b.addEventListener("click", async () => {
+            await CL.respondGroupInvite(b.dataset.lgiacc, true); toast("✓ Te uniste al grupo"); refreshLiveStageHub();
+          }));
+          invBox.querySelectorAll("[data-lgirej]").forEach((b) => b.addEventListener("click", async () => {
+            await CL.respondGroupInvite(b.dataset.lgirej, false); refreshLiveStageHub();
+          }));
+        }
+
+        // Groups with inline songs & band notes
+        const gBox = $("mLsGroupsWrap");
+        if (gBox) {
+          gBox.innerHTML = groups.length ? groups.map((g) => `
+            <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="row" style="justify-content:space-between;">
+                <div><strong>${esc(g.name)}</strong><div class="hint">Código ${esc(g.inviteCode)} · ${(g.members || []).length} músicos</div></div>
+                <button type="button" class="btn btn-sm" data-lginv="${esc(g.id)}">＋ Invitar</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <span class="eyebrow">CANCIONES DEL GRUPO (${(g.songs || []).length})</span>
+                ${(g.songs || []).map((gs) => `
+                  <div class="row" style="justify-content:space-between;padding:7px 9px;border:1px solid var(--s3);border-radius:9px;cursor:pointer;" data-lgsong="${esc(g.id)}::${esc(gs.id)}">
+                    <div><strong style="font-size:12.5px;">${esc(gs.title)}</strong><div class="hint">${esc(gs.artist || "")} ${gs.note ? "· " + esc(gs.note) : ""}</div></div>
+                    <span class="badge">${esc(gs.key || "G")}</span>
+                  </div>
+                `).join("") || `<div class="hint">Sin canciones aún (compartí desde el visor con ↗ Banda).</div>`}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <span class="eyebrow">NOTAS DE LA BANDA (${(g.notes || []).length})</span>
+                <div class="row" style="gap:5px;">
+                  <input type="text" placeholder="Escribir nota al grupo..." data-lgnoteinp="${esc(g.id)}" style="flex:1;height:34px;font-size:12px;">
+                  <button type="button" class="btn btn-primary btn-sm" data-lgnotesend="${esc(g.id)}">Enviar</button>
+                </div>
+                ${(g.notes || []).slice(0, 5).map((n) => `
+                  <div style="padding:7px 9px;border-left:3px solid var(--amber);background:var(--bg);border-radius:7px;font-size:12px;">
+                    <strong>@${esc(n.author)}</strong>: ${esc(n.text)}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `).join("") : `<div class="card hint">Todavía no estás en ningún grupo. Creá uno o unite por código.</div>`;
+
+          gBox.querySelectorAll("[data-lgsong]").forEach((el) => el.addEventListener("click", () => {
+            const [gid, sid] = el.dataset.lgsong.split("::");
+            const g = groups.find((x) => x.id === gid);
+            const gs = g?.songs?.find((x) => x.id === sid);
+            if (!gs) return;
+            // Temporarily ensure song is openable in Live Studio's full GP-200 Song Viewer!
+            if (!SB.songs.some((x) => x.id === gs.id)) {
+              SB.songs.unshift({ ...gs, setlist: g.name, notes: gs.note || "", updatedAt: Date.now() });
+              persistSongbook();
+              renderSongsList();
+            }
+            openSongViewer(gs.id);
+          }));
+          gBox.querySelectorAll("[data-lgnotesend]").forEach((b) => b.addEventListener("click", async () => {
+            const gid = b.dataset.lgnotesend;
+            const inp = gBox.querySelector(`[data-lgnoteinp="${gid}"]`);
+            if (!inp || !inp.value.trim()) return;
+            await CL.postGroupNote(gid, inp.value.trim());
+            inp.value = "";
+            toast("Nota enviada al grupo");
+            refreshLiveStageHub();
+          }));
+          gBox.querySelectorAll("[data-lginv]").forEach((b) => b.addEventListener("click", async () => {
+            const g = groups.find((x) => x.id === b.dataset.lginv);
+            if (!g) return;
+            const handle = prompt(`Escribí el @usuario del compañero para invitar a "${g.name}" (o pasale el código ${g.inviteCode}):`);
+            if (!handle) return;
+            const found = (await CL.searchUsers(handle))[0];
+            if (!found) return toast(`No se encontró @${handle}`, true);
+            await CL.inviteUserToGroup(g, found);
+            toast(`✓ Invitación enviada a @${found.username}`);
+            refreshLiveStageHub();
+          }));
+        }
+
+        await renderLsUserSearch();
+
+        // Friend requests & friends
+        if ($("mLsFriendReqs")) {
+          $("mLsFriendReqs").innerHTML = incoming.map((r) => `
+            <div class="row" style="justify-content:space-between;padding:8px;border:1px solid var(--amber);border-radius:10px;">
+              <div><strong>${esc(r.fromName)}</strong><div class="hint">@${esc(r.fromUsername)} quiere agregarte</div></div>
+              <div class="row" style="gap:4px;">
+                <button type="button" class="btn btn-primary btn-sm" data-lfracc="${esc(r.id)}">Aceptar</button>
+                <button type="button" class="btn btn-sm" data-lfrrej="${esc(r.id)}">✕</button>
+              </div>
+            </div>
+          `).join("");
+          $("mLsFriendReqs").querySelectorAll("[data-lfracc]").forEach((b) => b.addEventListener("click", async () => {
+            await CL.respondFriendRequest(b.dataset.lfracc, true); toast("✓ Amigo agregado"); refreshLiveStageHub();
+          }));
+          $("mLsFriendReqs").querySelectorAll("[data-lfrrej]").forEach((b) => b.addEventListener("click", async () => {
+            await CL.respondFriendRequest(b.dataset.lfrrej, false); refreshLiveStageHub();
+          }));
+        }
+        if ($("mLsFriendsList")) {
+          $("mLsFriendsList").innerHTML = friends.length ? friends.map((f) => `
+            <div class="row" style="justify-content:space-between;padding:7px 9px;border:1px solid var(--s3);border-radius:9px;">
+              <div><strong style="font-size:12.5px;">${esc(f.displayName)}</strong> <span class="hint">@${esc(f.username)}</span></div>
+              <span class="hint" style="color:var(--ok);font-weight:700;">Amigo</span>
+            </div>
+          `).join("") : `<div class="hint">Todavía no tenés amigos agendados.</div>`;
+        }
+
+        // Direct shares inbox
+        if ($("mLsDirectShares")) {
+          $("mLsDirectShares").innerHTML = shares.length ? shares.map((sh) => `
+            <div style="padding:8px;border:1px solid var(--s3);border-radius:10px;display:flex;flex-direction:column;gap:5px;">
+              <div class="row" style="justify-content:space-between;">
+                <div><strong>${esc(sh.song?.title || "Canción")}</strong><div class="hint">De @${esc(sh.fromUsername)} · Key ${esc(sh.song?.key || "G")}</div></div>
+                <div class="row" style="gap:4px;">
+                  <button type="button" class="btn btn-primary btn-sm" data-ldsave="${esc(sh.id)}">Guardar</button>
+                  <button type="button" class="btn btn-sm" data-lddel="${esc(sh.id)}">✕</button>
+                </div>
+              </div>
+              ${sh.note ? `<div class="hint">"${esc(sh.note)}"</div>` : ""}
+            </div>
+          `).join("") : `<div class="hint">Sin canciones recibidas de amigos.</div>`;
+          $("mLsDirectShares").querySelectorAll("[data-ldsave]").forEach((b) => b.addEventListener("click", async () => {
+            const sh = shares.find((x) => x.id === b.dataset.ldsave);
+            if (!sh?.song) return;
+            SB.songs.unshift({ ...sh.song, id: "sb_" + Date.now(), setlist: "Recibidas", notes: sh.note || sh.song.notes || "", updatedAt: Date.now() });
+            persistSongbook(); renderSongsList();
+            await CL.dismissDirectShare(sh.id);
+            toast("✓ Guardada en tu repertorio");
+            refreshLiveStageHub();
+          }));
+          $("mLsDirectShares").querySelectorAll("[data-lddel]").forEach((b) => b.addEventListener("click", async () => {
+            await CL.dismissDirectShare(b.dataset.lddel); refreshLiveStageHub();
+          }));
+        }
+
+        // Catalog proposals moderation
+        if ($("mLsCatSubs")) {
+          $("mLsCatSubs").innerHTML = subs.length ? subs.map((sb) => `
+            <div style="padding:8px;border:1px solid var(--s3);border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div><strong>${esc(sb.song?.title)}</strong><div class="hint">De @${esc(sb.fromUsername)}</div></div>
+              <div class="row" style="gap:4px;">
+                <button type="button" class="btn btn-primary btn-sm" data-lsubok="${esc(sb.id)}">Aprobar</button>
+                <button type="button" class="btn btn-sm" data-lsubno="${esc(sb.id)}">✕</button>
+              </div>
+            </div>
+          `).join("") : `<div class="hint">No hay propuestas pendientes al catálogo principal.</div>`;
+          $("mLsCatSubs").querySelectorAll("[data-lsubok]").forEach((b) => b.addEventListener("click", async () => {
+            const approved = await CL.reviewCatalogSubmission(b.dataset.lsubok, true);
+            if (approved) { SB.songs.unshift({ ...approved, updatedAt: Date.now() }); persistSongbook(); renderSongsList(); }
+            toast("✓ Aprobada al catálogo principal"); refreshLiveStageHub();
+          }));
+          $("mLsCatSubs").querySelectorAll("[data-lsubno]").forEach((b) => b.addEventListener("click", async () => {
+            await CL.reviewCatalogSubmission(b.dataset.lsubno, false); refreshLiveStageHub();
+          }));
+        }
+      }
+
+      window.__refreshLiveStageHub = refreshLiveStageHub;
+      $("mLsRefreshBtn")?.addEventListener("click", () => { refreshLiveStageHub(); toast("Live Stage sincronizado"); });
+      $("mLsUserSearchBtn")?.addEventListener("click", renderLsUserSearch);
+      $("mLsCreateGrpBtn")?.addEventListener("click", async () => {
+        const name = prompt("Nombre del grupo de alabanza (ej: Alabanza Domingo):");
+        if (!name) return;
+        const g = await CL.createGroup(name, "");
+        toast(`✓ Grupo creado · Código ${g.inviteCode}`);
+        refreshLiveStageHub();
+      });
+      $("mLsJoinGrpBtn")?.addEventListener("click", async () => {
+        const code = prompt("Código del grupo (ej: STAGE-2026):");
+        if (!code) return;
+        try { const g = await CL.joinGroupByCode(code); toast(`✓ Unido a ${g.name}`); refreshLiveStageHub(); }
+        catch (e) { toast(e.message, true); }
+      });
+      $("mLsSaveProfBtn")?.addEventListener("click", async () => {
+        try {
+          await CL.updateMyProfile({ displayName: $("mLsProfName").value, username: $("mLsProfHandle").value, instrument: "Guitarra Eléctrica" });
+          renderLsAccount(); toast("✓ Perfil guardado");
+        } catch (e) { toast(e.message, true); }
+      });
+      $("mLsGoogleInBtn")?.addEventListener("click", async () => {
+        try { await CL.signInWithGoogle(); } catch (e) { toast(e.message, true); }
+      });
+      $("mLsGoogleOutBtn")?.addEventListener("click", async () => { await CL.signOutGoogle(); renderLsAccount(); toast("Sesión cerrada"); });
+      $("mLsSaveFbBtn")?.addEventListener("click", async () => {
+        try {
+          const ok = await CL.saveFirebaseConfig(JSON.parse($("mLsFbCfg").value.trim()));
+          toast(ok ? "✓ Firebase conectado · Tocá Iniciar sesión con Google" : "Error conectando", !ok);
+          refreshLiveStageHub();
+        } catch (e) { toast("JSON inválido: " + e.message, true); }
+      });
+      $("mLsClearFbBtn")?.addEventListener("click", () => { CL.clearFirebaseConfig(); renderLsAccount(); toast("Modo Local activado"); });
+
+      // Share button inside Song Viewer (Amigo / Grupo / Catálogo Principal)
+      $("mSvLiveStageShareBtn")?.addEventListener("click", async () => {
+        const song = SB.songs.find((x) => x.id === SB.viewerId);
+        if (!song) return;
+        await refreshLiveStageHub();
+        const choice = prompt(
+          `Compartir "${song.title}":\n1 = Enviar a un amigo\n2 = Enviar a un grupo de alabanza\n3 = Proponer al Catálogo Principal\n\nEscribí 1, 2 o 3:`,
+          "2"
+        );
+        if (choice === "1") {
+          if (!lsFriends.length) return toast("Agregá un amigo primero en Canciones → Banda ★ → Agenda", true);
+          const listTxt = lsFriends.map((f, i) => `${i + 1}. ${f.displayName} (@${f.username})`).join("\n");
+          const idx = Number(prompt(`Elegí amigo:\n${listTxt}`, "1")) - 1;
+          const fr = lsFriends[idx];
+          if (!fr) return;
+          const note = prompt("Nota opcional para tu amigo:", "") || "";
+          await CL.shareSongWithFriend(fr, song, note);
+          toast(`✓ Enviada a @${fr.username}`);
+        } else if (choice === "2") {
+          if (!lsGroups.length) return toast("Creá o unite a un grupo primero en Canciones → Banda ★", true);
+          const listTxt = lsGroups.map((g, i) => `${i + 1}. ${g.name} (${g.inviteCode})`).join("\n");
+          const idx = Number(prompt(`Elegí grupo:\n${listTxt}`, "1")) - 1;
+          const g = lsGroups[idx];
+          if (!g) return;
+          const note = prompt("Nota para la banda (ej: intro piano, puente x2):", "") || "";
+          await CL.addSongToGroup(g.id, song, note);
+          toast(`✓ Publicada en ${g.name}`);
+        } else if (choice === "3") {
+          const note = prompt("Comentario para el Catálogo Principal:", "") || "";
+          await CL.proposeSongToMasterCatalog(song, note);
+          toast("✓ Propuesta enviada al Catálogo Principal");
+        }
+      });
+
+      CL.initFirebaseIfConfigured().then(() => renderLsAccount());
+    })();
 
     init();
   </script>

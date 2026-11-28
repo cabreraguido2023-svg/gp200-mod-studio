@@ -20,18 +20,21 @@ def main():
     html = html.replace('src="/icon.svg"', 'src="icon.svg"').replace('href="/icon.svg"', 'href="icon.svg"')
     html = html.replace('src="/pedal-art.js"', 'src="pedal-art.js"')
     html = html.replace('src="/songbook.js"', 'src="songbook.js"')
+    html = html.replace('src="/cloud-sync.js"', 'src="cloud-sync.js"')
     with open(os.path.join(ASSETS_WWW, "mobile.html"), "w", encoding="utf-8") as f:
         f.write(html)
 
-    # 2. Copy icon.svg, pedal-art.js & songbook.js
+    # 2. Copy icon.svg, pedal-art.js, songbook.js & cloud-sync.js
     shutil.copyfile(os.path.join(WEB_DIR, "icon.svg"), os.path.join(ASSETS_WWW, "icon.svg"))
     shutil.copyfile(os.path.join(WEB_DIR, "pedal-art.js"), os.path.join(ASSETS_WWW, "pedal-art.js"))
     shutil.copyfile(os.path.join(WEB_DIR, "songbook.js"), os.path.join(ASSETS_WWW, "songbook.js"))
+    if os.path.isfile(os.path.join(WEB_DIR, "cloud-sync.js")):
+        shutil.copyfile(os.path.join(WEB_DIR, "cloud-sync.js"), os.path.join(ASSETS_WWW, "cloud-sync.js"))
 
     # 3. Export complete GP-200 catalog + exact UI hash matching app.py /api/mobile/version
     import hashlib
     ui_h = hashlib.sha256()
-    for rel_f in ("mobile.html", "pedal-art.js", "songbook.js", "icon.svg"):
+    for rel_f in ("mobile.html", "pedal-art.js", "songbook.js", "cloud-sync.js", "icon.svg"):
         fp = os.path.join(WEB_DIR, rel_f)
         if os.path.isfile(fp):
             with open(fp, "rb") as f:
