@@ -189,12 +189,15 @@ window.LiveStageCloud = (() => {
           let prof;
           const emailLower = String(u.email || "").toLowerCase();
           const isAutoAdmin = ADMIN_EMAIL_HINTS.some((h) => emailLower.includes(h));
+          const googlePhoto = u.photoURL || (u.providerData || []).find((p) => p?.photoURL)?.photoURL || "";
           if (snap.exists) {
             prof = { ...snap.data(), uid: u.uid, mode: "firebase" };
-            if (isAutoAdmin && prof.role !== "admin") {
-              prof.role = "admin";
-              ref.set({ role: "admin" }, { merge: true }).catch(() => {});
-            }
+            const patch = {};
+            if (isAutoAdmin && prof.role !== "admin") { prof.role = "admin"; patch.role = "admin"; }
+            if (googlePhoto && prof.photoURL !== googlePhoto) { prof.photoURL = googlePhoto; patch.photoURL = googlePhoto; }
+            if (!prof.usernameLower && prof.username) { prof.usernameLower = String(prof.username).toLowerCase(); patch.usernameLower = prof.usernameLower; }
+            if (!prof.email && u.email) { prof.email = u.email; patch.email = u.email; }
+            if (Object.keys(patch).length) ref.set(patch, { merge: true }).catch(() => {});
           } else {
             const baseUser = normHandle((u.email || u.displayName || "musico").split("@")[0]) || `user_${u.uid.slice(0, 6)}`;
             prof = {
@@ -203,7 +206,7 @@ window.LiveStageCloud = (() => {
               username: baseUser,
               usernameLower: baseUser.toLowerCase(),
               email: u.email || "",
-              photoURL: u.photoURL || "",
+              photoURL: googlePhoto,
               instrument: "Guitarra",
               role: isAutoAdmin ? "admin" : "member",
               createdAt: Date.now(),
@@ -584,29 +587,59 @@ window.LiveStageCloud = (() => {
     return sub.song;
   }
 
+  function normSearch(s) {
+    return String(s || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+  }
+
   /* ---------------- USER DIRECTORY, FRIEND REQUESTS & DIRECT SHARES ---------------- */
   async function searchUsers(query) {
-    const q = normHandle(query);
-    const rawQ = String(query || "").trim().toLowerCase();
+    const rawQ = normSearch(query);
+    const handleQ = normHandle(query);
+    const tokens = rawQ.split(/\s+/).filter(Boolean);
     const myUid = currentUser?.uid || "local_me";
-    if (fbReady && fbDb && currentUser?.mode === "firebase") {
-      let snap;
-      if (q) {
-        snap = await fbDb.collection("users")
-          .orderBy("usernameLower")
-          .startAt(q)
-          .endAt(q + "\uf8ff")
-          .limit(25)
-          .get();
-      } else {
-        snap = await fbDb.collection("users").limit(25).get();
+
+    const matchAndRank = (list) => {
+      const others = list.filter((u) => u && u.uid && u.uid !== myUid);
+      if (!tokens.length) return others.slice(0, 40);
+      const scored = [];
+      for (const u of others) {
+        const dn = normSearch(u.displayName || "");
+        const un = normSearch(u.username || u.usernameLower || "");
+        const em = normSearch(String(u.email || "").split("@")[0]);
+        const ins = normSearch(u.instrument || "");
+        const hay = `${dn} ${un} ${em} ${ins}`;
+        const allHit = tokens.every((t) => hay.includes(t)) || (handleQ && (un.includes(handleQ) || dn.replace(/\s+/g, "").includes(handleQ)));
+        if (!allHit) continue;
+        let score = 1;
+        if (dn === rawQ || un === rawQ || un === handleQ) score = 100;
+        else if (dn.startsWith(rawQ) || un.startsWith(rawQ) || (handleQ && un.startsWith(handleQ))) score = 60;
+        else if (dn.includes(rawQ) || un.includes(rawQ)) score = 30;
+        scored.push({ u, score });
       }
-      return snap.docs.map((d) => ({ ...d.data(), uid: d.id })).filter((u) => u.uid !== myUid);
+      scored.sort((a, b) => b.score - a.score || String(a.u.displayName || "").localeCompare(String(b.u.displayName || "")));
+      return scored.slice(0, 40).map((x) => x.u);
+    };
+
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      try {
+        const snap = await fbDb.collection("users").limit(200).get();
+        const docs = snap.docs.map((d) => {
+          const data = d.data() || {};
+          const fallbackName = data.displayName || (data.email ? String(data.email).split("@")[0] : "") || data.username || "Músico";
+          const fallbackUser = data.username || normHandle(fallbackName) || "musico";
+          return { ...data, uid: d.id, displayName: fallbackName, username: fallbackUser };
+        });
+        return matchAndRank(docs);
+      } catch (e) {
+        throw new Error("No se pudo buscar usuarios en la nube: " + (e.message || "revisá tu conexión"));
+      }
     }
     const soc = loadLocalSocial();
-    return soc.directory.filter((u) =>
-      u.uid !== myUid && (!rawQ || u.username.toLowerCase().includes(q) || u.displayName.toLowerCase().includes(rawQ) || (u.instrument || "").toLowerCase().includes(rawQ))
-    );
+    return matchAndRank(soc.directory || []);
   }
 
   async function listFriendRequestsAndFriends() {
@@ -630,6 +663,7 @@ window.LiveStageCloud = (() => {
         uid: otherIsFrom ? r.fromUid : r.toUid,
         username: otherIsFrom ? r.fromUsername : r.toUsername,
         displayName: otherIsFrom ? r.fromName : (r.toName || r.toUsername),
+        photoURL: otherIsFrom ? (r.fromPhoto || "") : (r.toPhoto || ""),
       };
     });
     return { incoming, outgoing, friends };
@@ -640,7 +674,9 @@ window.LiveStageCloud = (() => {
     const req = {
       id: "fr_" + [myUid, targetUser.uid].sort().join("_"),
       fromUid: myUid, fromUsername: currentUser?.username || "musico", fromName: currentUser?.displayName || "Músico",
+      fromPhoto: currentUser?.photoURL || currentUser?.photoData || "",
       toUid: targetUser.uid, toUsername: targetUser.username, toName: targetUser.displayName || targetUser.username,
+      toPhoto: targetUser.photoURL || targetUser.photoData || "",
       status: "pending", createdAt: Date.now(),
     };
     if (fbReady && fbDb && currentUser?.mode === "firebase") {
@@ -716,7 +752,45 @@ window.LiveStageCloud = (() => {
     saveLocalSocial(soc);
   }
 
-  /* ---------------- WORSHIP BAND GROUPS, INVITES, SHARED SONGS & BAND NOTES ---------------- */
+  /* ---------------- WORSHIP BAND GROUPS, ROLES (ADMIN / MEMBER / GUEST), EVENTS & NOTES ---------------- */
+  function getGroupRole(group, uid = null) {
+    if (!group) return "guest";
+    const u = uid || currentUser?.uid || "local_me";
+    if (group.ownerUid && group.ownerUid === u) return "admin";
+    const r = group.roles && group.roles[u];
+    if (r === "admin" || r === "member" || r === "guest") return r;
+    if (Array.isArray(group.members) && group.members.includes(u)) return "member";
+    return "guest";
+  }
+
+  function sanitizeSongForCloud(song) {
+    const s = song && typeof song === "object" ? song : {};
+    return {
+      id: String(s.id || ("gs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5))),
+      title: String(s.title || "Canción sin título").trim().slice(0, 140),
+      artist: String(s.artist || "").trim().slice(0, 120),
+      key: String(s.key || "G").trim().slice(0, 12),
+      capo: Number(s.capo) || 0,
+      bpm: Number(s.bpm) || 80,
+      meter: String(s.meter || "4/4").slice(0, 10),
+      setlist: String(s.setlist || "Compartidas").slice(0, 60),
+      strumPattern: String(s.strumPattern || "").slice(0, 60),
+      notes: String(s.notes || "").slice(0, 1200),
+      body: String(s.body || "").slice(0, 48000),
+    };
+  }
+
+  async function _loadGroupDoc(groupId) {
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      const ref = fbDb.collection("groups").doc(groupId);
+      const snap = await ref.get();
+      return snap.exists ? { ref, data: { ...snap.data(), id: snap.id } } : null;
+    }
+    const soc = loadLocalSocial();
+    const g = soc.groups.find((x) => x.id === groupId);
+    return g ? { soc, data: g } : null;
+  }
+
   async function listMyGroupsAndInvites() {
     const myUid = currentUser?.uid || "local_me";
     if (fbReady && fbDb && currentUser?.mode === "firebase") {
@@ -728,22 +802,43 @@ window.LiveStageCloud = (() => {
       const groups = [];
       for (const doc of gSnap.docs) {
         const g = { ...doc.data(), id: doc.id };
+        if (!g.roles || typeof g.roles !== "object") g.roles = {};
+        if (g.ownerUid && !g.roles[g.ownerUid]) g.roles[g.ownerUid] = "admin";
+        g.events = Array.isArray(g.events) ? g.events : [];
+        g.pendingRequests = Array.isArray(g.pendingRequests) ? g.pendingRequests : [];
         const [sSnap, nSnap] = await Promise.all([
           fbDb.collection("groups").doc(doc.id).collection("songs").get().catch(() => ({ docs: [] })),
           fbDb.collection("groups").doc(doc.id).collection("notes").get().catch(() => ({ docs: [] })),
         ]);
         g.songs = sSnap.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        g.notes = nSnap.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 50);
+        g.notes = nSnap.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 80);
         groups.push(g);
       }
       const invites = iSnap.docs
         .map((d) => ({ ...d.data(), id: d.id }))
         .filter((inv) => inv.status === "pending");
+      const joinRequests = iSnap.docs
+        .map((d) => ({ ...d.data(), id: d.id }))
+        .filter((inv) => inv.status === "join_request");
+      groups.forEach((g) => {
+        const fromInv = joinRequests.filter((r) => r.groupId === g.id).map((r) => ({
+          reqId: r.id, uid: r.fromUid, username: r.fromUsername, displayName: r.fromName, instrument: r.fromInstrument || "Músico", requestedAt: r.createdAt || Date.now(),
+        }));
+        const existing = Array.isArray(g.pendingRequests) ? g.pendingRequests : [];
+        const byUid = new Map();
+        [...existing, ...fromInv].forEach((r) => { if (r?.uid) byUid.set(r.uid, r); });
+        g.pendingRequests = Array.from(byUid.values());
+      });
       return { groups, invites };
     }
     const soc = loadLocalSocial();
     return {
-      groups: soc.groups.filter((g) => (g.members || []).includes(myUid)),
+      groups: soc.groups.filter((g) => (g.members || []).includes(myUid)).map((g) => ({
+        ...g,
+        roles: g.roles || (g.ownerUid ? { [g.ownerUid]: "admin" } : {}),
+        events: Array.isArray(g.events) ? g.events : [],
+        pendingRequests: Array.isArray(g.pendingRequests) ? g.pendingRequests : [],
+      })),
       invites: soc.groupInvites.filter((i) => i.toUid === myUid && i.status === "pending"),
     };
   }
@@ -759,11 +854,16 @@ window.LiveStageCloud = (() => {
       inviteCode: genCode("STAGE"),
       ownerUid: myUid,
       members: [myUid],
+      roles: { [myUid]: "admin" },
+      requireApproval: false,
+      pendingRequests: [],
+      events: [],
       memberInfo: {
         [myUid]: {
           username: currentUser?.username || "musico",
           displayName: currentUser?.displayName || "Músico",
           instrument: currentUser?.instrument || "Guitarra",
+          photoURL: currentUser?.photoURL || currentUser?.photoData || "",
         },
       },
       createdAt: Date.now(),
@@ -778,7 +878,7 @@ window.LiveStageCloud = (() => {
     return g;
   }
 
-  async function joinGroupByCode(code) {
+  async function joinGroupByCode(code, invitedRole = null) {
     const c = String(code || "").trim().toUpperCase();
     if (!c) throw new Error("Ingresá el código del grupo (ej: STAGE-2026).");
     const myUid = currentUser?.uid || "local_me";
@@ -786,15 +886,44 @@ window.LiveStageCloud = (() => {
       username: currentUser?.username || "musico",
       displayName: currentUser?.displayName || "Músico",
       instrument: currentUser?.instrument || "Guitarra",
+      photoURL: currentUser?.photoURL || currentUser?.photoData || "",
     };
     if (fbReady && fbDb && currentUser?.mode === "firebase") {
       const snap = await fbDb.collection("groups").where("inviteCode", "==", c).limit(1).get();
       if (snap.empty) throw new Error(`No se encontró ningún grupo con el código ${c}.`);
       const doc = snap.docs[0];
       const data = doc.data();
-      const members = Array.from(new Set([...(data.members || []), myUid]));
-      await doc.ref.update({ members, [`memberInfo.${myUid}`]: myInfo });
-      return { ...data, id: doc.id, members };
+      const existingMembers = Array.isArray(data.members) ? data.members : [];
+      if (existingMembers.includes(myUid)) {
+        return { ...data, id: doc.id, members: existingMembers };
+      }
+      // If group requires Admin approval and user joined via code (not direct admin invite)
+      if (data.requireApproval && !invitedRole) {
+        const reqId = "jr_" + doc.id + "_" + myUid;
+        await fbDb.collection("group_invites").doc(reqId).set({
+          id: reqId,
+          groupId: doc.id,
+          groupName: data.name || "Grupo",
+          inviteCode: data.inviteCode || c,
+          fromUid: myUid,
+          fromUsername: myInfo.username,
+          fromName: myInfo.displayName,
+          fromInstrument: myInfo.instrument,
+          toUid: data.ownerUid,
+          toUsername: data.memberInfo?.[data.ownerUid]?.username || "admin",
+          status: "join_request",
+          createdAt: Date.now(),
+        }, { merge: true });
+        return { ...data, id: doc.id, pendingApproval: true };
+      }
+      const members = Array.from(new Set([...existingMembers, myUid]));
+      const role = invitedRole === "guest" || invitedRole === "admin" ? invitedRole : "member";
+      await doc.ref.update({
+        members,
+        [`memberInfo.${myUid}`]: myInfo,
+        [`roles.${myUid}`]: role,
+      });
+      return { ...data, id: doc.id, members, roles: { ...(data.roles || {}), [myUid]: role } };
     }
     const soc = loadLocalSocial();
     let g = soc.groups.find((x) => (x.inviteCode || "").toUpperCase() === c);
@@ -802,26 +931,40 @@ window.LiveStageCloud = (() => {
       g = {
         id: "grp_" + Date.now(), name: `Banda ${c}`, description: "Unido por código de invitación",
         inviteCode: c, ownerUid: "demo_tomas", members: ["demo_tomas", myUid],
+        roles: { demo_tomas: "admin", [myUid]: invitedRole || "member" },
+        requireApproval: false, pendingRequests: [], events: [],
         memberInfo: { demo_tomas: { username: "tomas_elec", displayName: "Tomás Herrera", instrument: "Guitarra" }, [myUid]: myInfo },
         songs: [], notes: [{ id: "n_" + Date.now(), author: "tomas_elec", authorName: "Tomás Herrera", text: "¡Bienvenido al grupo!", createdAt: Date.now() }],
       };
       soc.groups.unshift(g);
     } else if (!g.members.includes(myUid)) {
+      if (g.requireApproval && !invitedRole) {
+        g.pendingRequests = (g.pendingRequests || []).filter((r) => r.uid !== myUid);
+        g.pendingRequests.unshift({ uid: myUid, ...myInfo, requestedAt: Date.now() });
+        saveLocalSocial(soc);
+        return { ...g, pendingApproval: true };
+      }
       g.members.push(myUid);
       g.memberInfo = { ...(g.memberInfo || {}), [myUid]: myInfo };
+      g.roles = { ...(g.roles || {}), [myUid]: invitedRole || "member" };
     }
     saveLocalSocial(soc);
     return g;
   }
 
-  async function inviteUserToGroup(group, targetUser) {
+  async function inviteUserToGroup(group, targetUser, role = "member") {
+    if (getGroupRole(group) !== "admin") {
+      throw new Error("Solo los administradores del grupo pueden invitar personas nuevas.");
+    }
+    const cleanRole = role === "guest" || role === "admin" ? role : "member";
     const inv = {
       id: "gi_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
       groupId: group.id, groupName: group.name, inviteCode: group.inviteCode,
+      role: cleanRole,
       fromUid: currentUser?.uid || "local_me",
       fromUsername: currentUser?.username || "musico",
       fromName: currentUser?.displayName || "Músico",
-      toUid: targetUser.uid, toUsername: targetUser.username,
+      toUid: targetUser.uid, toUsername: targetUser.username || "musico",
       status: "pending", createdAt: Date.now(),
     };
     if (fbReady && fbDb && currentUser?.mode === "firebase") {
@@ -832,6 +975,7 @@ window.LiveStageCloud = (() => {
     const g = soc.groups.find((x) => x.id === group.id);
     if (g && !g.members.includes(targetUser.uid)) {
       g.members.push(targetUser.uid);
+      g.roles = { ...(g.roles || {}), [targetUser.uid]: cleanRole };
       g.memberInfo = { ...(g.memberInfo || {}), [targetUser.uid]: { username: targetUser.username, displayName: targetUser.displayName, instrument: targetUser.instrument || "Músico" } };
       saveLocalSocial(soc);
     }
@@ -839,14 +983,13 @@ window.LiveStageCloud = (() => {
   }
 
   async function respondGroupInvite(invId, accept) {
-    const myUid = currentUser?.uid || "local_me";
     if (fbReady && fbDb && currentUser?.mode === "firebase") {
       const ref = fbDb.collection("group_invites").doc(invId);
       const snap = await ref.get();
       if (!snap.exists) return;
       const inv = snap.data();
       if (accept) {
-        await joinGroupByCode(inv.inviteCode);
+        await joinGroupByCode(inv.inviteCode, inv.role || "member");
         await ref.update({ status: "accepted" });
       } else {
         await ref.delete();
@@ -856,17 +999,152 @@ window.LiveStageCloud = (() => {
     const soc = loadLocalSocial();
     const inv = soc.groupInvites.find((x) => x.id === invId);
     if (inv) {
-      if (accept) await joinGroupByCode(inv.inviteCode);
+      if (accept) await joinGroupByCode(inv.inviteCode, inv.role || "member");
       soc.groupInvites = soc.groupInvites.filter((x) => x.id !== invId);
       saveLocalSocial(soc);
     }
   }
 
+  async function setGroupMemberRole(groupId, targetUid, newRole) {
+    const cleanRole = (newRole === "admin" || newRole === "guest") ? newRole : "member";
+    const ctx = await _loadGroupDoc(groupId);
+    if (!ctx) throw new Error("Grupo no encontrado.");
+    if (getGroupRole(ctx.data) !== "admin") throw new Error("Solo los administradores pueden cambiar roles.");
+    if (ctx.data.ownerUid === targetUid) throw new Error("No se puede cambiar el rol del creador del grupo.");
+    if (ctx.ref) {
+      await ctx.ref.update({ [`roles.${targetUid}`]: cleanRole });
+    } else {
+      ctx.data.roles = { ...(ctx.data.roles || {}), [targetUid]: cleanRole };
+      saveLocalSocial(ctx.soc);
+    }
+  }
+
+  async function removeGroupMember(groupId, targetUid) {
+    const myUid = currentUser?.uid || "local_me";
+    const ctx = await _loadGroupDoc(groupId);
+    if (!ctx) throw new Error("Grupo no encontrado.");
+    const isSelfLeave = targetUid === myUid;
+    if (!isSelfLeave && getGroupRole(ctx.data) !== "admin") throw new Error("Solo los administradores pueden quitar personas del grupo.");
+    if (ctx.data.ownerUid === targetUid) throw new Error("El creador del grupo no puede ser expulsado.");
+    const nextMembers = (ctx.data.members || []).filter((u) => u !== targetUid);
+    const nextRoles = { ...(ctx.data.roles || {}) }; delete nextRoles[targetUid];
+    const nextInfo = { ...(ctx.data.memberInfo || {}) }; delete nextInfo[targetUid];
+    if (ctx.ref) {
+      await ctx.ref.update({ members: nextMembers, roles: nextRoles, memberInfo: nextInfo });
+    } else {
+      ctx.data.members = nextMembers;
+      ctx.data.roles = nextRoles;
+      ctx.data.memberInfo = nextInfo;
+      saveLocalSocial(ctx.soc);
+    }
+  }
+
+  async function setGroupApprovalMode(groupId, requireApproval) {
+    const ctx = await _loadGroupDoc(groupId);
+    if (!ctx) throw new Error("Grupo no encontrado.");
+    if (getGroupRole(ctx.data) !== "admin") throw new Error("Solo los administradores pueden cambiar esta configuración.");
+    if (ctx.ref) {
+      await ctx.ref.update({ requireApproval: !!requireApproval });
+    } else {
+      ctx.data.requireApproval = !!requireApproval;
+      saveLocalSocial(ctx.soc);
+    }
+  }
+
+  async function respondGroupJoinRequest(groupId, targetUid, accept, role = "member", reqObj = null) {
+    const ctx = await _loadGroupDoc(groupId);
+    if (!ctx) throw new Error("Grupo no encontrado.");
+    if (getGroupRole(ctx.data) !== "admin") throw new Error("Solo los administradores pueden aprobar ingresos.");
+    const reqs = Array.isArray(ctx.data.pendingRequests) ? ctx.data.pendingRequests : [];
+    const req = reqObj || reqs.find((r) => r.uid === targetUid);
+    const nextReqs = reqs.filter((r) => r.uid !== targetUid);
+    const cleanRole = (role === "guest" || role === "admin") ? role : "member";
+    if (accept && req) {
+      const members = Array.from(new Set([...(ctx.data.members || []), targetUid]));
+      const info = { username: req.username || "musico", displayName: req.displayName || "Músico", instrument: req.instrument || "Músico" };
+      if (ctx.ref) {
+        await ctx.ref.update({
+          members,
+          pendingRequests: nextReqs,
+          [`memberInfo.${targetUid}`]: info,
+          [`roles.${targetUid}`]: cleanRole,
+        });
+        if (req.reqId) await fbDb.collection("group_invites").doc(req.reqId).delete().catch(() => {});
+      } else {
+        ctx.data.members = members;
+        ctx.data.pendingRequests = nextReqs;
+        ctx.data.memberInfo = { ...(ctx.data.memberInfo || {}), [targetUid]: info };
+        ctx.data.roles = { ...(ctx.data.roles || {}), [targetUid]: cleanRole };
+        saveLocalSocial(ctx.soc);
+      }
+    } else {
+      if (ctx.ref) {
+        await ctx.ref.update({ pendingRequests: nextReqs });
+        if (req?.reqId) await fbDb.collection("group_invites").doc(req.reqId).delete().catch(() => {});
+      } else {
+        ctx.data.pendingRequests = nextReqs;
+        saveLocalSocial(ctx.soc);
+      }
+    }
+  }
+
+  async function saveGroupEvent(groupId, ev) {
+    const ctx = await _loadGroupDoc(groupId);
+    if (!ctx) throw new Error("Grupo no encontrado.");
+    if (getGroupRole(ctx.data) !== "admin") throw new Error("Solo los administradores pueden crear o editar eventos grupales.");
+    const cleanEv = {
+      id: String(ev.id || ("gev_" + Date.now())),
+      groupId,
+      groupName: ctx.data.name || "Grupo",
+      name: String(ev.name || "Evento grupal").trim().slice(0, 100),
+      date: String(ev.date || "").slice(0, 20),
+      time: String(ev.time || "19:00").slice(0, 10),
+      songIds: Array.isArray(ev.songIds) ? ev.songIds.map(String) : [],
+      songs: Array.isArray(ev.songs) ? ev.songs.map(sanitizeSongForCloud) : [],
+      updatedBy: currentUser?.displayName || currentUser?.username || "Admin",
+      updatedAt: Date.now(),
+    };
+    const cur = Array.isArray(ctx.data.events) ? [...ctx.data.events] : [];
+    const idx = cur.findIndex((x) => x.id === cleanEv.id);
+    if (idx >= 0) cur[idx] = cleanEv; else cur.unshift(cleanEv);
+    if (ctx.ref) {
+      await ctx.ref.update({ events: cur });
+    } else {
+      ctx.data.events = cur;
+      saveLocalSocial(ctx.soc);
+    }
+    return cleanEv;
+  }
+
+  async function deleteGroupEvent(groupId, evId) {
+    const ctx = await _loadGroupDoc(groupId);
+    if (!ctx) throw new Error("Grupo no encontrado.");
+    if (getGroupRole(ctx.data) !== "admin") throw new Error("Solo los administradores pueden eliminar eventos grupales.");
+    const next = (Array.isArray(ctx.data.events) ? ctx.data.events : []).filter((x) => x.id !== evId);
+    if (ctx.ref) {
+      await ctx.ref.update({ events: next });
+    } else {
+      ctx.data.events = next;
+      saveLocalSocial(ctx.soc);
+    }
+  }
+
   async function postGroupNote(groupId, textOrPayload) {
+    const ctx = await _loadGroupDoc(groupId);
+    if (ctx && getGroupRole(ctx.data) === "guest") {
+      throw new Error("Estás como Invitado (solo lectura) en este grupo.");
+    }
     const isObj = textOrPayload && typeof textOrPayload === "object";
     const rawText = isObj ? String(textOrPayload.text || "") : String(textOrPayload || "");
     const clean = rawText.trim();
     if (!isObj && !clean) return null;
+    const cleanSong = isObj && textOrPayload.song ? sanitizeSongForCloud(textOrPayload.song) : null;
+    const cleanEvent = isObj && textOrPayload.event ? {
+      name: String(textOrPayload.event.name || "Evento"),
+      date: String(textOrPayload.event.date || ""),
+      time: String(textOrPayload.event.time || "19:00"),
+      songs: Array.isArray(textOrPayload.event.songs) ? textOrPayload.event.songs.map(sanitizeSongForCloud) : [],
+    } : null;
     const note = {
       id: "gn_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
       authorUid: currentUser?.uid || "local_me",
@@ -876,8 +1154,8 @@ window.LiveStageCloud = (() => {
       authorAvatar: currentUser?.avatarId || "",
       type: isObj ? (textOrPayload.type || "text") : "text",
       text: clean.slice(0, 24000),
-      song: isObj && textOrPayload.song ? textOrPayload.song : null,
-      event: isObj && textOrPayload.event ? textOrPayload.event : null,
+      song: cleanSong,
+      event: cleanEvent,
       poll: isObj && textOrPayload.poll ? textOrPayload.poll : null,
       replyTo: isObj && textOrPayload.replyTo ? textOrPayload.replyTo : null,
       reactions: {},
@@ -898,6 +1176,8 @@ window.LiveStageCloud = (() => {
   }
 
   async function toggleGroupReaction(groupId, msgId, reactionKey) {
+    const ctx = await _loadGroupDoc(groupId);
+    if (ctx && getGroupRole(ctx.data) === "guest") throw new Error("Los invitados solo tienen permiso de lectura.");
     const myU = currentUser?.username || "musico";
     if (fbReady && fbDb && currentUser?.mode === "firebase") {
       const ref = fbDb.collection("groups").doc(groupId).collection("notes").doc(msgId);
@@ -925,6 +1205,8 @@ window.LiveStageCloud = (() => {
   }
 
   async function voteGroupPoll(groupId, msgId, optIdx) {
+    const ctx = await _loadGroupDoc(groupId);
+    if (ctx && getGroupRole(ctx.data) === "guest") throw new Error("Los invitados solo tienen permiso de lectura.");
     const myU = currentUser?.username || "musico";
     const applyVote = (poll) => {
       if (!poll || !Array.isArray(poll.opts)) return poll;
@@ -1033,11 +1315,14 @@ window.LiveStageCloud = (() => {
   }
 
   async function addSongToGroup(groupId, song, note = "") {
+    const ctx = await _loadGroupDoc(groupId);
+    if (ctx && getGroupRole(ctx.data) === "guest") {
+      throw new Error("Los invitados solo tienen permiso de lectura en este grupo.");
+    }
+    const base = sanitizeSongForCloud(song);
     const gs = {
+      ...base,
       id: "gs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
-      title: song.title, artist: song.artist || "", key: song.key || "G",
-      capo: Number(song.capo) || 0, bpm: Number(song.bpm) || 80,
-      strumPattern: song.strumPattern || "", body: song.body || "",
       note: String(note || "").trim().slice(0, 180),
       addedBy: currentUser?.username || "musico",
       createdAt: Date.now(),
@@ -1081,7 +1366,9 @@ window.LiveStageCloud = (() => {
     proposeSongToMasterCatalog, listCatalogSubmissions, reviewCatalogSubmission,
     searchUsers, listFriendRequestsAndFriends, sendFriendRequest, respondFriendRequest,
     shareSongWithFriend, listDirectShares, dismissDirectShare,
-    listMyGroupsAndInvites, createGroup, joinGroupByCode, inviteUserToGroup, respondGroupInvite,
+    getGroupRole, listMyGroupsAndInvites, createGroup, joinGroupByCode, inviteUserToGroup, respondGroupInvite,
+    setGroupMemberRole, removeGroupMember, setGroupApprovalMode, respondGroupJoinRequest,
+    saveGroupEvent, deleteGroupEvent,
     postGroupNote, toggleGroupReaction, voteGroupPoll, addSongToGroup, removeSongFromGroup,
     listDirectMessages, sendDirectMessage, toggleDirectReaction,
   };
