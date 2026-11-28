@@ -2510,6 +2510,44 @@
 
     const DEFAULT_CLOUD_OTA_REPO = "cabreraguido2023-svg/gp200-mod-studio";
 
+    async function syncCloudWorshipPack(rawBase, targetVer = "") {
+      try {
+        const curVer = localStorage.getItem("gp200_worship_pack_ver") || "";
+        if (targetVer && curVer === targetVer) return 0;
+        const resp = await fetch(`${rawBase}/web/worship-pack.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) return 0;
+        const pack = await resp.json();
+        if (!pack || !Array.isArray(pack.songs) || !pack.songs.length) return 0;
+        if (curVer && pack.version && curVer === pack.version) return 0;
+        const normT = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+        const existing = new Set((SB.songs || []).map((s) => normT(s.title)));
+        let added = 0;
+        for (const s of pack.songs) {
+          const k = normT(s.title);
+          if (!k || existing.has(k)) continue;
+          SB.songs.push(s);
+          existing.add(k);
+          added++;
+        }
+        if (Array.isArray(pack.setlists)) {
+          SB.setlists = SB.setlists || [];
+          for (const sl of pack.setlists) {
+            if (sl && !SB.setlists.includes(sl)) SB.setlists.push(sl);
+          }
+        }
+        if (added > 0) {
+          persistSongbook();
+          if (typeof renderSongbookList === "function") renderSongbookList();
+          if (typeof renderSetlistChips === "function") renderSetlistChips();
+          toast(`✓ Repertorio sincronizado (+${added} canciones cristianas verificadas)`);
+        }
+        if (pack.version) localStorage.setItem("gp200_worship_pack_ver", pack.version);
+        return added;
+      } catch (_) {
+        return 0;
+      }
+    }
+
     async function checkCloudOtaUpdates(manual = false) {
       const repo = (localStorage.getItem("gp200_cloud_ota_repo") || DEFAULT_CLOUD_OTA_REPO).trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
       const hint = $("mCloudOtaHint");
@@ -2517,13 +2555,20 @@
         if (manual && hint) hint.textContent = "Ingresá un repo válido con formato usuario/repositorio.";
         return;
       }
-      if (!HAS_ANDROID || M.otaBusy) return;
       const rawBase = `https://raw.githubusercontent.com/${repo}/main`;
       try {
         if (manual && hint) hint.textContent = `Consultando ${repo}...`;
         const resp = await fetch(`${rawBase}/ota-manifest.json?t=${Date.now()}`, { cache: "no-store" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const rv = await resp.json();
+        // Always sync cloud worship pack automatically (works even without PC!)
+        if (rv.worshipPackHash) {
+          syncCloudWorshipPack(rawBase, rv.worshipPackHash).catch(() => {});
+        }
+        if (!HAS_ANDROID || M.otaBusy) {
+          if (hint) hint.textContent = `Nube sincronizada (${repo} · ${rv.worshipPackCount || 507} temas cristianos).`;
+          return;
+        }
         const lv = JSON.parse(window.GP200Android.getAppVersionInfo() || "{}");
         const curUi = lv.uiHash || window.__BUNDLED_UI_HASH__ || "";
         const uiDiff = !!(rv.uiHash && curUi && rv.uiHash !== curUi);

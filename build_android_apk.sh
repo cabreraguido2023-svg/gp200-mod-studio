@@ -31,12 +31,24 @@ apk_hash = hashlib.sha256(open(apk_p, "rb").read()).hexdigest()[:12]
 gr = open(os.path.join(root, "android-app/app/build.gradle.kts"), "r", encoding="utf-8").read()
 vc = int(re.search(r"versionCode\s*=\s*(\d+)", gr).group(1))
 vn = re.search(r'versionName\s*=\s*"([^"]+)"', gr).group(1)
+wp_p = os.path.join(root, "web/worship-pack.json")
+wp_hash = ""
+wp_count = 0
+if os.path.isfile(wp_p):
+    wp_raw = open(wp_p, "rb").read()
+    wp_hash = hashlib.sha256(wp_raw).hexdigest()[:12]
+    try:
+        wp_count = int(json.loads(wp_raw.decode("utf-8")).get("count", 0))
+    except Exception:
+        wp_count = 0
 manifest = {
     "uiHash": ui_hash,
     "apkVersionCode": vc,
     "apkVersionName": vn,
     "apkHash": apk_hash,
     "apkUrl": "GP200-Mod-Studio.apk",
+    "worshipPackHash": wp_hash,
+    "worshipPackCount": wp_count,
 }
 open(os.path.join(root, "ota-manifest.json"), "w", encoding="utf-8").write(json.dumps(manifest, indent=2) + "\n")
 print(f"ota-manifest.json generado (v{vn} vc={vc} uiHash={ui_hash})")

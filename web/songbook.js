@@ -2114,8 +2114,50 @@ window.SongbookEngine = (() => {
     { id: "aug", label: "aug" }, { id: "7#9", label: "7#9" }, { id: "7b9", label: "7b9" },
   ];
 
+  const CERTIFIED_CHORD_DOMAINS = [
+    "cifraclub.com", "cifraclub.com.br", "lacuerda.net", "acordes.lacuerda.net",
+    "tabs.ultimate-guitar.com", "ultimate-guitar.com", "worshiptogether.com",
+    "praisecharts.com", "multitracks.com", "e-chords.com", "acordesweb.com", "cifras.com.br",
+  ];
+
+  function cleanAndAlignChords(body) {
+    const junkRe = /^(?:descargar|imprimir|compartir|ver video|video aula|cifra club|la cuerda|enviad[oa] por|transcripci[oó]n|calificaci[oó]n|puntuaci[oó]n|acordes de guitarra|www\.|https?:\/\/)/i;
+    const lines = String(body || "").replace(/\r\n?/g, "\n").split("\n");
+    const out = [];
+    for (let ln of lines) {
+      // Expand tabs to exact 4-space tab stops so chords stay aligned above lyrics
+      ln = ln.replace(/\t/g, "    ").replace(/[ \u00A0]+$/g, "");
+      if (junkRe.test(ln.trim())) continue;
+      out.push(ln);
+    }
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  function analyzeSongQuality(body) {
+    const txt = String(body || "");
+    const rendered = renderSongHtml(txt, { transpose: 0, capo: 0 });
+    const chords = rendered.chords || [];
+    const lines = txt.split("\n");
+    const hasSections = /^\[[^\]]+\]/m.test(txt);
+    const hasTabs = /\t/.test(txt);
+    let score = 0;
+    if (chords.length >= 2) score += 45;
+    else if (chords.length === 1) score += 20;
+    if (hasSections) score += 25;
+    if (!hasTabs) score += 15;
+    if (lines.filter((l) => l.trim().length > 0).length >= 6) score += 15;
+    return {
+      score: Math.min(100, score),
+      chordCount: chords.length,
+      hasSections,
+      alignmentOk: !hasTabs && chords.length >= 2,
+      badge: score >= 85 ? "Verificada ★" : (score >= 60 ? "Buena" : "Revisar acordes"),
+    };
+  }
+
   return {
     SHARPS, FLATS, DICT_ROOTS, DICT_QUALITIES, TUNINGS, STRUM_PATTERNS, SCALE_DEFS, CIRCLE_OF_FIFTHS, TUNER_INSTRUMENTS, TUNER_MODES,
+    CERTIFIED_CHORD_DOMAINS, cleanAndAlignChords, analyzeSongQuality,
     getTuning, getScaleDef, parseStrumTokens, formatDuration, parseDuration,
     isChordToken, parseChord, transposeChord, simplifyChord, shouldUseFlats, suggestBestCapo,
     extractChordProMeta, detectKeyFromText, renderSongHtml, exportChordPro,

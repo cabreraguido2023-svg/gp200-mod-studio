@@ -1,7 +1,9 @@
 {
-  "uiHash": "37e56b39ad0a",
+  "uiHash": "3b07b144475e",
   "apkVersionCode": 17,
   "apkVersionName": "1.4.0",
-  "apkHash": "30f68e5146f4",
-  "apkUrl": "GP200-Mod-Studio.apk"
+  "apkHash": "a4e9d98707c8",
+  "apkUrl": "GP200-Mod-Studio.apk",
+  "worshipPackHash": "8be782a6da04",
+  "worshipPackCount": 507
 }

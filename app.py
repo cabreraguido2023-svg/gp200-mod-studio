@@ -792,6 +792,16 @@ class Handler(BaseHTTPRequestHandler):
                 url = str(body.get("url", "")).strip()
                 if not url.startswith(("http://", "https://")):
                     raise ValueError("Pegá una URL válida que empiece con https://")
+                CERTIFIED_DOMAINS = (
+                    "cifraclub.com", "cifraclub.com.br", "lacuerda.net", "acordes.lacuerda.net",
+                    "tabs.ultimate-guitar.com", "ultimate-guitar.com", "worshiptogether.com",
+                    "praisecharts.com", "multitracks.com", "e-chords.com", "acordesweb.com", "cifras.com.br",
+                )
+                host_dom = (urlparse(url).hostname or "").lower().removeprefix("www.")
+                certified = any(host_dom == d or host_dom.endswith("." + d) for d in CERTIFIED_DOMAINS)
+                only_certified = bool(body.get("onlyCertified", False))
+                if only_certified and not certified:
+                    raise ValueError(f"Fuente no certificada ({host_dom}). Usá CifraClub, LaCuerda, Ultimate Guitar o WorshipTogether.")
                 req = urllib.request.Request(
                     url,
                     headers={
@@ -806,6 +816,14 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError(f"No se pudo leer esa página directamente ({exc}). Copiá la letra/acordes y pegala abajo.")
                 if re_mod.search(r"cf-turnstile|g-recaptcha|captcha|Just a moment", raw_html, re_mod.I):
                     raise ValueError("Ese sitio pide verificación humana en el navegador. Abrilo en tu navegador, copiá la cifra y pegala acá.")
+                # Extract optional star rating from JSON-LD / meta
+                rating = None
+                rat_m = re_mod.search(r'"ratingValue"\s*:\s*"?([0-9]+(?:\.[0-9]+)?)"?', raw_html)
+                if rat_m:
+                    try:
+                        rating = float(rat_m.group(1))
+                    except ValueError:
+                        rating = None
                 # Extract title & artist
                 title_m = re_mod.search(r"<h1[^>]*>(.*?)</h1>", raw_html, re_mod.S | re_mod.I)
                 artist_m = re_mod.search(r"<h2[^>]*class=[\"'][^\"']*t3[^\"']*[\"'][^>]*>(.*?)</h2>", raw_html, re_mod.S | re_mod.I)
@@ -826,10 +844,20 @@ class Handler(BaseHTTPRequestHandler):
                 best_pre = max(pres, key=len)
                 best_pre = re_mod.sub(r"<br\s*/?>", "\n", best_pre, flags=re_mod.I)
                 best_pre = re_mod.sub(r"<[^>]+>", "", best_pre)
-                body_txt = html_mod.unescape(best_pre).strip("\n")
+                raw_body = html_mod.unescape(best_pre).replace("\r\n", "\n").replace("\r", "\n")
+                # Clean tabs & ad/footer junk while preserving exact column alignment
+                junk_re = re_mod.compile(r"^(?:descargar|imprimir|compartir|cifra club|la cuerda|enviad[oa] por|transcripci[oó]n|www\.|https?://)", re_mod.I)
+                cleaned_lines = [ln.replace("\t", "    ").rstrip() for ln in raw_body.split("\n") if not junk_re.match(ln.strip())]
+                body_txt = re_mod.sub(r"\n{3,}", "\n\n", "\n".join(cleaned_lines)).strip("\n")
+                chord_hits = len(re_mod.findall(r"(?:^|[\s|(\[])([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?[0-9]?(?:/[A-G][#b]?)?)(?=$|[\s|)\]])", body_txt))
+                has_sec = bool(re_mod.search(r"^\[[^\]]+\]", body_txt, re_mod.M))
+                quality_score = min(100, (35 if certified else 15) + (35 if chord_hits >= 4 else 15) + (15 if has_sec else 5) + (15 if (rating is None or rating >= 4.0) else 0))
                 key_m = re_mod.search(r"cifra_tom[^>]*>.*?<a[^>]*>([^<]+)</a>", raw_html, re_mod.S | re_mod.I)
                 key_txt = _clean_tag(key_m.group(1)) if key_m else ""
-                return self._send_json({"ok": True, "title": title, "artist": artist, "key": key_txt, "body": body_txt})
+                return self._send_json({
+                    "ok": True, "title": title, "artist": artist, "key": key_txt, "body": body_txt,
+                    "certified": certified, "domain": host_dom, "rating": rating, "qualityScore": quality_score,
+                })
             if path == "/api/firmware/download-patcher":
                 return self._send_json(fw.download_patcher(str(body["filename"])))
             if path == "/api/firmware/upload-bin":
