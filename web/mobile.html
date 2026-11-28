@@ -1704,6 +1704,14 @@
                 <button type="button" class="btn btn-sm" id="mLsClearFbBtn">Modo Local</button>
               </div>
             </div>
+            <div class="card hidden" id="mLsStandaloneOtaCard" style="display:flex;flex-direction:column;gap:8px;">
+              <span class="eyebrow">ACTUALIZACIONES &amp; RESPALDO · LIVE STAGE</span>
+              <div class="hint" id="mLsOtaHint">Repo OTA: cabreraguido2023-svg/live-stage</div>
+              <div class="row" style="gap:6px;">
+                <button type="button" class="btn btn-primary btn-sm" id="mLsCheckOtaBtn" style="flex:1;">⚡ Buscar actualización</button>
+                <button type="button" class="btn btn-sm" id="mLsBackupBtn">↓ Backup JSON</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1880,7 +1888,7 @@
       <span class="eyebrow">1. TEMA VISUAL (12 ESTILOS)</span>
       <div class="theme-grid" id="mThemeGrid"></div>
 
-      <span class="eyebrow">2. ESTILO DE PEDALES EN LA CADENA</span>
+      <span class="eyebrow" id="mPedalStyleLbl">2. ESTILO DE PEDALES EN LA CADENA</span>
       <div class="row" id="mPedalStyleRow" style="flex-wrap:wrap;gap:6px;">
         <button type="button" class="btn btn-sm" data-pstyle="gp200-hw">GP-200 HW</button>
         <button type="button" class="btn btn-sm" data-pstyle="mono-dark">Glyph Dark</button>
@@ -1894,12 +1902,14 @@
         <button type="button" class="btn btn-sm" data-pstyle="mono-light">Light</button>
       </div>
 
-      <span class="eyebrow">3. ESTILO DE PERILLAS</span>
+      <span class="eyebrow" id="mKnobStyleLbl">3. ESTILO DE PERILLAS</span>
       <div class="row" id="mKnobStyleRow">
         <button type="button" class="btn btn-sm" data-kstyle="glyph" style="flex:1;">Glyph Dots</button>
         <button type="button" class="btn btn-sm" data-kstyle="hw" style="flex:1;">Hardware</button>
         <button type="button" class="btn btn-sm" data-kstyle="classic" style="flex:1;">Clásico</button>
       </div>
+
+      <button type="button" class="btn btn-primary btn-sm hidden" id="mStyleTheoryColorsBtn" style="width:100%;">🎨 Colores de Acordes, Escalas y Círculo</button>
     </div>
   </div>
 
@@ -2175,7 +2185,7 @@
         <select id="mSeStrumPreset" title="Patrón de rasgueo" style="flex:1;"></select>
         <input type="text" id="mSeStrumCustom" placeholder="Rasgueo (ej: D - D U - U D U)" style="flex:1.1;">
       </div>
-      <div class="row">
+      <div class="row" id="mSeGpSlotRow">
         <select id="mSeGpSlot" title="Preset GP-200 vinculado a esta canción" style="flex:1;"></select>
       </div>
       <input type="text" id="mSeNotes" placeholder="Notas de escenario (ej: Entra limpio con Chorus, solo en compás 32...)">
@@ -2231,7 +2241,14 @@
           <button type="button" class="btn btn-sm" id="mCpClose">✕</button>
         </div>
       </div>
-      <div id="mCpSvgWrap"></div>
+      <div class="sb-mode-row" id="mCpInstRow" style="width:100%;">
+        <button type="button" class="sb-mode-pill active" data-cpinst="guitar">Guitarra</button>
+        <button type="button" class="sb-mode-pill" data-cpinst="piano">Piano</button>
+        <button type="button" class="sb-mode-pill" data-cpinst="bass">Bajo</button>
+        <button type="button" class="sb-mode-pill" data-cpinst="ukulele">Ukelele</button>
+        <button type="button" class="sb-mode-pill" data-cpinst="charango">Charango</button>
+      </div>
+      <div id="mCpSvgWrap" style="width:100%;"></div>
       <div class="sb-legend-row">
         <span class="sb-legend-item"><span class="sb-legend-dot" style="background:#d71921"></span>Raíz</span>
         <span class="sb-legend-item"><span class="sb-legend-dot" style="background:var(--fg)"></span>Nota/Dedo</span>
@@ -2441,6 +2458,7 @@
 
     const HAS_ANDROID = typeof window.GP200Android === "object" && window.GP200Android !== null;
     const IS_STANDALONE = HAS_ANDROID || !!(window.__PC_SERVER__ && window.__PC_SERVER__.standalone) || location.protocol === "file:" || location.protocol === "content:";
+    const IS_LIVE_STAGE_APP = Boolean(window.__LIVE_STAGE_STANDALONE__);
 
     const THEMES = [
       { id: "glyph-dark", name: "Glyph Dark", c: "#111111", dot: "#d71921" },
@@ -2607,7 +2625,35 @@
       } catch (_) {}
     }
 
-    const DEFAULT_CLOUD_OTA_REPO = "cabreraguido2023-svg/gp200-mod-studio";
+    const DEFAULT_CLOUD_OTA_REPO = IS_LIVE_STAGE_APP
+      ? "cabreraguido2023-svg/live-stage"
+      : "cabreraguido2023-svg/gp200-mod-studio";
+
+    async function loadBundledWorshipPackIfEmpty() {
+      try {
+        if (typeof SB === "undefined" || (SB.songs || []).length >= 50) return 0;
+        const resp = await fetch("worship-pack.json", { cache: "no-store" });
+        if (!resp.ok) return 0;
+        const pack = await resp.json();
+        if (!pack || !Array.isArray(pack.songs) || !pack.songs.length) return 0;
+        const normT = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+        const existing = new Set((SB.songs || []).map((s) => normT(s.title)));
+        let added = 0;
+        for (const s of pack.songs) {
+          const k = normT(s.title);
+          if (!k || existing.has(k)) continue;
+          SB.songs.push(s);
+          existing.add(k);
+          added++;
+        }
+        if (added > 0) {
+          if (typeof persistSongbook === "function") persistSongbook();
+          if (typeof renderSongsList === "function") renderSongsList();
+          if (typeof renderSetlists === "function") renderSetlists();
+        }
+        return added;
+      } catch (_) { return 0; }
+    }
 
     async function syncCloudWorshipPack(rawBase, targetVer = "") {
       try {
@@ -2649,8 +2695,10 @@
     }
 
     async function checkCloudOtaUpdates(manual = false) {
-      const repo = (localStorage.getItem("gp200_cloud_ota_repo") || DEFAULT_CLOUD_OTA_REPO).trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
-      const hint = $("mCloudOtaHint");
+      const repo = IS_LIVE_STAGE_APP
+        ? DEFAULT_CLOUD_OTA_REPO
+        : (localStorage.getItem("gp200_cloud_ota_repo") || DEFAULT_CLOUD_OTA_REPO).trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
+      const hint = IS_LIVE_STAGE_APP ? ($("mLsOtaHint") || $("mCloudOtaHint")) : $("mCloudOtaHint");
       if (!repo || !repo.includes("/")) {
         if (manual && hint) hint.textContent = "Ingresá un repo válido con formato usuario/repositorio.";
         return;
@@ -4498,12 +4546,19 @@
         }
       }
 
+      if (IS_LIVE_STAGE_APP) {
+        applyLiveStageStandaloneMode();
+        loadBundledWorshipPackIfEmpty().catch(() => {});
+        return;
+      }
+
       if (IS_STANDALONE) {
         enterOfflineMode(true);
       } else {
         M.transport = "wifi";
         await connectCurrentTransport(true);
       }
+      loadBundledWorshipPackIfEmpty().catch(() => {});
 
       setInterval(async () => {
         if (!isPcConnected() || document.hidden || M.dragging) return;
@@ -4515,6 +4570,55 @@
           }
         } catch (_) {}
       }, 950);
+    }
+
+    function applyLiveStageStandaloneMode() {
+      document.title = "Live Stage · Cancionero & Banda de Alabanza";
+      const brandSpan = document.querySelector(".hdr-brand span");
+      if (brandSpan) brandSpan.textContent = "LIVE STAGE";
+      $("mConnPill")?.classList.add("hidden");
+      $("mDsp")?.classList.add("hidden");
+      $("mSvGpToggleBtn")?.classList.add("hidden");
+      $("mSvGpBar")?.classList.add("hidden");
+      $("mSeGpSlotRow")?.classList.add("hidden");
+      $("mSongSubTabs")?.classList.add("hidden");
+      $("mPedalStyleLbl")?.classList.add("hidden");
+      $("mPedalStyleRow")?.classList.add("hidden");
+      $("mKnobStyleLbl")?.classList.add("hidden");
+      $("mKnobStyleRow")?.classList.add("hidden");
+      const styleTitle = $("mStyleOverlay")?.querySelector("strong");
+      if (styleTitle) styleTitle.textContent = "Temas y Colores · Live Stage";
+      const tcBtn = $("mStyleTheoryColorsBtn");
+      if (tcBtn) {
+        tcBtn.classList.remove("hidden");
+        tcBtn.onclick = () => {
+          $("mStyleOverlay")?.classList.add("hidden");
+          $("mTheoryColorSheet")?.classList.remove("hidden");
+        };
+      }
+      $("mLsStandaloneOtaCard")?.classList.remove("hidden");
+      $("mLsCheckOtaBtn")?.addEventListener("click", () => checkCloudOtaUpdates(true));
+      $("mLsBackupBtn")?.addEventListener("click", () => $("mBtnSongExportJson")?.click());
+
+      // Dedicated 5-tab Live Stage bottom dock (Canciones, Setlists, Acordes, Escalas, Banda ★)
+      const bnav = document.querySelector(".bnav");
+      if (bnav) {
+        bnav.innerHTML = `
+          <button class="active" data-lssub="lib"><svg class="m-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Canciones</span></button>
+          <button data-lssub="sets"><svg class="m-ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.3"/><circle cx="4" cy="12" r="1.3"/><circle cx="4" cy="18" r="1.3"/></svg><span>Setlists</span></button>
+          <button data-lssub="dict"><svg class="m-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="8" y1="4" x2="8" y2="20"/><line x1="14" y1="4" x2="14" y2="20"/><circle cx="11" cy="11" r="1.8"/></svg><span>Acordes</span></button>
+          <button data-lssub="scales"><svg class="m-ico" viewBox="0 0 24 24"><path d="M3 17l4-4 4 2 5-6 5-2"/><circle cx="7" cy="13" r="1.5"/><circle cx="16" cy="9" r="1.5"/></svg><span>Escalas</span></button>
+          <button data-lssub="band"><svg class="m-ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Banda ★</span></button>
+        `;
+        bnav.querySelectorAll("button[data-lssub]").forEach((b) => {
+          b.addEventListener("click", () => {
+            switchPage("songs");
+            setSongSubTab(b.dataset.lssub);
+          });
+        });
+      }
+      switchPage("songs");
+      setSongSubTab("lib");
     }
 
     /* ==================== EVENTS ==================== */
@@ -4921,6 +5025,8 @@
       popupVoicing: 0,
       showNotesInDots: false,
       leftHanded: false,
+      dictInst: (localStorage.getItem("sb_inst_v1") || "guitar"),
+      expScaleInst: (localStorage.getItem("sb_inst_v1") || "guitar"),
       dictRoot: "C",
       dictQual: "",
       dictBass: -1,
@@ -5103,6 +5209,7 @@ Bm    G    D    A`,
     function setSongSubTab(sub) {
       SB.subTab = sub;
       document.querySelectorAll("#mSongSubTabs .conn-tab").forEach((b) => b.classList.toggle("active", b.dataset.ssub === sub));
+      document.querySelectorAll(".bnav button[data-lssub]").forEach((b) => b.classList.toggle("active", b.dataset.lssub === sub));
       document.querySelectorAll("#pg-songs .conn-pane").forEach((p) => p.classList.toggle("active", p.id === `ssub-${sub}`));
       updateSongFabVisibility();
       if (sub === "dict") renderChordDict();
@@ -5406,8 +5513,8 @@ Bm    G    D    A`,
       $("mSvDiagsToggle").classList.toggle("active", SB.showDiags);
       $("mSvMetroTxt").textContent = `${SB.metroBpm}`;
       $("mSvMetroBtn").classList.toggle("active", SB.metroRunning);
-      $("mSvGpToggleBtn").classList.toggle("active", SB.showGpBar);
-      $("mSvGpBar").classList.toggle("hidden", !SB.showGpBar || SB.stageMode);
+      $("mSvGpToggleBtn").classList.toggle("active", !IS_LIVE_STAGE_APP && SB.showGpBar);
+      $("mSvGpBar").classList.toggle("hidden", IS_LIVE_STAGE_APP || !SB.showGpBar || SB.stageMode);
       $("mSvDock").classList.toggle("hidden", SB.stageMode);
       $("mSvStageBtn").classList.toggle("btn-primary", SB.stageMode);
       $("mSvSpdLabel").textContent = `${SB.scrollSpeed.toFixed(1)}x`;
@@ -5456,10 +5563,15 @@ Bm    G    D    A`,
       strip.classList.toggle("hidden", !showStrip);
       if (showStrip) {
         strip.innerHTML = "";
+        const stripInst = SB.dictInst || "guitar";
+        const isPiano = stripInst === "piano";
         rendered.chords.forEach((ch) => {
           const item = document.createElement("div");
           item.className = "sb-mini-diag";
-          item.innerHTML = E.renderChordSvg(ch, 0, { compact: true, leftHanded: SB.leftHanded, tuningId: s.tuning || "std" });
+          if (isPiano) item.style.minWidth = "150px";
+          item.innerHTML = (stripInst !== "guitar" && E.renderInstrumentChordSvg)
+            ? `<div style="font-size:11px;font-weight:800;color:var(--amber);margin-bottom:2px;">${esc(ch)}</div>` + E.renderInstrumentChordSvg(ch, stripInst, 0, { compact: true, width: isPiano ? 140 : 76, height: isPiano ? 58 : 88 })
+            : E.renderChordSvg(ch, 0, { compact: true, leftHanded: SB.leftHanded, tuningId: s.tuning || "std" });
           item.addEventListener("click", () => openChordPopup(ch));
           strip.appendChild(item);
         });
@@ -5712,7 +5824,15 @@ Bm    G    D    A`,
     function renderChordPopup() {
       const E = window.SongbookEngine;
       if (!E) return;
-      const vs = E.searchChordVoicings(SB.popupChord, { mode: "all", maxResults: 16 });
+      const pInst = SB.dictInst || "guitar";
+      const isGuitar = pInst === "guitar";
+      document.querySelectorAll("#mCpInstRow [data-cpinst]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.cpinst === pInst);
+      });
+      $("mCpModeBtn")?.classList.toggle("hidden", !isGuitar);
+      const vs = isGuitar
+        ? E.searchChordVoicings(SB.popupChord, { mode: "all", maxResults: 16 })
+        : (E.getInstrumentChordVoicings ? E.getInstrumentChordVoicings(SB.popupChord, pInst) : []);
       SB.popupVoicingsCache = vs;
       const total = Math.max(1, vs.length);
       SB.popupVoicing = ((SB.popupVoicing % total) + total) % total;
@@ -5721,11 +5841,25 @@ Bm    G    D    A`,
       $("mCpTitle").textContent = `${SB.popupChord} · ${th.name.toUpperCase()}`;
       $("mCpModeBtn").textContent = SB.showNotesInDots ? "Notas" : "Dedos";
       $("mCpModeBtn").classList.toggle("btn-primary", SB.showNotesInDots);
-      $("mCpPosLabel").textContent = `${SB.popupVoicing + 1} / ${total}${curV?.tag ? ` · ${curV.tag}` : ""}`;
-      $("mCpSvgWrap").innerHTML = E.renderChordSvg(SB.popupChord, SB.popupVoicing, {
-        voicing: curV,
-        showNotes: SB.showNotesInDots,
-        leftHanded: SB.leftHanded,
+      $("mCpPosLabel").textContent = `${SB.popupVoicing + 1} / ${total}${(curV?.tag || curV?.label) ? ` · ${curV.tag || curV.label}` : ""}`;
+      const wrap = $("mCpSvgWrap");
+      wrap.innerHTML = isGuitar
+        ? E.renderChordSvg(SB.popupChord, SB.popupVoicing, {
+            voicing: curV,
+            showNotes: SB.showNotesInDots,
+            leftHanded: SB.leftHanded,
+          })
+        : E.renderInstrumentChordSvg(SB.popupChord, pInst, SB.popupVoicing, {
+            width: pInst === "piano" ? 310 : 144,
+            height: pInst === "piano" ? 108 : 166,
+          });
+      const timbre = pInst === "piano" ? "piano" : (pInst === "bass" ? "bass" : (pInst === "ukulele" || pInst === "charango" ? "ukulele" : "guitar"));
+      wrap.querySelectorAll(".ls-pkey[data-midi]").forEach((el) => {
+        el.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const m = Number(el.dataset.midi);
+          if (Number.isFinite(m) && E.playNoteMidi) E.playNoteMidi(m, timbre, 0, 1.1);
+        });
       });
       $("mCpTheoryBar").innerHTML = `<span class="sb-theory-chip">${esc(th.formula)}</span><span>${esc(th.notes.join(" · "))}</span>`;
     }
@@ -6609,7 +6743,7 @@ Bm    G    D    A`,
       else E?.playScaleAudio(SB.expScaleRoot, SB.expScaleId);
     });
     document.querySelectorAll("#mScExpInstRow [data-sinst]").forEach((b) => {
-      b.addEventListener("click", () => { SB.expScaleInst = b.dataset.sinst; haptic(); renderScaleExplorer(); });
+      b.addEventListener("click", () => { SB.expScaleInst = b.dataset.sinst; try { localStorage.setItem("sb_inst_v1", SB.expScaleInst); } catch (_) {} haptic(); renderScaleExplorer(); });
     });
     document.querySelectorAll("#mScExpBoxes button").forEach((b) => {
       b.addEventListener("click", () => { SB.expScaleBox = Number(b.dataset.sbox); haptic(); renderScaleExplorer(); });
@@ -6872,13 +7006,29 @@ Bm    G    D    A`,
     $("mCpModeBtn").addEventListener("click", () => { SB.showNotesInDots = !SB.showNotesInDots; haptic(); renderChordPopup(); });
     $("mCpPrev").addEventListener("click", () => { SB.popupVoicing--; haptic(); renderChordPopup(); });
     $("mCpNext").addEventListener("click", () => { SB.popupVoicing++; haptic(); renderChordPopup(); });
+    document.querySelectorAll("#mCpInstRow [data-cpinst]").forEach((b) => {
+      b.addEventListener("click", () => {
+        SB.dictInst = b.dataset.cpinst;
+        SB.popupVoicing = 0;
+        try { localStorage.setItem("sb_inst_v1", SB.dictInst); } catch (_) {}
+        haptic();
+        renderChordPopup();
+        if (SB.activeSongId && !$("mSongViewer").classList.contains("hidden")) renderSongViewer();
+      });
+    });
     $("mCpStrum").addEventListener("click", () => {
       haptic();
-      window.SongbookEngine?.strumChord(SB.popupChord, SB.popupVoicing, { voicing: SB.popupVoicingsCache[SB.popupVoicing], arpeggio: false });
+      const E = window.SongbookEngine;
+      const pInst = SB.dictInst || "guitar";
+      if (pInst === "guitar") E?.strumChord(SB.popupChord, SB.popupVoicing, { voicing: SB.popupVoicingsCache[SB.popupVoicing], arpeggio: false });
+      else E?.playInstrumentChord(SB.popupChord, pInst, SB.popupVoicing);
     });
     $("mCpArp").addEventListener("click", () => {
       haptic();
-      window.SongbookEngine?.strumChord(SB.popupChord, SB.popupVoicing, { voicing: SB.popupVoicingsCache[SB.popupVoicing], arpeggio: true });
+      const E = window.SongbookEngine;
+      const pInst = SB.dictInst || "guitar";
+      if (pInst === "guitar") E?.strumChord(SB.popupChord, SB.popupVoicing, { voicing: SB.popupVoicingsCache[SB.popupVoicing], arpeggio: true });
+      else E?.playInstrumentChord(SB.popupChord, pInst, SB.popupVoicing);
     });
 
     $("mDictModeBtn").addEventListener("click", () => { SB.showNotesInDots = !SB.showNotesInDots; haptic(); renderChordDict(); });
@@ -6890,7 +7040,7 @@ Bm    G    D    A`,
     $("mDictPrevPos").addEventListener("click", () => { SB.dictVoicing--; haptic(); renderChordDict(); });
     $("mDictNextPos").addEventListener("click", () => { SB.dictVoicing++; haptic(); renderChordDict(); });
     document.querySelectorAll("#mDictInstRow [data-dinst]").forEach((b) => {
-      b.addEventListener("click", () => { SB.dictInst = b.dataset.dinst; SB.dictVoicing = 0; haptic(); renderChordDict(); });
+      b.addEventListener("click", () => { SB.dictInst = b.dataset.dinst; SB.dictVoicing = 0; try { localStorage.setItem("sb_inst_v1", SB.dictInst); } catch (_) {} haptic(); renderChordDict(); });
     });
     $("mDictStrum").addEventListener("click", () => {
       haptic();

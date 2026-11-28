@@ -30,6 +30,8 @@ def main():
     shutil.copyfile(os.path.join(WEB_DIR, "songbook.js"), os.path.join(ASSETS_WWW, "songbook.js"))
     if os.path.isfile(os.path.join(WEB_DIR, "cloud-sync.js")):
         shutil.copyfile(os.path.join(WEB_DIR, "cloud-sync.js"), os.path.join(ASSETS_WWW, "cloud-sync.js"))
+    if os.path.isfile(os.path.join(WEB_DIR, "worship-pack.json")):
+        shutil.copyfile(os.path.join(WEB_DIR, "worship-pack.json"), os.path.join(ASSETS_WWW, "worship-pack.json"))
 
     # 3. Export complete GP-200 catalog + exact UI hash matching app.py /api/mobile/version
     import hashlib
