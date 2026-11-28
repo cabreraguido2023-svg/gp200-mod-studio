@@ -3,8 +3,17 @@
  * Google Sign-In + Firebase Cloud Firestore as soon as a firebaseConfig is pasted!
  */
 window.LiveStageCloud = (() => {
-  // Paste your free Firebase web config here before building APK so the whole band signs in directly with Google!
-  const DEFAULT_FIREBASE_CONFIG = null;
+  // Pre-configured Live Stage Firebase project (shared across Live Studio & Live Stage!)
+  const DEFAULT_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyClxUvVyktkhBuCeDxZ2fWxZW80Yv9jSZ8",
+    authDomain: "live-stage-e29de.firebaseapp.com",
+    projectId: "live-stage-e29de",
+    storageBucket: "live-stage-e29de.firebasestorage.app",
+    messagingSenderId: "715680114318",
+    appId: "1:715680114318:web:99ea9e943a7322f2c34bdf",
+    measurementId: "G-QND08Z4Q9J",
+  };
+  const ADMIN_EMAIL_HINTS = ["cabreraguido"];
   const DEFAULT_OTA_REPO = "cabreraguido2023-svg/live-stage";
 
   const LS = {
@@ -178,19 +187,25 @@ window.LiveStageCloud = (() => {
           const ref = fbDb.collection("users").doc(u.uid);
           const snap = await ref.get();
           let prof;
+          const emailLower = String(u.email || "").toLowerCase();
+          const isAutoAdmin = ADMIN_EMAIL_HINTS.some((h) => emailLower.includes(h));
           if (snap.exists) {
             prof = { ...snap.data(), uid: u.uid, mode: "firebase" };
+            if (isAutoAdmin && prof.role !== "admin") {
+              prof.role = "admin";
+              ref.set({ role: "admin" }, { merge: true }).catch(() => {});
+            }
           } else {
             const baseUser = normHandle((u.email || u.displayName || "musico").split("@")[0]) || `user_${u.uid.slice(0, 6)}`;
             prof = {
               uid: u.uid,
-              displayName: u.displayName || "Músico",
+              displayName: u.displayName || baseUser,
               username: baseUser,
               usernameLower: baseUser.toLowerCase(),
               email: u.email || "",
               photoURL: u.photoURL || "",
               instrument: "Guitarra",
-              role: "member",
+              role: isAutoAdmin ? "admin" : "member",
               createdAt: Date.now(),
               mode: "firebase",
             };
@@ -231,9 +246,87 @@ window.LiveStageCloud = (() => {
     emit("auth", currentUser);
   }
 
+  function friendlyAuthError(e) {
+    const code = String(e?.code || "");
+    if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
+      return new Error("Correo o contraseña incorrectos (si todavía no te registraste, tocá 'Crear cuenta').");
+    }
+    if (code.includes("email-already-in-use")) return new Error("Ese correo ya tiene cuenta. Tocá 'Entrar'.");
+    if (code.includes("weak-password")) return new Error("La contraseña debe tener al menos 6 caracteres.");
+    if (code.includes("invalid-email")) return new Error("El formato del correo no es válido.");
+    if (code.includes("operation-not-allowed")) return new Error("Activá 'Correo electrónico/contraseña' en Firebase Console → Authentication → Sign-in method.");
+    if (code.includes("network-request-failed")) return new Error("Sin conexión a internet para conectar con Firebase.");
+    return new Error(e?.message || "No se pudo iniciar sesión");
+  }
+
+  async function signInWithEmail(email, password) {
+    if (!fbReady || !fbAuth) await initFirebaseIfConfigured();
+    if (!fbReady || !fbAuth) throw new Error("No se pudo conectar con Firebase (revisá tu conexión).");
+    const em = String(email || "").trim();
+    const pw = String(password || "");
+    if (!em || !pw) throw new Error("Ingresá tu correo y contraseña.");
+    try {
+      await fbAuth.signInWithEmailAndPassword(em, pw);
+    } catch (e) {
+      throw friendlyAuthError(e);
+    }
+  }
+
+  async function signUpWithEmail(email, password, displayName = "", username = "", instrument = "Guitarra") {
+    if (!fbReady || !fbAuth) await initFirebaseIfConfigured();
+    if (!fbReady || !fbAuth) throw new Error("No se pudo conectar con Firebase (revisá tu conexión).");
+    const em = String(email || "").trim();
+    const pw = String(password || "");
+    if (!em || pw.length < 6) throw new Error("Ingresá un correo válido y una contraseña de al menos 6 caracteres.");
+    try {
+      const cred = await fbAuth.createUserWithEmailAndPassword(em, pw);
+      const u = cred.user;
+      const cleanName = String(displayName || em.split("@")[0]).trim() || "Músico";
+      const cleanUser = normHandle(username || em.split("@")[0]) || `user_${u.uid.slice(0, 6)}`;
+      const isAutoAdmin = ADMIN_EMAIL_HINTS.some((h) => em.toLowerCase().includes(h));
+      try { await u.updateProfile({ displayName: cleanName }); } catch (_) {}
+      const prof = {
+        uid: u.uid,
+        displayName: cleanName,
+        username: cleanUser,
+        usernameLower: cleanUser.toLowerCase(),
+        email: em,
+        photoURL: "",
+        instrument: instrument || "Guitarra",
+        role: isAutoAdmin ? "admin" : "member",
+        createdAt: Date.now(),
+        mode: "firebase",
+      };
+      await fbDb.collection("users").doc(u.uid).set(prof, { merge: true });
+      currentUser = prof;
+      localStorage.setItem(LS.PROFILE, JSON.stringify(prof));
+      emit("auth", currentUser);
+      emit("sync_ready", currentUser);
+      return prof;
+    } catch (e) {
+      throw friendlyAuthError(e);
+    }
+  }
+
+  async function sendPasswordReset(email) {
+    if (!fbReady || !fbAuth) await initFirebaseIfConfigured();
+    if (!fbReady || !fbAuth) throw new Error("Sin conexión a Firebase.");
+    const em = String(email || "").trim();
+    if (!em) throw new Error("Escribí tu correo arriba primero.");
+    try {
+      await fbAuth.sendPasswordResetEmail(em);
+    } catch (e) {
+      throw friendlyAuthError(e);
+    }
+  }
+
   async function signInWithGoogle() {
+    if (!fbReady || !fbAuth) await initFirebaseIfConfigured();
     if (!fbReady || !fbAuth) {
-      throw new Error("Primero pegá tu configuración gratuita de Firebase en Perfil → Conectar Nube (Google).");
+      throw new Error("No se pudo conectar con Firebase (revisá tu conexión).");
+    }
+    if (location.protocol === "file:") {
+      throw new Error("En el APK de Android usá Correo + Contraseña abajo (Google bloquea popups en WebView). En PC/navegador el botón de Google anda directo.");
     }
     const provider = new window.firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
@@ -243,9 +336,57 @@ window.LiveStageCloud = (() => {
       if (String(e.code || "").includes("popup")) {
         await fbAuth.signInWithRedirect(provider);
       } else {
-        throw e;
+        throw friendlyAuthError(e);
       }
     }
+  }
+
+  async function backupAllSongsToCloud(songs, setlists) {
+    if (!fbReady || !fbDb || currentUser?.mode !== "firebase") {
+      throw new Error("Iniciá sesión en tu cuenta primero para guardar respaldo en la nube.");
+    }
+    // Keep personal / custom / edited songs + setlists cleanly within Firestore 1MB doc limit
+    const cleanSongs = (Array.isArray(songs) ? songs : []).map((s) => ({
+      id: s.id, title: s.title || "", artist: s.artist || "", key: s.key || "",
+      capo: Number(s.capo) || 0, bpm: Number(s.bpm) || 80, setlist: s.setlist || "",
+      notes: s.notes || "", fav: !!s.fav, tuning: s.tuning || "std",
+      strumPattern: s.strumPattern || "", body: s.body || "", updatedAt: s.updatedAt || Date.now(),
+    }));
+    const cleanSets = (Array.isArray(setlists) ? setlists : []).filter((sl) => sl && typeof sl === "object" && sl.name);
+    // Split into chunks of 80 songs so even 1,000+ songs fit comfortably in Firestore!
+    const chunkSize = 80;
+    const totalChunks = Math.max(1, Math.ceil(cleanSongs.length / chunkSize));
+    const baseRef = fbDb.collection("users").doc(currentUser.uid).collection("backups");
+    await baseRef.doc("meta").set({
+      songCount: cleanSongs.length,
+      setlistCount: cleanSets.length,
+      totalChunks,
+      setlists: cleanSets,
+      updatedAt: Date.now(),
+    });
+    for (let i = 0; i < totalChunks; i++) {
+      await baseRef.doc(`songs_${i}`).set({ items: cleanSongs.slice(i * chunkSize, (i + 1) * chunkSize) });
+    }
+    return { songCount: cleanSongs.length, setlistCount: cleanSets.length };
+  }
+
+  async function restoreAllSongsFromCloud() {
+    if (!fbReady || !fbDb || currentUser?.mode !== "firebase") {
+      throw new Error("Iniciá sesión en tu cuenta primero para restaurar tu respaldo.");
+    }
+    const baseRef = fbDb.collection("users").doc(currentUser.uid).collection("backups");
+    const metaSnap = await baseRef.doc("meta").get();
+    if (!metaSnap.exists) throw new Error("Todavía no guardaste un respaldo en esta cuenta.");
+    const meta = metaSnap.data() || {};
+    const totalChunks = Number(meta.totalChunks || 1);
+    const songs = [];
+    for (let i = 0; i < totalChunks; i++) {
+      const chSnap = await baseRef.doc(`songs_${i}`).get();
+      if (chSnap.exists && Array.isArray(chSnap.data()?.items)) {
+        songs.push(...chSnap.data().items);
+      }
+    }
+    return { songs, setlists: Array.isArray(meta.setlists) ? meta.setlists : [], updatedAt: meta.updatedAt || 0 };
   }
 
   async function signOutGoogle() {
@@ -767,7 +908,8 @@ window.LiveStageCloud = (() => {
     isFirebaseActive: () => fbReady && currentUser?.mode === "firebase",
     hasFirebaseConfig: () => !!getFirebaseConfig(),
     initFirebaseIfConfigured, saveFirebaseConfig, clearFirebaseConfig,
-    signInWithGoogle, signOutGoogle, updateMyProfile,
+    signInWithGoogle, signInWithEmail, signUpWithEmail, sendPasswordReset, signOutGoogle, updateMyProfile,
+    backupAllSongsToCloud, restoreAllSongsFromCloud,
     fetchCloudPersonalState, savePersonalSong, deleteSongForMe, restoreHiddenCatalogSongs,
     proposeSongToMasterCatalog, listCatalogSubmissions, reviewCatalogSubmission,
     searchUsers, listFriendRequestsAndFriends, sendFriendRequest, respondFriendRequest,

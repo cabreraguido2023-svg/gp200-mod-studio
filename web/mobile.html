@@ -1770,27 +1770,43 @@
             </div>
           </div>
 
-          <!-- LIVE STAGE: CUENTA DE GOOGLE Y FIREBASE -->
+          <!-- LIVE STAGE: CUENTA EN LA NUBE (FIREBASE live-stage-e29de) -->
           <div id="mLsPane-account" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
             <div class="card" style="display:flex;flex-direction:column;gap:8px;">
-              <span class="eyebrow">CUENTA DE GOOGLE &amp; PERFIL PÚBLICO</span>
-              <div class="row" style="gap:6px;">
-                <button type="button" class="btn btn-primary btn-sm" id="mLsGoogleInBtn" style="flex:1;">Iniciar sesión con Google</button>
-                <button type="button" class="btn btn-sm hidden" id="mLsGoogleOutBtn">Salir</button>
+              <div class="row" style="justify-content:space-between;">
+                <span class="eyebrow">MI CUENTA · LIVE STAGE CLOUD</span>
+                <span class="hint" id="mLsCloudProjBadge" style="color:var(--ok);font-weight:800;font-size:10.5px;">● live-stage-e29de</span>
               </div>
+              <div class="hint" id="mLsAuthStatusTxt">Iniciá sesión para sincronizar tus canciones, amigos y grupos entre dispositivos.</div>
+              <div id="mLsAuthForm" style="display:flex;flex-direction:column;gap:7px;">
+                <input type="email" id="mLsAuthEmail" placeholder="Tu correo (ej: guido@gmail.com)">
+                <input type="password" id="mLsAuthPass" placeholder="Contraseña (mín. 6 caracteres)">
+                <div class="row" style="gap:6px;">
+                  <button type="button" class="btn btn-primary btn-sm" id="mLsEmailInBtn" style="flex:1;">Entrar</button>
+                  <button type="button" class="btn btn-sm" id="mLsEmailUpBtn" style="flex:1;">Crear cuenta</button>
+                </div>
+                <div class="row" style="gap:6px;">
+                  <button type="button" class="btn btn-sm" id="mLsGoogleInBtn" style="flex:1;">Continuar con Google (PC/Web)</button>
+                  <button type="button" class="btn btn-sm" id="mLsResetPwBtn">Olvidé clave</button>
+                </div>
+              </div>
+              <div id="mLsSignedInBar" class="hidden" style="display:flex;flex-direction:column;gap:7px;">
+                <div class="row" style="gap:6px;">
+                  <button type="button" class="btn btn-primary btn-sm" id="mLsCloudBackupBtn" style="flex:1;">☁ Respaldar canciones</button>
+                  <button type="button" class="btn btn-sm" id="mLsCloudRestoreBtn" style="flex:1;">⬇ Restaurar nube</button>
+                </div>
+                <button type="button" class="btn btn-sm" id="mLsGoogleOutBtn">Cerrar sesión</button>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+              <span class="eyebrow">MI PERFIL EN LA AGENDA DE MÚSICOS</span>
               <input type="text" id="mLsProfName" placeholder="Tu nombre visible">
               <input type="text" id="mLsProfHandle" placeholder="@usuario (ej: guido_stage)">
-              <button type="button" class="btn btn-sm" id="mLsSaveProfBtn">Guardar @usuario</button>
+              <input type="text" id="mLsProfInst" placeholder="Instrumento (ej: Guitarra, Piano, Voz)">
+              <button type="button" class="btn btn-primary btn-sm" id="mLsSaveProfBtn">Guardar perfil</button>
             </div>
-            <div class="card" style="display:flex;flex-direction:column;gap:8px;">
-              <span class="eyebrow">NUBE FIREBASE (MISMA DE LIVE STAGE)</span>
-              <div class="hint">Pegá el mismo JSON de Firebase que usa tu banda en Live Stage para sincronizar grupos, notas y amigos en tiempo real.</div>
-              <textarea id="mLsFbCfg" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' style="width:100%;font-family:monospace;font-size:11px;background:var(--bg);color:var(--fg);border:1px solid var(--s3);border-radius:10px;padding:8px;"></textarea>
-              <div class="row" style="gap:6px;">
-                <button type="button" class="btn btn-primary btn-sm" id="mLsSaveFbBtn" style="flex:1;">Conectar Firebase</button>
-                <button type="button" class="btn btn-sm" id="mLsClearFbBtn">Modo Local</button>
-              </div>
-            </div>
+
             <div class="card hidden" id="mLsStandaloneOtaCard" style="display:flex;flex-direction:column;gap:8px;">
               <span class="eyebrow">ACTUALIZACIONES &amp; RESPALDO · LIVE STAGE</span>
               <div class="hint" id="mLsOtaHint">Repo OTA: cabreraguido2023-svg/live-stage</div>
@@ -1799,6 +1815,18 @@
                 <button type="button" class="btn btn-sm" id="mLsBackupBtn">↓ Backup JSON</button>
               </div>
             </div>
+
+            <details class="card" style="padding:10px 12px;">
+              <summary class="eyebrow" style="cursor:pointer;">Avanzado: cambiar proyecto Firebase</summary>
+              <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px;">
+                <div class="hint">Ya viene pre-conectado al proyecto <strong>live-stage-e29de</strong>. Solo cambiá esto si usás otro servidor.</div>
+                <textarea id="mLsFbCfg" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' style="width:100%;font-family:monospace;font-size:11px;background:var(--bg);color:var(--fg);border:1px solid var(--s3);border-radius:10px;padding:8px;"></textarea>
+                <div class="row" style="gap:6px;">
+                  <button type="button" class="btn btn-primary btn-sm" id="mLsSaveFbBtn" style="flex:1;">Guardar JSON</button>
+                  <button type="button" class="btn btn-sm" id="mLsClearFbBtn">Restaurar default</button>
+                </div>
+              </div>
+            </details>
           </div>
         </div>
       </section>
@@ -7771,10 +7799,17 @@ Bm    G    D    A`,
       function renderLsAccount() {
         const u = CL.getUser();
         const isFb = CL.isFirebaseActive();
-        if ($("mLsUserLine")) $("mLsUserLine").textContent = `@${u.username} · ${isFb ? "Google Cloud activo" : "Modo Local"}`;
+        if ($("mLsUserLine")) $("mLsUserLine").textContent = `@${u.username} · ${isFb ? `${u.email || "Nube activa"}${u.role === "admin" ? " · Admin" : ""}` : "Sin sesión (Modo Local)"}`;
+        if ($("mLsAuthStatusTxt")) {
+          $("mLsAuthStatusTxt").textContent = isFb
+            ? `Conectado como ${u.displayName} (${u.email || "@" + u.username})${u.role === "admin" ? " · Admin Catálogo" : ""}`
+            : "Iniciá sesión con tu correo y contraseña (o Google en PC) para sincronizar grupos, amigos y respaldos en tiempo real.";
+        }
+        $("mLsAuthForm")?.classList.toggle("hidden", isFb);
+        $("mLsSignedInBar")?.classList.toggle("hidden", !isFb);
         if ($("mLsProfName")) $("mLsProfName").value = u.displayName || "";
         if ($("mLsProfHandle")) $("mLsProfHandle").value = u.username || "";
-        $("mLsGoogleOutBtn")?.classList.toggle("hidden", !isFb);
+        if ($("mLsProfInst")) $("mLsProfInst").value = u.instrument || "Guitarra";
       }
 
       async function renderLsUserSearch() {
@@ -8059,26 +8094,101 @@ Bm    G    D    A`,
       });
       $("mLsSaveProfBtn")?.addEventListener("click", async () => {
         try {
-          await CL.updateMyProfile({ displayName: $("mLsProfName").value, username: $("mLsProfHandle").value, instrument: "Guitarra Eléctrica" });
+          await CL.updateMyProfile({
+            displayName: $("mLsProfName").value,
+            username: $("mLsProfHandle").value,
+            instrument: $("mLsProfInst")?.value || "Guitarra",
+          });
           renderLsAccount(); toast("✓ Perfil guardado");
+        } catch (e) { toast(e.message, true); }
+      });
+      $("mLsEmailInBtn")?.addEventListener("click", async () => {
+        try {
+          toast("Iniciando sesión...");
+          await CL.signInWithEmail($("mLsAuthEmail").value, $("mLsAuthPass").value);
+          $("mLsAuthPass").value = "";
+          renderLsAccount();
+          refreshLiveStageHub();
+          toast("✓ Sesión iniciada en la nube");
+        } catch (e) { toast(e.message, true); }
+      });
+      $("mLsEmailUpBtn")?.addEventListener("click", async () => {
+        try {
+          toast("Creando cuenta en Live Stage...");
+          await CL.signUpWithEmail(
+            $("mLsAuthEmail").value,
+            $("mLsAuthPass").value,
+            $("mLsProfName")?.value || "",
+            $("mLsProfHandle")?.value || "",
+            $("mLsProfInst")?.value || "Guitarra"
+          );
+          $("mLsAuthPass").value = "";
+          renderLsAccount();
+          refreshLiveStageHub();
+          toast("✓ Cuenta creada y conectada a la nube");
+        } catch (e) { toast(e.message, true); }
+      });
+      $("mLsResetPwBtn")?.addEventListener("click", async () => {
+        try {
+          await CL.sendPasswordReset($("mLsAuthEmail").value);
+          toast("✓ Te enviamos un correo para restablecer tu clave");
         } catch (e) { toast(e.message, true); }
       });
       $("mLsGoogleInBtn")?.addEventListener("click", async () => {
         try { await CL.signInWithGoogle(); } catch (e) { toast(e.message, true); }
       });
+      $("mLsCloudBackupBtn")?.addEventListener("click", async () => {
+        try {
+          toast("Subiendo respaldo a tu cuenta...");
+          const r = await CL.backupAllSongsToCloud(SB.songs, SB.setlists);
+          toast(`✓ Respaldo guardado (${r.songCount} canciones, ${r.setlistCount} setlists)`);
+        } catch (e) { toast(e.message, true); }
+      });
+      $("mLsCloudRestoreBtn")?.addEventListener("click", async () => {
+        try {
+          toast("Descargando respaldo de tu cuenta...");
+          const r = await CL.restoreAllSongsFromCloud();
+          const normT = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+          const byId = new Map(SB.songs.map((s) => [s.id, s]));
+          const byNorm = new Set(SB.songs.map((s) => normT(s.title)));
+          let merged = 0;
+          for (const s of r.songs) {
+            if (!byId.has(s.id) && !byNorm.has(normT(s.title))) {
+              SB.songs.push(s);
+              merged++;
+            }
+          }
+          if (r.setlists.length) {
+            const slNames = new Set(SB.setlists.map((x) => x.name));
+            for (const sl of r.setlists) {
+              if (sl && sl.name && !slNames.has(sl.name)) SB.setlists.push(sl);
+            }
+            persistSetlists();
+          }
+          persistSongbook();
+          renderSongsList();
+          renderSetlists();
+          toast(`✓ Nube restaurada (+${merged} canciones nuevas)`);
+        } catch (e) { toast(e.message, true); }
+      });
       $("mLsGoogleOutBtn")?.addEventListener("click", async () => { await CL.signOutGoogle(); renderLsAccount(); toast("Sesión cerrada"); });
       $("mLsSaveFbBtn")?.addEventListener("click", async () => {
         try {
           const ok = await CL.saveFirebaseConfig(JSON.parse($("mLsFbCfg").value.trim()));
-          toast(ok ? "✓ Firebase conectado · Tocá Iniciar sesión con Google" : "Error conectando", !ok);
+          toast(ok ? "✓ Firebase actualizado" : "Error conectando", !ok);
           refreshLiveStageHub();
         } catch (e) { toast("JSON inválido: " + e.message, true); }
       });
-      $("mLsClearFbBtn")?.addEventListener("click", () => { CL.clearFirebaseConfig(); renderLsAccount(); toast("Modo Local activado"); });
+      $("mLsClearFbBtn")?.addEventListener("click", async () => { CL.clearFirebaseConfig(); await CL.initFirebaseIfConfigured(); renderLsAccount(); toast("Restaurado proyecto live-stage-e29de"); });
+
+      CL.onEvent((ev) => {
+        renderLsAccount();
+        if (ev === "sync_ready") refreshLiveStageHub();
+      });
 
       // Share button inside Song Viewer (Amigo / Grupo / Catálogo Principal — clean modal)
       $("mSvLiveStageShareBtn")?.addEventListener("click", async () => {
-        const song = SB.songs.find((x) => x.id === SB.viewerId);
+        const song = SB.songs.find((x) => x.id === (SB.activeSongId || SB.viewerId));
         if (!song) return;
         await refreshLiveStageHub();
         openLsHubModal(`
