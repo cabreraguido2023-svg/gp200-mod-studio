@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+    <!-- Boutique Stompbox Identity (centered inside Android Adaptive Icon 66dp safe zone) -->
+    <group
+        android:pivotX="128"
+        android:pivotY="128"
+        android:scaleX="0.64"
+        android:scaleY="0.64">
+
+        <!-- Side 1/4" input/output jacks -->
+        <path
+            android:fillColor="#C9CEDB"
+            android:pathData="M48,109 L57,109 L57,139 L48,139 Q44,139 44,135 L44,113 Q44,109 48,109 Z" />
+        <path
+            android:fillColor="#C9CEDB"
+            android:pathData="M199,109 L208,109 Q212,109 212,113 L212,135 Q212,139 208,139 L199,139 Z" />
+
+        <!-- Stompbox chassis fill + crisp white border -->
+        <path
+            android:strokeColor="#F4F5F7"
+            android:strokeWidth="10"
+            android:pathData="M82,34 L174,34 Q198,34 198,58 L198,198 Q198,222 174,222 L82,222 Q58,222 58,198 L58,58 Q58,34 82,34 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="128"
+                    android:startY="34"
+                    android:endX="128"
+                    android:endY="222"
+                    android:startColor="#1E212B"
+                    android:endColor="#111319" />
+            </aapt:attr>
+        </path>
+
+        <!-- Subtle deck divider -->
+        <path
+            android:strokeColor="#2C303D"
+            android:strokeWidth="3.2"
+            android:pathData="M64,126 L192,126" />
+
+        <!-- Glyph Red LED radial glow -->
+        <path android:pathData="M128,35 A24,24 0 1,0 128,83 A24,24 0 1,0 128,35 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="radial"
+                    android:centerX="128"
+                    android:centerY="59"
+                    android:gradientRadius="24"
+                    android:startColor="#C8FF2A32"
+                    android:centerColor="#55D71921"
+                    android:endColor="#00D71921" />
+            </aapt:attr>
+        </path>
+        <!-- LED core + highlight -->
+        <path
+            android:fillColor="#D71921"
+            android:pathData="M128,50.5 A8.5,8.5 0 1,0 128,67.5 A8.5,8.5 0 1,0 128,50.5 Z" />
+        <path
+            android:fillColor="#FF3B43"
+            android:pathData="M128,54.5 A4.5,4.5 0 1,0 128,63.5 A4.5,4.5 0 1,0 128,54.5 Z" />
+        <path
+            android:fillColor="#E0FFFFFF"
+            android:pathData="M125.8,55 A1.8,1.8 0 1,0 125.8,58.6 A1.8,1.8 0 1,0 125.8,55 Z" />
+
+        <!-- Left rotary knob -->
+        <path
+            android:fillColor="#F4F5F7"
+            android:pathData="M94,76.5 A17.5,17.5 0 1,0 94,111.5 A17.5,17.5 0 1,0 94,76.5 Z" />
+        <path
+            android:strokeColor="#111319"
+            android:strokeWidth="5.4"
+            android:strokeLineCap="round"
+            android:pathData="M94,94 L83.5,83.5" />
+
+        <!-- Right rotary knob -->
+        <path
+            android:fillColor="#F4F5F7"
+            android:pathData="M162,76.5 A17.5,17.5 0 1,0 162,111.5 A17.5,17.5 0 1,0 162,76.5 Z" />
+        <path
+            android:strokeColor="#111319"
+            android:strokeWidth="5.4"
+            android:strokeLineCap="round"
+            android:pathData="M162,94 L172.5,83.5" />
+
+        <!-- Iconic metallic footswitch -->
+        <path
+            android:fillColor="#0D0E13"
+            android:strokeColor="#F4F5F7"
+            android:strokeWidth="8"
+            android:pathData="M128,145 A28,28 0 1,0 128,201 A28,28 0 1,0 128,145 Z" />
+        <path
+            android:fillColor="#F4F5F7"
+            android:pathData="M128,159.5 A13.5,13.5 0 1,0 128,186.5 A13.5,13.5 0 1,0 128,159.5 Z" />
+
+        <!-- Micro chassis screws -->
+        <path
+            android:fillColor="#464C5E"
+            android:pathData="M78,200 A3,3 0 1,0 78,206 A3,3 0 1,0 78,200 Z" />
+        <path
+            android:fillColor="#464C5E"
+            android:pathData="M178,200 A3,3 0 1,0 178,206 A3,3 0 1,0 178,200 Z" />
+    </group>
+</vector>

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+
+# Logs & temp files
+server.log
+*.log
+*.tmp
+*.bak
+.DS_Store
+
+# Android / Gradle build caches (keep GP200-Mod-Studio.apk & assets/www for Cloud OTA!)
+android-app/.gradle/
+android-app/.kotlin/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+
+# Local reference dumps
+refs/

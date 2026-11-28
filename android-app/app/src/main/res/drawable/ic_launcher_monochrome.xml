@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+    <!-- Monochrome Adaptive Icon layer for Android 13+ / Samsung One UI Themed Icons -->
+    <group
+        android:pivotX="128"
+        android:pivotY="128"
+        android:scaleX="0.64"
+        android:scaleY="0.64">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M48,109 L57,109 L57,139 L48,139 Q44,139 44,135 L44,113 Q44,109 48,109 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M199,109 L208,109 Q212,109 212,113 L212,135 Q212,139 208,139 L199,139 Z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="12"
+            android:pathData="M82,34 L174,34 Q198,34 198,58 L198,198 Q198,222 174,222 L82,222 Q58,222 58,198 L58,58 Q58,34 82,34 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M128,50 A9,9 0 1,0 128,68 A9,9 0 1,0 128,50 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M94,77 A17,17 0 1,0 94,111 A17,17 0 1,0 94,77 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M162,77 A17,17 0 1,0 162,111 A17,17 0 1,0 162,77 Z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="9"
+            android:pathData="M128,145 A28,28 0 1,0 128,201 A28,28 0 1,0 128,145 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M128,160 A13,13 0 1,0 128,186 A13,13 0 1,0 128,160 Z" />
+    </group>
+</vector>

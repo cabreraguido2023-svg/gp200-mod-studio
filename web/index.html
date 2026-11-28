@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GP-200 Mod Studio · Glyph</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient-glow" id="ambientGlow"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">
+        <img src="/icon.svg" alt="GP-200">
+        <span class="brand-dot" id="connDot"></span>
+      </div>
+      <div>
+        <div class="brand-row">
+          <h1>GP-200 Mod Studio</h1>
+          <span class="pill-offline" title="Funciona 100% local por USB sin necesidad de internet">USB · OFFLINE</span>
+        </div>
+        <div class="subtitle" id="connSubtitle">Conectando a /dev/snd/midi...</div>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="editor" title="Editor &amp; Escenas">
+        <svg class="tab-ico" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2.2"/></svg>
+        <span>Editor</span>
+      </button>
+      <button class="tab" data-tab="music" title="Canciones, Acordes, Quintas, Afinador y Riffs">
+        <svg class="tab-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>Música</span>
+      </button>
+      <button class="tab" data-tab="global" title="Global &amp; Footswitches">
+        <svg class="tab-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span>Global</span>
+      </button>
+      <button class="tab" data-tab="nam" title="NAM &amp; IRs">
+        <svg class="tab-ico" viewBox="0 0 24 24"><path d="M2 12h3l2.5-6 3.5 12 3.5-9 2.5 3H22"/></svg>
+        <span>NAM</span>
+        <span class="badge tab-badge" id="namBadge">0/32</span>
+      </button>
+      <button class="tab" data-tab="library" title="Librería &amp; Backups">
+        <svg class="tab-ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Librería</span>
+      </button>
+      <button class="tab" data-tab="firmware" title="Firmware">
+        <svg class="tab-ico" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="0.5"/><line x1="9" y1="2" x2="9" y2="6"/><line x1="15" y1="2" x2="15" y2="6"/><line x1="9" y1="18" x2="9" y2="22"/><line x1="15" y1="18" x2="15" y2="22"/><line x1="2" y1="9" x2="6" y2="9"/><line x1="2" y1="15" x2="6" y2="15"/><line x1="18" y1="9" x2="22" y2="9"/><line x1="18" y1="15" x2="22" y2="15"/></svg>
+        <span>FW</span>
+      </button>
+    </nav>
+
+    <div class="top-actions">
+      <div class="theme-picker" id="themePicker">
+        <button type="button" class="theme-picker-btn" id="themePickerBtn" title="Cambiar tema visual del editor">
+          <span class="tp-swatch" id="tpSwatch"></span>
+          <span class="tp-label" id="tpLabel">Glyph Oscuro</span>
+          <span class="pp-caret">▾</span>
+        </button>
+        <div class="theme-picker-menu hidden" id="themePickerMenu">
+          <div class="tp-head">
+            <span class="eyebrow">ESTILOS &amp; INTERFACES (12)</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnTpOpenStudio"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="15" cy="14" r="1"/></svg> Estudio</button>
+          </div>
+          <div class="tp-list" id="tpList"></div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btnRemoteModal" title="Controlar el editor desde tu celular por Wi-Fi (QR)"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg></button>
+      <button class="btn btn-ghost btn-sm" id="btnAppearance" title="Personalizar temas, colores, perillas, íconos, orden y pantalla"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="15" cy="14" r="1"/></svg></button>
+      <button class="btn btn-ghost btn-sm" id="btnAutoSync" title="Sincronizar automáticamente cambios hechos en la pedalera física"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg> Sync</button>
+      <button class="btn btn-ghost btn-sm" id="btnRefresh" title="Releer estado desde la pedalera">↻</button>
+      <button class="btn btn-ghost btn-sm" id="btnShortcuts" title="Atajos de teclado (?)">?</button>
+      <button class="btn btn-primary btn-sm" id="btnReconnect">Conectar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: EDITOR & ESCENAS ==================== -->
+    <section id="tab-editor" class="tab-panel active">
+      <!-- OFFLINE STUDIO BANNER -->
+      <div class="glass-card offline-banner hidden" id="offlineBanner">
+        <div class="offline-banner-left">
+          <span class="offline-pill"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> BORRADOR OFFLINE</span>
+          <div>
+            <strong id="offlineFileLabel">Nuevo preset sin guardar</strong>
+            <div class="subtitle">Editás tranquilo sin tocar tu pedalera · Guardalo en tu biblioteca o probalo en vivo cuando quieras.</div>
+          </div>
+        </div>
+        <div class="row-gap">
+          <button class="btn btn-ghost btn-sm" id="btnOffNew">＋ Nuevo</button>
+          <button class="btn btn-ghost btn-sm" id="btnOffImportBtn"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Importar</button>
+          <input type="file" id="offImportFile" accept=".prst,.json" class="hidden">
+          <button class="btn btn-primary btn-sm" id="btnOffSave"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Guardar borrador</button>
+          <button class="btn btn-accent btn-sm" id="btnOffPushLive" title="Escuchá este borrador en vivo en tu GP-200 sin borrar ningún slot">▶ Probar en GP-200</button>
+          <button class="btn btn-ghost btn-sm" id="btnOffExit">✕ Volver a GP-200</button>
+        </div>
+      </div>
+
+      <!-- PRESET HEADER -->
+      <div class="glass-card preset-bar" data-panel="preset">
+        <div class="preset-nav">
+          <button class="btn btn-icon" id="btnPrevPreset" title="Preset anterior">◀</button>
+          <div class="preset-picker" id="presetPicker">
+            <button type="button" class="preset-picker-btn" id="presetPickerBtn" title="Elegir preset de la GP-200">
+              <span class="pp-slot" id="ppSlot">01-A</span>
+              <span class="pp-name" id="ppName">Sin conectar</span>
+              <span class="pp-caret">▾</span>
+            </button>
+            <div class="preset-picker-menu hidden" id="presetPickerMenu">
+              <div class="pp-head">
+                <input type="text" id="ppSearch" class="pp-search" placeholder="Buscar 01-A o nombre del patch...">
+                <button type="button" class="btn btn-ghost btn-sm" id="btnSyncAllNames" title="Leer los 256 nombres reales desde la GP-200 y guardarlos en caché">↻ 256</button>
+              </div>
+              <div class="pp-list" id="ppList"></div>
+            </div>
+          </div>
+          <button class="btn btn-icon" id="btnNextPreset" title="Preset siguiente">▶</button>
+        </div>
+
+        <div class="preset-fields">
+          <label class="field-mini">
+            <span>NOMBRE</span>
+            <input type="text" id="presetName" maxlength="16" placeholder="Preset" title="Enter para aplicar">
+          </label>
+          <label class="field-mini narrow">
+            <span>VOL</span>
+            <input type="number" id="presetVol" min="0" max="100" value="50">
+          </label>
+          <label class="field-mini narrow">
+            <span>BPM</span>
+            <input type="number" id="presetTempo" min="40" max="250" value="120">
+          </label>
+          <button class="btn btn-ghost btn-sm" id="btnTapTempo" title="Tap Tempo (o tecla T)">TAP</button>
+          <button class="btn btn-ghost btn-sm hidden" id="btnApplyGeneral">Aplicar</button>
+        </div>
+
+        <div class="preset-actions">
+          <div class="pro-pill-group">
+            <button class="btn btn-ghost btn-sm" id="btnUndo" title="Deshacer (Ctrl+Z)" disabled>↶</button>
+            <button class="btn btn-ghost btn-sm" id="btnRedo" title="Rehacer (Ctrl+Y)" disabled>↷</button>
+          </div>
+          <div class="pro-pill-group" title="Comparador A/B">
+            <button class="btn btn-ghost btn-sm" id="btnAbToggle">A/B·A</button>
+            <button class="btn btn-ghost btn-sm" id="btnAbCopy" title="Copiar tono actual al otro banco">A→B</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btnPatchSettings" title="CTRL 1-8, EXP 1/2, Quick Knobs y FX Loop"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2"/></svg></button>
+          <a class="btn btn-ghost btn-sm" id="btnExportPrst" href="/api/preset/export" download title="Descargar preset .prst"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 11 12 16 17 11"/><path d="M4 19h16"/></svg></a>
+          <button class="btn btn-accent btn-sm" id="btnSavePreset"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Guardar</button>
+        </div>
+      </div>
+
+      <!-- SCENES BAR -->
+      <div class="glass-card scenes-bar" data-panel="scenes">
+        <div class="scenes-left">
+          <span class="eyebrow">ESCENAS</span>
+          <label class="switch">
+            <input type="checkbox" id="scenesToggle">
+            <span class="slider"></span>
+          </label>
+          <span class="scene-pill" id="sceneStatusText">OFF</span>
+        </div>
+
+        <div class="scenes-buttons">
+          <button class="scene-btn base-btn" data-scene="base" id="btnSceneBase">BASE</button>
+          <div class="scene-group" data-scene-idx="0">
+            <button class="scene-btn" data-recall="0"><span class="sc-key">A</span></button>
+            <button class="scene-cap" data-capture="0" title="Capturar sonido actual en Escena A">●</button>
+          </div>
+          <div class="scene-group" data-scene-idx="1">
+            <button class="scene-btn" data-recall="1"><span class="sc-key">B</span></button>
+            <button class="scene-cap" data-capture="1" title="Capturar sonido actual en Escena B">●</button>
+          </div>
+          <div class="scene-group" data-scene-idx="2">
+            <button class="scene-btn" data-recall="2"><span class="sc-key">C</span></button>
+            <button class="scene-cap" data-capture="2" title="Capturar sonido actual en Escena C">●</button>
+          </div>
+          <div class="scene-group" data-scene-idx="3">
+            <button class="scene-btn" data-recall="3"><span class="sc-key">D</span></button>
+            <button class="scene-cap" data-capture="3" title="Capturar sonido actual en Escena D">●</button>
+          </div>
+        </div>
+
+        <div class="scenes-right">
+          <a class="btn btn-ghost btn-sm" id="btnExportScene" href="/api/scenes/export" download title="Exportar las 4 escenas (.gpscene)">⬇ .gpscene</a>
+          <button class="btn btn-ghost btn-sm" id="btnImportScene" title="Restaurar .gpscene">⬆ .gpscene</button>
+          <input type="file" id="sceneImportFile" accept=".gpscene,.json" class="hidden">
+        </div>
+      </div>
+
+      <!-- SIGNAL CHAIN -->
+      <div class="glass-card chain-card" data-panel="chain">
+        <div class="chain-header">
+          <div class="row-gap">
+            <span class="eyebrow">CADENA DE SEÑAL</span>
+          </div>
+          <div class="row-gap">
+            <div class="dsp-mini" id="dspMini" title="Carga de DSP en vivo + PresetAdmission real">
+              <span class="dsp-mini-label">DSP</span>
+              <div class="dsp-track"><div class="dsp-fill" id="dspFill" style="width:0%"></div></div>
+              <strong class="dsp-pct" id="dspPct">0%</strong>
+              <span class="dsp-hw-badge" id="dspHwBadge">OK</span>
+              <button class="btn btn-ghost btn-sm dsp-toggle-btn" id="btnToggleDspDetail">▾</button>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btnToggleDualPanel">
+              <span class="dc-dot" id="dcIndicatorDot"></span>
+              Dual: <strong id="dualChainBadge">OFF</strong>
+            </button>
+          </div>
+        </div>
+
+        <!-- DSP DETAIL BREAKDOWN -->
+        <div class="dsp-detail-panel hidden" id="dspDetailPanel">
+          <div class="dsp-detail-head">
+            <span class="eyebrow">MONITOR DE DSP · BLOQUE POR BLOQUE</span>
+            <span class="hint" id="dspSummaryText">Margen libre: —</span>
+          </div>
+          <div class="dsp-warnings hidden" id="dspWarnings"></div>
+          <div class="dsp-blocks-grid" id="dspBlocksGrid"></div>
+        </div>
+
+        <div class="chain-stage">
+          <div class="signal-cable-bar" id="signalCableBar">
+            <button type="button" class="cable-jack cable-jack-btn" id="btnCableIn" title="Ajuste rápido de Entrada (Input Level / Mode / USB Rec)">IN</button>
+            <div class="cable-line">
+              <div class="cable-line-fill"></div>
+            </div>
+            <button type="button" class="cable-jack cable-jack-btn" id="btnCableOut" title="Ajuste rápido de Salida (Master Vol / Preset Vol / No CAB / USB Monitor)">OUT</button>
+          </div>
+          <div class="chain-strip" id="chainStrip"></div>
+        </div>
+
+        <!-- DUAL CHAIN PANEL (GLYPH STYLED) -->
+        <div class="dual-panel hidden" id="dualPanel">
+          <div class="dual-panel-box">
+            <div class="dual-top-row">
+              <div class="dual-switch-group">
+                <label class="switch">
+                  <input type="checkbox" id="dcEnabled">
+                  <span class="slider"></span>
+                </label>
+                <div>
+                  <span class="eyebrow">DUAL CHAIN · RUTAS PARALELAS <strong class="txt-a">A</strong> / <strong class="txt-b">B</strong></span>
+                  <div class="hint">Dividí la cadena en dos ramas independientes y mezclalas con alineación de fase.</div>
+                </div>
+              </div>
+              <div class="row-gap">
+                <div class="dual-switch-group compact">
+                  <span class="eyebrow">FASE B (Ø)</span>
+                  <label class="switch">
+                    <input type="checkbox" id="dcInvert">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btnApplyDualChain">Aplicar Dual Chain</button>
+              </div>
+            </div>
+
+            <div class="dual-visual-map" id="dcVisualMap"></div>
+
+            <div class="dual-controls-grid">
+              <div class="dc-stepper-card">
+                <span class="eyebrow">START (INICIO A)</span>
+                <div class="dc-stepper">
+                  <button type="button" class="btn btn-icon dc-step" data-target="dcStart" data-delta="-1">−</button>
+                  <input type="number" id="dcStart" min="0" max="11" value="5" class="dc-num">
+                  <button type="button" class="btn btn-icon dc-step" data-target="dcStart" data-delta="1">+</button>
+                </div>
+              </div>
+              <div class="dc-stepper-card">
+                <span class="eyebrow">SPLIT (A | B)</span>
+                <div class="dc-stepper">
+                  <button type="button" class="btn btn-icon dc-step" data-target="dcSplit" data-delta="-1">−</button>
+                  <input type="number" id="dcSplit" min="0" max="11" value="7" class="dc-num">
+                  <button type="button" class="btn btn-icon dc-step" data-target="dcSplit" data-delta="1">+</button>
+                </div>
+              </div>
+              <div class="dc-stepper-card">
+                <span class="eyebrow">END (MEZCLA)</span>
+                <div class="dc-stepper">
+                  <button type="button" class="btn btn-icon dc-step" data-target="dcEnd" data-delta="-1">−</button>
+                  <input type="number" id="dcEnd" min="0" max="11" value="7" class="dc-num">
+                  <button type="button" class="btn btn-icon dc-step" data-target="dcEnd" data-delta="1">+</button>
+                </div>
+              </div>
+              <div class="dc-slider-card">
+                <div class="dc-slider-head">
+                  <span class="eyebrow">BLEND A / B</span>
+                  <strong class="dc-readout"><span id="dcBlendVal">50</span>%</strong>
+                </div>
+                <input type="range" id="dcBlend" class="glyph-range" min="0" max="100" step="1" value="50">
+              </div>
+              <div class="dc-slider-card">
+                <div class="dc-slider-head">
+                  <span class="eyebrow">ALIGN (FASE)</span>
+                  <strong class="dc-readout"><span id="dcAlignVal">0</span> smp</strong>
+                </div>
+                <input type="range" id="dcAlign" class="glyph-range" min="-32" max="32" step="1" value="0">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOCK INSPECTOR WITH ROTARY KNOBS & LINE6-STYLE POINTER -->
+      <div class="glass-card inspector-card" id="inspectorCard" data-panel="inspector">
+        <div class="inspector-pointer" id="inspectorPointer" aria-hidden="true"></div>
+        <div class="inspector-header">
+          <div class="inspector-title">
+            <button type="button" class="fam-pill fam-pill-btn" id="inspFamilyPill" title="Click para cambiar familia del bloque">AMP</button>
+            <div>
+              <button type="button" class="insp-title-btn" id="inspTitleBtn" title="Click para cambiar el modelo / algoritmo">
+                <h2 id="inspTitle">Seleccioná un bloque</h2>
+                <span class="pp-caret">▾</span>
+              </button>
+              <div class="subtitle" id="inspSub">Slot físico — · Arrastrá perillas · Doble click = Reset</div>
+            </div>
+          </div>
+
+          <div class="inspector-controls">
+            <button class="btn btn-ghost btn-sm" id="btnCopyBlock" title="Copiar este bloque y sus perillas"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button>
+            <button class="btn btn-ghost btn-sm" id="btnPasteBlock" title="Pegar bloque copiado aquí" disabled><svg class="ui-ico" viewBox="0 0 24 24"><rect x="8" y="2.5" width="8" height="3.5" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Pegar</button>
+            <button class="btn btn-ghost btn-sm" id="btnToggleGearInfo" title="Mostrar u ocultar ficha técnica y emulación"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><circle cx="12" cy="7.5" r="0.6"/></svg> Ficha ▾</button>
+            <button class="btn" id="inspBypassBtn">ON</button>
+          </div>
+        </div>
+
+        <div class="inspector-body">
+          <div class="pedal-showcase" id="pedalShowcase" title="Click en el pedal para activar / bypass en vivo">
+            <div id="inspSvgWrap" class="pedal-hero-svg"></div>
+          </div>
+          <div class="knobs-rack-wrap">
+            <div class="knobs-pager hidden" id="knobsPager">
+              <div class="row-gap">
+                <span class="eyebrow" id="knobsPageInfo">PERILLAS 1–6</span>
+              </div>
+              <div class="row-gap">
+                <button type="button" class="btn btn-ghost btn-sm" id="btnKnobPrevPage" title="Página anterior">◀</button>
+                <div class="knobs-page-pills" id="knobsPagePills"></div>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnKnobNextPage" title="Página siguiente">▶</button>
+              </div>
+            </div>
+            <div class="knobs-rack" id="paramsGrid"></div>
+          </div>
+        </div>
+
+        <!-- FICHA TÉCNICA & EMULACIÓN -->
+        <div class="gear-info-card" id="gearInfoCard">
+          <div class="gear-info-head">
+            <div class="gear-info-title-row">
+              <span class="eyebrow">FICHA TÉCNICA · EMULACIÓN</span>
+              <strong id="giEmulates">—</strong>
+            </div>
+            <div class="gear-genres" id="giGenres"></div>
+          </div>
+          <div class="gear-info-grid">
+            <div class="gear-info-item">
+              <span class="gear-info-label">SONORIDAD</span>
+              <p id="giTone">—</p>
+            </div>
+            <div class="gear-info-item">
+              <span class="gear-info-label">USO IDEAL</span>
+              <p id="giUsage">—</p>
+            </div>
+            <div class="gear-info-item">
+              <span class="gear-info-label">TIP PRÁCTICO</span>
+              <p id="giTip">—</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: GLOBAL & FOOTSWITCHES ==================== -->
+    <section id="tab-global" class="tab-panel">
+      <div class="global-layout">
+        <aside class="glass-card global-sidebar">
+          <div class="eyebrow" style="margin-bottom:10px;">MENÚ GLOBAL GP-200</div>
+          <button class="gnav-btn active" data-gsec="footswitch"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="14" r="3"/><line x1="9" y1="7.5" x2="15" y2="7.5"/></svg> Footswitches &amp; Modos</button>
+          <button class="gnav-btn" data-gsec="io"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2"/></svg> Entrada / Salida &amp; USB</button>
+          <button class="gnav-btn" data-gsec="eq"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 16c2.5 0 3.5-8 6-8s3.5 10 6 10 3.5-6 6-6"/></svg> Global EQ (4 Bandas)</button>
+          <button class="gnav-btn" data-gsec="midi"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r="1"/><circle cx="12" cy="8" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="9.5" r="1"/></svg> MIDI &amp; Clock</button>
+          <button class="gnav-btn" data-gsec="drum"><svg class="ui-ico" viewBox="0 0 24 24"><ellipse cx="12" cy="8" rx="8" ry="3.5"/><path d="M4 8v8c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5V8"/><line x1="9" y1="11.3" x2="9" y2="19"/><line x1="15" y1="11.3" x2="15" y2="19"/></svg> EXP Externo &amp; Ritmos</button>
+          <hr class="sep">
+          <button class="btn btn-ghost btn-sm" id="btnReloadGlobal" style="width:100%;justify-content:center;">↻ Releer Global</button>
+        </aside>
+
+        <div class="global-content">
+          <!-- SUBSECTION: FOOTSWITCHES -->
+          <div class="gsec active" id="gsec-footswitch">
+            <div class="glass-card">
+              <div class="card-head">
+                <div>
+                  <h2>Pedalera de Footswitches (FS 1 – FS 8)</h2>
+                  <div class="subtitle">Cambiá el modo activo de la GP-200 y personalizá la acción TAP y HOLD de cada pedal.</div>
+                </div>
+                <div class="row-gap">
+                  <label class="field-mini">
+                    <span>FS MODE</span>
+                    <select id="gFsMode">
+                      <option value="0">Wait</option>
+                      <option value="1">Initial</option>
+                    </select>
+                  </label>
+                  <button class="btn btn-ghost btn-sm" id="btnResetFsTemplate">↺ Reset plantilla</button>
+                </div>
+              </div>
+
+              <div class="mode-pills" id="fsModePills">
+                <button class="mode-pill" data-fsmode="0">Patch Mode</button>
+                <button class="mode-pill" data-fsmode="1">Stomp Mode</button>
+                <button class="mode-pill" data-fsmode="2">User Mode</button>
+                <button class="mode-pill mode-pill-mod" data-fsmode="3">★ Scenes (Mod Goaltoday)</button>
+              </div>
+
+              <div class="pedalboard-chassis">
+                <div class="pedalboard-label">VALETON GP-200 · HARDWARE FOOTSWITCH LAYOUT</div>
+                <div class="fs-hardware-grid" id="fsHardwareGrid"></div>
+                <div class="fs-combos-wrap" id="fsCombosWrap">
+                  <div class="eyebrow" style="margin: 14px 0 8px;">COMBINACIONES DOBLES (TAP SIMULTÁNEO)</div>
+                  <div class="fs-combos-grid" id="fsCombosGrid"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card" style="margin-top:14px;">
+              <div class="card-head">
+                <div>
+                  <h2>Colores de LED por Footswitch (FS 1 – FS 8)</h2>
+                  <div class="subtitle">Personalizá el color de cada uno de los 8 pedales con la paleta RGB de la GP-200 o un color propio (se aplica en la pedalera virtual y en la vista previa del FW).</div>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="btnResetGlobalFsColors">↺ Restaurar colores</button>
+              </div>
+              <div id="gFsColorsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:10px;"></div>
+            </div>
+          </div>
+
+          <!-- SUBSECTION: INPUT/OUTPUT & USB -->
+          <div class="gsec" id="gsec-io">
+            <div class="grid-2">
+              <div class="glass-card">
+                <h2>Entrada, Cabina y Pantalla</h2>
+                <p class="hint">Ajustes de nivel de guitarra, simulación de cabina por canal y vista principal de la pantalla LCD.</p>
+                <div class="settings-list" id="settingsIoList"></div>
+              </div>
+              <div class="glass-card">
+                <h2>Audio USB (Interfaz 6-In / 4-Out)</h2>
+                <p class="hint">Controlá la señal Wet/Dry que sale por USB a tu DAW en Linux y el volumen de monitoreo.</p>
+                <div class="settings-list" id="settingsUsbList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBSECTION: GLOBAL EQ -->
+          <div class="gsec" id="gsec-eq">
+            <div class="glass-card">
+              <div class="card-head">
+                <div>
+                  <h2>Global EQ · Paramétrico de 4 Bandas</h2>
+                  <div class="subtitle">Ecualización global en la salida principal (se aplica a todos los presets).</div>
+                </div>
+                <div class="row-gap">
+                  <span class="eyebrow">GLOBAL EQ</span>
+                  <label class="switch">
+                    <input type="checkbox" id="gEqToggle">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="eq-graph-box">
+                <svg id="eqSvg" viewBox="0 0 800 220" preserveAspectRatio="none"></svg>
+              </div>
+
+              <div class="eq-bands-grid" id="eqBandsGrid"></div>
+            </div>
+          </div>
+
+          <!-- SUBSECTION: MIDI & CLOCK -->
+          <div class="gsec" id="gsec-midi">
+            <div class="glass-card">
+              <h2>Configuración MIDI y Clock</h2>
+              <p class="hint">Canales DIN 5-pin y USB-MIDI. Nota: si elegís Clock externo, el TAP Tempo físico queda sincronizado al reloj entrante.</p>
+              <div class="settings-grid-2" id="settingsMidiList"></div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-head">
+                <h2>Tabla de Referencia MIDI CC</h2>
+                <input type="text" id="midiCcSearch" placeholder="Buscar CC o función (ej: tuner, looper, volume)...">
+              </div>
+              <div class="cc-table-wrap">
+                <table class="cc-table">
+                  <thead><tr><th>CC</th><th>Rango</th><th>Función</th></tr></thead>
+                  <tbody id="midiCcBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBSECTION: EXP EXTERN & DRUM -->
+          <div class="gsec" id="gsec-drum">
+            <div class="grid-2">
+              <div class="glass-card">
+                <h2>Pedal EXP2 / Footswitches Externos</h2>
+                <p class="hint">Configurá el jack TRS trasero EXP2/FS para un pedal de expresión externo o 1–2 switches adicionales.</p>
+                <div class="settings-list" id="settingsExtList"></div>
+              </div>
+
+              <div class="glass-card">
+                <div class="card-head">
+                  <h2>Caja de Ritmos (Drum Machine)</h2>
+                  <button class="btn btn-accent" id="btnDrumPlay">▶ Reproducir</button>
+                </div>
+                <div class="form-stack">
+                  <label class="field-mini">
+                    <span>PATRÓN DE BATERÍA (100 RITMOS)</span>
+                    <select id="drumPatternSelect"></select>
+                  </label>
+                  <div class="drum-knobs" id="drumKnobs"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: NAM A2 LITE & USER IRs ==================== -->
+    <section id="tab-nam" class="tab-panel">
+      <div class="mode-pills" style="margin-bottom:14px;">
+        <button class="mode-pill active" data-namsec="nam-main"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg> NAM A2 Lite &amp; TONE3000 (32 Slots)</button>
+        <button class="mode-pill" data-namsec="ir-main"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="14" r="3.5"/><circle cx="12" cy="7" r="1"/></svg> User IRs · Cabinas .WAV (20 Slots)</button>
+      </div>
+
+      <div class="nam-subsec active" id="namsec-nam-main">
+      <div class="grid-2">
+        <div class="glass-card">
+          <div class="card-head">
+            <div>
+              <h2>32 Slots NAM A2 Lite en tu GP-200</h2>
+              <div class="subtitle">Hacé clic en un slot libre para seleccionarlo como destino.</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btnRefreshNam">↻ Leer 32 slots</button>
+          </div>
+          <div class="nam-grid" id="namGrid"></div>
+        </div>
+
+        <div class="glass-card">
+          <h2>Subir Captura NAM A2 Lite (48 kHz)</h2>
+          <p class="hint">Protocolo MX43 verificado: backup previo automático en <code>~/Documentos/GP200/backups/NAM/</code>, subida por bloques de 1024 B, validación CRC y readback byte a byte.</p>
+
+          <div class="form-stack">
+            <label class="field-mini">
+              <span>SLOT DESTINO (01–32)</span>
+              <select id="namSlotSelect"></select>
+            </label>
+            <label class="field-mini">
+              <span>ARCHIVO .NAM (WAVENET A2 LITE · 48 KHZ)</span>
+              <input type="file" id="namFileInput" accept=".nam,.json">
+            </label>
+            <label class="field-mini">
+              <span>NOMBRE EN PANTALLA GP-200 (1–16 ASCII)</span>
+              <input type="text" id="namNameInput" maxlength="16" placeholder="Ej: JCM800_Crunch">
+            </label>
+            <div class="row-gap">
+              <button class="btn btn-primary" id="btnUploadNam"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M4 19h16"/></svg> Subir y Verificar NAM</button>
+              <button class="btn btn-ghost btn-sm" id="btnSaveNamToLib" title="Guardar este .nam en tu biblioteca local sin subirlo todavía"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Guardar en Biblioteca</button>
+            </div>
+            <div class="status-box" id="namStatusBox">Elegí un slot disponible y un archivo .nam A2 Lite (48 kHz).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TONE3000 INTEGRATION (NAM A2 / A2 LITE) -->
+      <div class="glass-card t3k-card-wrap">
+        <div class="card-head">
+          <div>
+            <h2>TONE3000 · Buscar y Guardar Capturas NAM A2 Lite</h2>
+            <div class="subtitle">API oficial v1 con filtro <code>format=nam&amp;architecture=2</code> y validación exacta WaveNet A2 Lite 48 kHz (1871 pesos) al guardar.</div>
+          </div>
+          <div class="row-gap">
+            <span class="scene-pill" id="t3kConnPill">SIN CONECTAR</span>
+            <a class="btn btn-ghost btn-sm" href="https://www.tone3000.com/search?architecture=2&sizes=lite" target="_blank" rel="noopener"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg> Abrir Web TONE3000 (NAM A2 Lite)</a>
+          </div>
+        </div>
+
+        <div class="t3k-auth-bar">
+          <label class="field-mini wide">
+            <span>PUBLISHABLE KEY GRATUITA (TONE3000.COM/SETTINGS → API KEYS)</span>
+            <input type="text" id="t3kKeyInput" placeholder="t3k_pub_...">
+          </label>
+          <button class="btn btn-ghost btn-sm" id="btnT3kSaveKey">Guardar Key</button>
+          <a class="btn btn-ghost btn-sm" href="https://www.tone3000.com/settings" target="_blank" rel="noopener"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9"/><path d="M18 12v3"/><path d="M21 12v2"/></svg> Abrir Settings → API Keys</a>
+          <button class="btn btn-primary btn-sm" id="btnT3kConnect">Conectar OAuth</button>
+          <button class="btn btn-accent btn-sm" id="btnT3kSelectFlow" title="Abre el selector oficial de TONE3000 ya filtrado en NAM Architecture 2">Explorar Selector TONE3000</button>
+          <button class="btn btn-ghost btn-sm hidden" id="btnT3kDisconnect">Desconectar</button>
+        </div>
+
+        <div class="t3k-search-bar">
+          <input type="text" id="t3kQuery" class="t3k-search-input" placeholder="Buscar ampli o pedal (ej: Matchless, JCM800, 5150, Twin, Klon...)">
+          <select id="t3kGear">
+            <option value="all">Todo el gear</option>
+            <option value="amp">Amplis (Amp)</option>
+            <option value="amp-cab">Amp + Cab (Full Rig)</option>
+            <option value="pedal">Pedales (Overdrive/Dist)</option>
+          </select>
+          <label class="inline-check">
+            <input type="checkbox" id="t3kOnlyLite" checked>
+            <span>Solo NAM A2 Lite (GP-200)</span>
+          </label>
+          <div class="row-gap">
+            <button class="btn btn-primary btn-sm" id="btnT3kSearch">Buscar</button>
+            <button class="btn btn-ghost btn-sm t3k-feed-btn" data-mode="trending">Trending</button>
+            <button class="btn btn-ghost btn-sm t3k-feed-btn" data-mode="latest">Últimos</button>
+            <button class="btn btn-ghost btn-sm t3k-feed-btn" data-mode="favorited">Favoritos</button>
+            <button class="btn btn-ghost btn-sm t3k-feed-btn" data-mode="downloaded">Descargados</button>
+          </div>
+        </div>
+
+        <div class="status-box" id="t3kStatusBox">En <strong>tone3000.com/settings</strong> (sección API Keys) creá tu Publishable Key gratuita (<code>t3k_pub_...</code>). Si te pide Redirect URI, poné: <code>http://127.0.0.1:18420/api/tone3000/callback</code>. Después pegala arriba y tocá "Conectar OAuth".</div>
+
+        <div class="t3k-models-box hidden" id="t3kModelsBox"></div>
+        <div class="t3k-grid" id="t3kResults"></div>
+      </div>
+
+      <!-- LOCAL NAM LIBRARY -->
+      <div class="glass-card nam-lib-card">
+        <div class="card-head">
+          <div>
+            <h2>Biblioteca Local NAM (<code id="namLibDir">~/Documentos/GP200/nam-library</code>)</h2>
+            <div class="subtitle">Escanea tus archivos <code>.nam</code> locales, verifica compatibilidad exacta GP-200 A2 Lite y subilos en 1 clic al slot elegido arriba.</div>
+          </div>
+          <div class="row-gap">
+            <label class="inline-check">
+              <input type="checkbox" id="namLibOnlyCompat" checked>
+              <span>Solo compatibles A2 Lite (GP-200)</span>
+            </label>
+            <button class="btn btn-ghost btn-sm" id="btnRefreshNamLib">↻ Escanear carpeta</button>
+          </div>
+        </div>
+        <div class="nam-lib-list" id="namLibList"></div>
+      </div>
+      </div><!-- /namsec-nam-main -->
+
+      <!-- SUBSECTION: USER IRs (20 SLOTS + WAV CURVE) -->
+      <div class="nam-subsec" id="namsec-ir-main">
+        <div class="grid-2">
+          <div class="glass-card">
+            <div class="card-head">
+              <div>
+                <h2>20 Slots User IR en tu GP-200</h2>
+                <div class="subtitle">Hacé clic en un slot (IR 01–IR 20) para subir, renombrar o limpiar una cabina .wav.</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="btnRefreshIr">↻ Leer 20 IRs</button>
+            </div>
+            <div class="nam-grid" id="irGrid"></div>
+          </div>
+
+          <div class="glass-card">
+            <h2>Subir Cabina User IR (.WAV → 44.1 kHz / 1024 smp)</h2>
+            <p class="hint">Acepta mono o estéreo, PCM 16/24/32 o Float32 a cualquier frecuencia (resampleo automático a 44.1 kHz + copia en <code>~/Documentos/GP200/ir-library/</code>).</p>
+
+            <div class="form-stack">
+              <label class="field-mini">
+                <span>SLOT USER IR DESTINO (01–20)</span>
+                <select id="irSlotSelect"></select>
+              </label>
+              <label class="field-mini">
+                <span>ARCHIVO IMPULSO .WAV</span>
+                <input type="file" id="irFileInput" accept=".wav,audio/wav">
+              </label>
+              <label class="field-mini">
+                <span>NOMBRE EN PANTALLA GP-200 (1–16 ASCII)</span>
+                <input type="text" id="irNameInput" maxlength="16" placeholder="Ej: Match DC 30">
+              </label>
+
+              <div class="ir-curve-box">
+                <div class="dc-slider-head" style="margin-bottom:6px;">
+                  <span class="eyebrow">CURVA DE FRECUENCIA DEL IR (25 HZ – 20 KHZ)</span>
+                  <span class="hint" id="irMetaText">Elegí un .wav para previsualizar su curva</span>
+                </div>
+                <svg id="irCurveSvg" viewBox="0 0 600 135" preserveAspectRatio="none"></svg>
+              </div>
+
+              <div class="row-gap">
+                <button class="btn btn-primary" id="btnUploadIr"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M4 19h16"/></svg> Subir IR a GP-200</button>
+                <button class="btn btn-ghost btn-sm" id="btnRenameIr"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Renombrar slot</button>
+                <button class="btn btn-ghost btn-sm" id="btnClearIr" title="Vaciar este slot User IR en la GP-200">✕ Limpiar slot</button>
+              </div>
+              <div class="status-box" id="irStatusBox">Seleccioná un slot IR (01–20) y cargá un archivo .wav para ver su curva y subirlo.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: LIBRERÍA & BACKUPS ==================== -->
+    <section id="tab-library" class="tab-panel">
+      <!-- OFFLINE PRESETS LIBRARY (INTUITIVE CARD STUDIO) -->
+      <div class="glass-card" style="margin-bottom:14px;">
+        <div class="card-head">
+          <div>
+            <h2>Mis Presets Offline <span class="badge" id="offlineLibCount">0</span></h2>
+            <div class="subtitle">Armá sonidos sin la pedalera o traelos desde tu celular. Guardados en <code id="offlineLibDir">~/Documentos/GP200/offline-presets</code>.</div>
+          </div>
+          <div class="row-gap">
+            <input type="text" id="offlineLibSearch" class="pp-search" placeholder="Buscar preset offline..." style="width:200px;">
+            <button class="btn btn-ghost btn-sm" id="btnRefreshOfflineLib" title="Actualizar lista">↻</button>
+          </div>
+        </div>
+        <div class="offline-quick-actions">
+          <button class="btn btn-primary" id="btnLibNewOffline">＋ Crear desde cero</button>
+          <button class="btn btn-ghost" id="btnLibCloneOffline"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Clonar sonido actual</button>
+          <button class="btn btn-ghost" id="btnLibImportPrst"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Importar .prst / .json</button>
+        </div>
+        <div class="offline-cards-grid" id="offlineLibList"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div>
+            <h2>Librería de Presets (01-A a 64-D)</h2>
+            <div class="subtitle">Hacé clic en cualquier preset para cargarlo en vivo en la GP-200.</div>
+          </div>
+          <div class="row-gap">
+            <select id="libBankRange">
+              <option value="0">Bancos 01–08 (01-A a 08-D)</option>
+              <option value="32">Bancos 09–16 (09-A a 16-D)</option>
+              <option value="64">Bancos 17–24 (17-A a 24-D)</option>
+              <option value="96">Bancos 25–32 (25-A a 32-D)</option>
+              <option value="128">Bancos 33–40 (33-A a 40-D)</option>
+              <option value="160">Bancos 41–48 (41-A a 48-D)</option>
+              <option value="192">Bancos 49–56 (49-A a 56-D)</option>
+              <option value="224">Bancos 57–64 (57-A a 64-D)</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="btnLoadLibRange">Leer rango</button>
+            <button class="btn btn-accent btn-sm" id="btnFullBackup"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><polyline points="9 12 11 14 15 10"/></svg> Backup completo (256)</button>
+          </div>
+        </div>
+        <div class="status-box hidden" id="libStatusBox"></div>
+        <div class="library-grid" id="libraryGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: FIRMWARE ==================== -->
+    <section id="tab-firmware" class="tab-panel">
+      <!-- CUSTOM FIRMWARE STUDIO (SAFE IN-PLACE LCD UI + SAVE LED + TNT MODS) -->
+      <div class="glass-card" id="fwCustomCard" style="margin-bottom:14px;">
+        <div class="card-head" style="flex-wrap:wrap;gap:10px;">
+          <div>
+            <span class="eyebrow">CREADOR DE FIRMWARE PROPIO · IN-PLACE 100% SEGURO</span>
+            <h2 style="margin:2px 0 0;">Custom Firmware Studio (UI Pantalla + LEDs + TNT)</h2>
+          </div>
+          <span class="badge" id="fwCustomBaseBadge">Buscando Custom0.7.5.html...</span>
+        </div>
+
+        <div id="fwCustomBody" style="display:grid;grid-template-columns:minmax(300px,490px) minmax(0,1fr);gap:18px;align-items:start;margin-top:12px;">
+          <!-- LIVE REAL HARDWARE LCD PREVIEW (ALL 5 GP-200 SCREENS) -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="pc-between" style="flex-wrap:wrap;gap:6px;">
+              <span class="eyebrow">VISTA PREVIA REAL GP-200 (480×272)</span>
+              <div class="pc-pills" id="fwScreenPills"></div>
+            </div>
+            <div style="padding:10px;border-radius:16px;background:var(--bg);border:1.5px solid var(--s3);text-align:center;">
+              <img id="fwCustomPreviewImg" alt="Vista previa pantalla GP-200" style="width:100%;max-width:480px;height:auto;border-radius:8px;display:block;margin:0 auto;border:1px solid var(--s2);">
+            </div>
+            <div class="hint" id="fwCustomInfoLine">Renderizado directo con los 146 gráficos emWin RLE reales de tu binario. Sin mover punteros y con recálculo automático de checksum.</div>
+          </div>
+
+          <!-- CONTROLS -->
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <span class="eyebrow">1. ESTILO DE BLOQUES DE EFECTOS EN LA PANTALLA</span>
+              <div class="pc-pills" id="fwBlockStylePills" style="margin-top:6px;"></div>
+            </div>
+
+            <div>
+              <span class="eyebrow">2. TEMA VISUAL DE LA PANTALLA LCD</span>
+              <div class="pc-pills" id="fwThemePills" style="margin-top:6px;"></div>
+              <div class="row-gap hidden" id="fwCustomTintRow" style="margin-top:8px;">
+                <label class="pc-mono" for="fwCustomTint">Color propio:</label>
+                <input type="color" id="fwCustomTint" value="#d71921" style="width:40px;height:28px;border:0;background:transparent;cursor:pointer;">
+              </div>
+            </div>
+
+            <div>
+              <span class="eyebrow">3. COLOR DEL LED SAVE (MÁSCARA RGB 1–7)</span>
+              <div class="pc-pills" id="fwLedPills" style="margin-top:6px;"></div>
+            </div>
+
+            <div>
+              <span class="eyebrow">4. MODS OPCIONALES TNT (VERIFICADOS BYTE A BYTE)</span>
+              <div id="fwTntChecks" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-top:6px;"></div>
+            </div>
+
+            <div class="row-gap" style="flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--s2);">
+              <input type="text" id="fwCustomName" class="pp-search" value="GP200_Guido_Custom.bin" style="flex:1;min-width:190px;">
+              <button type="button" class="btn btn-accent btn-sm" id="btnBuildCustomFw">Generar mi .bin Custom</button>
+              <a class="btn btn-primary btn-sm hidden" id="btnDownloadCustomFw" href="#" download>⬇ Descargar .bin</a>
+            </div>
+            <div class="status-box hidden" id="fwCustomResultBox"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="glass-card">
+          <div class="card-head">
+            <h2>Actualizaciones Mod Goaltoday</h2>
+            <button class="btn btn-primary btn-sm" id="btnCheckFwUpdates">↻ Buscar en GitHub (requiere Wi-Fi)</button>
+          </div>
+          <p class="hint">Una vez descargado el patcher <code>Custom0.7.x.html</code>, funciona 100% offline desde acá mismo.</p>
+          <div id="fwRemoteBox" class="status-box">Tocá "Buscar en GitHub" para ver la última versión publicada por Goaltoday.</div>
+
+          <h3 style="margin-top:16px;">Patchers descargados (Offline)</h3>
+          <div id="fwPatchersList" class="fw-list"></div>
+        </div>
+
+        <div class="glass-card">
+          <h2>Biblioteca de Firmwares (.bin Stock &amp; Mod)</h2>
+          <p class="hint">Carpeta local: <code id="fwRootPath">~/Documentos/GP200/firmware</code> · Verificación SHA-256 automática.</p>
+
+          <div class="fw-upload-row">
+            <select id="fwUploadCat">
+              <option value="stock">Guardar como Stock Original</option>
+              <option value="mod">Guardar como Firmware Mod</option>
+            </select>
+            <input type="file" id="fwFileInput" accept=".bin,.zip">
+            <button class="btn btn-ghost btn-sm" id="btnUploadBin">Guardar .bin</button>
+          </div>
+
+          <h3>Stock Original (volver a fábrica)</h3>
+          <div id="fwStockList" class="fw-list"></div>
+
+          <h3>Firmware Mod (Goaltoday)</h3>
+          <div id="fwModList" class="fw-list"></div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <h2>Guía Segura: Actualizar Mod o Volver a Stock</h2>
+          <button class="btn btn-accent btn-sm" id="btnPreFlashBackup"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><polyline points="9 12 11 14 15 10"/></svg> Backup de Presets antes de flashear</button>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-step">
+            <strong>1. Backup previo</strong>
+            <p>Respaldá tus 256 presets en <code>~/Documentos/GP200/backups/</code> con un clic.</p>
+          </div>
+          <div class="guide-step">
+            <strong>2. Generar .bin del Mod</strong>
+            <p>Abrí el patcher <code>Custom0.7.x.html</code> descargado, cargá tu <code>.bin</code> stock v1.8.0/1.8.2 y generá el <code>.bin</code> parcheado.</p>
+          </div>
+          <div class="guide-step">
+            <strong>3. Modo Bootloader</strong>
+            <p>Desconectá la fuente de 9V. Mantené apretados los <strong>2 footswitches centrales superiores + perilla PARA</strong> y volvé a enchufar la fuente.</p>
+          </div>
+          <div class="guide-step">
+            <strong>4. Flashear .bin (Mod o Stock)</strong>
+            <p>Usá el updater oficial de Valeton (Windows o VM KVM con USB passthrough) y elegí el <code>.bin</code> nuevo o el stock original. No desconectes hasta que reinicie.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== TAB: MÚSICA (SUITE SIMPLE & LIMPIA) ==================== -->
+    <section id="tab-music" class="tab-panel">
+      <div class="pc-music-bar glass-card">
+        <div class="pc-music-tabs" id="pcMusicSubTabs">
+          <button type="button" class="mode-pill active" data-msub="songs">Canciones <span class="badge" id="pcSongsBadge">0</span></button>
+          <button type="button" class="mode-pill" data-msub="dict">Acordes</button>
+          <button type="button" class="mode-pill" data-msub="cof">Quintas</button>
+          <button type="button" class="mode-pill" data-msub="tuner">Afinador</button>
+          <button type="button" class="mode-pill" data-msub="riffs">Riffs <span class="badge" id="pcRiffsBadge">0</span></button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnPcNewSong">+ Nueva canción</button>
+      </div>
+
+      <!-- 1. CANCIONES -->
+      <div class="pc-mpane active" id="mpane-songs">
+        <div class="pc-song-layout">
+          <aside class="glass-card pc-song-side">
+            <input type="text" id="pcSongSearch" class="pp-search" placeholder="Buscar canción o artista..." style="width:100%;margin-bottom:8px;">
+            <div class="pc-song-list" id="pcSongsList"></div>
+          </aside>
+
+          <div class="glass-card pc-song-main">
+            <div class="pc-song-top">
+              <div>
+                <h2 id="pcSvTitle">Elegí una canción</h2>
+                <div class="subtitle" id="pcSvMeta">Sincronizado con tu Android</div>
+              </div>
+              <div class="pc-song-tools">
+                <button type="button" class="btn btn-ghost btn-sm" id="pcSvLinkPresetBtn" title="Vincular esta canción al preset actual de la GP-200">GP-200</button>
+                <div class="pc-key-pill">
+                  <button type="button" class="btn btn-ghost btn-sm" id="pcSvTransDown">−</button>
+                  <span id="pcSvKeyBadge">—</span>
+                  <button type="button" class="btn btn-ghost btn-sm" id="pcSvTransUp">+</button>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="pcSvScaleToggle">Escalas</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="pcSvLooperToggle">Pista A–B</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="pcSvScrollBtn">Scroll</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="pcSvEditBtn">Editar</button>
+              </div>
+            </div>
+
+            <!-- PISTA DE PRÁCTICA A-B (OCULTA HASTA QUE LA ABRÍS) -->
+            <div class="pc-looper hidden" id="pcLooperBar">
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+                Cargar audio
+                <input type="file" id="pcLooperFile" accept="audio/*" hidden>
+              </label>
+              <button type="button" class="btn btn-primary btn-sm" id="pcLooperPlay" disabled>▶</button>
+              <input type="range" id="pcLooperSeek" min="0" max="100" step="0.1" value="0" style="flex:1;min-width:110px;" disabled>
+              <span class="pc-mono" id="pcLooperTime">0:00 / 0:00</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="pcLooperSetA" disabled>A</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pcLooperSetB" disabled>B</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pcLooperClear" disabled>✕</button>
+              <input type="range" id="pcLooperSpeed" min="0.5" max="1.0" step="0.05" value="1.0" style="width:70px;" title="Velocidad sin cambiar afinación">
+              <span class="pc-mono" id="pcLooperSpeedVal">100%</span>
+            </div>
+
+            <div class="pc-chords-bar" id="pcSvChordsStrip"></div>
+
+            <div class="pc-sv-grid" id="pcSvBodyGrid">
+              <div class="pc-lyrics" id="pcSvLyrics"></div>
+              <div class="pc-scale-box hidden" id="pcSvScalePanel">
+                <div class="pc-between" style="margin-bottom:8px;">
+                  <strong id="pcSvScaleName" style="font-size:14px;">—</strong>
+                  <button type="button" class="btn btn-ghost btn-sm" id="pcSvScalePlay">▶ Oír</button>
+                </div>
+                <div class="pc-pills" id="pcSvScalePills"></div>
+                <div class="pc-pills" id="pcSvScaleBoxPills" style="margin:6px 0 8px;"></div>
+                <div id="pcSvScaleBoard" style="overflow-x:auto;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. ACORDES -->
+      <div class="pc-mpane" id="mpane-dict">
+        <div class="glass-card pc-panel-pad">
+          <div class="pc-between" style="margin-bottom:10px;">
+            <div>
+              <h2 id="pcDictTitle" style="margin:0;">C</h2>
+              <div class="pc-mono" id="pcDictTheory">—</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="pcDictPlayBtn">▶ Rasguear</button>
+          </div>
+          <div class="pc-dict-line"><span class="eyebrow">RAÍZ</span><div class="pc-pills" id="pcDictRoots"></div></div>
+          <div class="pc-dict-line"><span class="eyebrow">TIPO</span><div class="pc-pills" id="pcDictQuals"></div></div>
+          <div class="pc-dict-line"><span class="eyebrow">BAJO</span><div class="pc-pills" id="pcDictBass"></div></div>
+          <div class="pc-dict-line"><span class="eyebrow">VER</span><div class="pc-pills" id="pcDictFilters"></div></div>
+          <div class="pc-dict-grid" id="pcDictGrid"></div>
+        </div>
+      </div>
+
+      <!-- 3. CÍRCULO DE QUINTAS -->
+      <div class="pc-mpane" id="mpane-cof">
+        <div class="pc-cof-layout">
+          <div class="glass-card pc-panel-pad" style="align-items:center;">
+            <div class="pc-between" style="width:100%;">
+              <strong id="pcCofKeyTitle" style="font-size:17px;">C Mayor / Am</strong>
+              <div class="row-gap">
+                <button type="button" class="btn btn-ghost btn-sm" id="pcCofPrev">◀</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="pcCofNext">▶</button>
+              </div>
+            </div>
+            <div id="pcCofWheelWrap" style="width:100%;max-width:380px;margin:8px auto;"></div>
+          </div>
+          <div class="glass-card pc-panel-pad">
+            <span class="eyebrow">GRADOS DE LA ESCALA</span>
+            <div class="pc-cof-degs" id="pcCofDegrees"></div>
+            <span class="eyebrow" style="margin-top:10px;display:block;">PROGRESIONES · TOCÁ PARA OÍR</span>
+            <div class="pc-cof-progs" id="pcCofProgs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. AFINADOR DE PRECISIÓN (EMBEBIDO, LIMPIO) -->
+      <div class="pc-mpane" id="mpane-tuner">
+        <div class="glass-card pc-tuner-card">
+          <div class="pc-between" style="flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <div class="row-gap">
+              <button type="button" class="mode-pill active" id="pcTunerViewNeedle">Aguja</button>
+              <button type="button" class="mode-pill" id="pcTunerViewStrobe">Strobe</button>
+            </div>
+            <div class="row-gap" style="flex-wrap:wrap;">
+              <select id="pcTunerDeviceSel" class="pc-select" title="Entrada de audio (GP-200 USB o micrófono)"></select>
+              <select id="pcTunerInstSel" class="pc-select"></select>
+              <select id="pcTunerModeSel" class="pc-select"></select>
+              <button type="button" class="btn btn-ghost btn-sm" id="pcTunerA4Down">−</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pcTunerA4Val" title="Alternar 440 / 432 Hz">440 Hz</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pcTunerA4Up">+</button>
+            </div>
+          </div>
+          <div class="pc-tuner-stage" id="pcTunerStage">
+            <svg id="pcTunerMeterSvg" viewBox="0 0 360 175" width="360" height="175" style="width:100%;max-width:400px;height:auto;"></svg>
+            <canvas id="pcTunerStrobeCanvas" class="hidden" width="400" height="175" style="width:100%;max-width:400px;height:175px;border-radius:14px;"></canvas>
+            <div class="pc-tuner-note-row">
+              <span class="pc-tuner-note" id="pcTunerNote">—</span>
+              <span class="pc-tuner-oct" id="pcTunerOct"></span>
+            </div>
+            <div class="pc-tuner-pill" id="pcTunerStatus">TOCÁ UNA CUERDA</div>
+            <div class="pc-mono" id="pcTunerReadout">0.0 cents · — Hz</div>
+          </div>
+          <div class="pc-tuner-strings" id="pcTunerStrings"></div>
+          <div class="hint" id="pcTunerHint" style="text-align:center;margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <!-- 5. RIFFS GRABADOS -->
+      <div class="pc-mpane" id="mpane-riffs">
+        <div class="glass-card pc-panel-pad">
+          <div class="pc-between" style="flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <strong style="font-size:16px;">Riffs &amp; Ideas Grabadas</strong>
+            <div class="row-gap" style="flex-wrap:wrap;">
+              <select id="pcRiffInputSel" class="pc-select"></select>
+              <input type="text" id="pcRiffTitleInput" class="pp-search" placeholder="Nombre del riff..." style="width:180px;">
+              <button type="button" class="btn btn-accent btn-sm" id="pcRiffRecBtn">● Grabar</button>
+              <span class="pc-mono" id="pcRiffTimer">00:00</span>
+            </div>
+          </div>
+          <div class="pc-riffs-list" id="pcRiffsList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: PATCH SETTINGS (CTRL 1-8, EXP 1/2, QUICK KNOBS & FX LOOP / PAN) -->
+  <div class="modal-backdrop hidden" id="patchModal">
+    <div class="modal glass-card">
+      <div class="card-head">
+        <div>
+          <h2>Ajustes del Preset Activo · CTRL, EXP 1/2, Quick Knobs &amp; FX Loop</h2>
+          <div class="subtitle">Los cambios se aplican en vivo (y también funcionan en Modo Offline). Recordá guardar el preset.</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnClosePatchModal">✕</button>
+      </div>
+
+      <div class="mode-pills" id="pmTabs" style="margin-bottom:14px;">
+        <button class="mode-pill active" data-pmsec="ctrl"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="14" r="3"/><line x1="9" y1="7.5" x2="15" y2="7.5"/></svg> CTRL 1–8</button>
+        <button class="mode-pill" data-pmsec="quick"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="12" x2="16.5" y2="7.5"/></svg> Quick Knobs (1–3)</button>
+        <button class="mode-pill" data-pmsec="exp"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 19h12"/><path d="M7 15l10-5 1.5 3-10 5z"/><circle cx="12" cy="17" r="1.5"/></svg> EXP 1 (A/B) &amp; EXP 2</button>
+        <button class="mode-pill" data-pmsec="loop"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="17 2 21 6 17 10"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 22 3 18 7 14"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> FX Loop &amp; Pan</button>
+      </div>
+
+      <div class="pm-sec active" id="pmsec-ctrl">
+        <p class="hint">Tocá cualquier footswitch CTRL 1–8 de la pedalera y después hacé clic en los pedales de abajo para asignarlos o quitarlos en vivo.</p>
+        <div id="ctrlMatrix" class="ctrl-matrix"></div>
+      </div>
+
+      <div class="pm-sec" id="pmsec-exp">
+        <p class="hint">Elegí el banco de expresión, probá el barrido del pedal y arrastrá las perillas MIN (talón) y MAX (punta) en tiempo real.</p>
+        <div id="expMatrix" class="exp-matrix"></div>
+      </div>
+
+      <div class="pm-sec" id="pmsec-quick">
+        <p class="hint">Tocá una de las 3 perillas físicas bajo la pantalla de la GP-200 y elegí el bloque y parámetro que va a controlar.</p>
+        <div id="quickMatrix" class="exp-matrix"></div>
+      </div>
+
+      <div class="pm-sec" id="pmsec-loop">
+        <div class="hw-chassis">
+          <div class="hw-loop-flow" id="hwLoopFlow">
+            <span class="hw-loop-node">IN</span>
+            <span>→</span>
+            <span class="hw-loop-node">PRE</span>
+            <span>→</span>
+            <span class="hw-loop-node ext">SEND</span>
+            <span>⤻</span>
+            <span class="hw-loop-node ext">PEDALES EXT</span>
+            <span>⤺</span>
+            <span class="hw-loop-node ext">RETURN</span>
+            <span>→</span>
+            <span class="hw-loop-node">POST</span>
+            <span>→</span>
+            <span class="hw-loop-node">OUT</span>
+          </div>
+          <div id="loopKnobsRack" class="hw-loop-knobs"></div>
+          <div class="patch-opt-row" style="justify-content:space-between;align-items:center;">
+            <div class="row-gap" style="flex-wrap:wrap;">
+              <label class="field-mini"><span>PAN (-100..+100)</span><input type="number" id="pmPan" min="-100" max="100" value="0"></label>
+              <label class="field-mini"><span>FX SEND (0–100)</span><input type="number" id="pmSend" min="0" max="100" value="50"></label>
+              <label class="field-mini"><span>FX RETURN (0–100)</span><input type="number" id="pmReturn" min="0" max="100" value="50"></label>
+              <label class="field-mini">
+                <span>FX LOOP MODE</span>
+                <select id="pmLoopMode">
+                  <option value="0">Parallel (0)</option>
+                  <option value="1">Series (1)</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnApplyPatchOpts">Aplicar Loop / Pan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: APPEARANCE & UI CUSTOMIZER STUDIO -->
+  <div class="modal-backdrop hidden" id="appearanceModal">
+    <div class="modal glass-card" style="max-width:780px;">
+      <div class="card-head">
+        <div>
+          <h2>Personalizar Interfaz · Temas &amp; Estudio Visual</h2>
+          <div class="subtitle">Todos los cambios se aplican en tiempo real y quedan guardados automáticamente en tu navegador.</div>
+        </div>
+        <div class="row-gap">
+          <button class="btn btn-ghost btn-sm" id="btnResetAppearance">↺ Restablecer</button>
+          <button class="btn btn-ghost btn-sm" id="btnCloseAppearance">✕</button>
+        </div>
+      </div>
+
+      <div class="appear-section">
+        <span class="eyebrow">1. TEMAS PREDEFINIDOS (12 ESTILOS · GLYPH, LINE 6, NUX, NEURAL, BOSS, GP-200)</span>
+        <div class="theme-cards-grid" id="themeCardsGrid"></div>
+      </div>
+
+      <div class="appear-grid-2">
+        <div class="appear-section">
+          <span class="eyebrow">2. COLOR DE ACENTO PRINCIPAL</span>
+          <div class="swatch-row" id="accentSwatches">
+            <button type="button" class="swatch-btn" data-accent="" title="Usar el color propio del tema">Auto</button>
+            <button type="button" class="swatch-dot" data-accent="#d71921" style="background:#d71921" title="Rojo Glyph"></button>
+            <button type="button" class="swatch-dot" data-accent="#f59e0b" style="background:#f59e0b" title="Ámbar Válvula"></button>
+            <button type="button" class="swatch-dot" data-accent="#38bdf8" style="background:#38bdf8" title="Cyan Studio"></button>
+            <button type="button" class="swatch-dot" data-accent="#10b981" style="background:#10b981" title="Esmeralda"></button>
+            <button type="button" class="swatch-dot" data-accent="#8b5cf6" style="background:#8b5cf6" title="Violeta"></button>
+            <button type="button" class="swatch-dot" data-accent="#ec4899" style="background:#ec4899" title="Magenta Neón"></button>
+            <button type="button" class="swatch-dot" data-accent="#3b82f6" style="background:#3b82f6" title="Azul LCD"></button>
+            <input type="color" id="customAccentPicker" value="#d71921" title="Elegir cualquier color personalizado">
+          </div>
+        </div>
+
+        <div class="appear-section">
+          <span class="eyebrow">3. ESTILO DE PERILLAS (KNOBS)</span>
+          <div class="seg-row" id="knobStyleRow">
+            <button type="button" class="seg-btn" data-knob="auto">Auto</button>
+            <button type="button" class="seg-btn" data-knob="glyph">Glyph 24-LED</button>
+            <button type="button" class="seg-btn" data-knob="hw">Arco GP-200</button>
+            <button type="button" class="seg-btn" data-knob="classic">Clásica</button>
+          </div>
+        </div>
+
+        <div class="appear-section">
+          <span class="eyebrow">4. ESTILO DE ÍCONOS DE PEDALES (6 PACKS)</span>
+          <div class="seg-row" id="pedalStyleRow">
+            <button type="button" class="seg-btn" data-pedal="auto">Auto</button>
+            <button type="button" class="seg-btn" data-pedal="gp200-hw">GP-200 Hardware</button>
+            <button type="button" class="seg-btn" data-pedal="mono-dark">Glyph Oscuro</button>
+            <button type="button" class="seg-btn" data-pedal="color-dark">Glyph Color</button>
+            <button type="button" class="seg-btn" data-pedal="mono-light">Glyph Claro</button>
+            <button type="button" class="seg-btn" data-pedal="realistic">3D Realista</button>
+            <button type="button" class="seg-btn" data-pedal="rack-19">Rack 19"</button>
+            <button type="button" class="seg-btn" data-pedal="neon-wire">Neón Wire</button>
+            <button type="button" class="seg-btn" data-pedal="boutique-wood">Boutique Madera</button>
+            <button type="button" class="seg-btn" data-pedal="helix-flat">Flat Helix</button>
+            <button type="button" class="seg-btn" data-pedal="blueprint">Blueprint</button>
+          </div>
+        </div>
+
+        <div class="appear-section">
+          <span class="eyebrow">5. TIPOGRAFÍA DE DISPLAY</span>
+          <div class="seg-row" id="fontStyleRow">
+            <button type="button" class="seg-btn" data-font="doto">Doto Matrix</button>
+            <button type="button" class="seg-btn" data-font="mono">Space Mono</button>
+            <button type="button" class="seg-btn" data-font="grotesk">Grotesk</button>
+          </div>
+        </div>
+
+        <div class="appear-section">
+          <span class="eyebrow">6. REDONDEO DE INTERFAZ</span>
+          <div class="seg-row" id="radiusStyleRow">
+            <button type="button" class="seg-btn" data-radius="sharp">Agudo (6px)</button>
+            <button type="button" class="seg-btn" data-radius="medium">Medio (14px)</button>
+            <button type="button" class="seg-btn" data-radius="round">Glyph (26px)</button>
+          </div>
+        </div>
+
+        <div class="appear-section">
+          <span class="eyebrow">7. DENSIDAD &amp; PANELES VISIBLES</span>
+          <div class="seg-row" id="densityStyleRow" style="margin-bottom:10px;">
+            <button type="button" class="seg-btn" data-density="compact">Compacta</button>
+            <button type="button" class="seg-btn" data-density="normal">Normal</button>
+            <button type="button" class="seg-btn" data-density="spacious">Amplia</button>
+          </div>
+          <div class="appear-toggles">
+            <label class="inline-check"><input type="checkbox" id="prefFitScreen" checked><span>Ajustar a pantalla (Sin scroll)</span></label>
+            <label class="inline-check"><input type="checkbox" id="prefShowGearInfo"><span>Ficha abierta</span></label>
+            <label class="inline-check"><input type="checkbox" id="prefShowScenes" checked><span>Barra Escenas</span></label>
+            <label class="inline-check"><input type="checkbox" id="prefShowDsp" checked><span>Monitor DSP</span></label>
+            <label class="inline-check"><input type="checkbox" id="prefAmbientGlow"><span>Brillo ambiental</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="appear-section" style="margin-top:12px;">
+        <div class="dc-slider-head" style="margin-bottom:6px;">
+          <span class="eyebrow">8. ORDEN DE PANELES DEL EDITOR (ARRASTRÁ O USÁ ↑ / ↓)</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnResetPanelOrder">↺ Orden original</button>
+        </div>
+        <div class="panel-order-list" id="panelOrderList"></div>
+      </div>
+
+      <div class="appear-section" style="margin-top:12px;">
+        <div class="dc-slider-head" style="margin-bottom:8px;">
+          <span class="eyebrow">9. COLORES VISUALES DE FOOTSWITCHES (FS 1 – FS 8 EN EL EDITOR)</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnResetFsColors">↺ Colores por defecto</button>
+        </div>
+        <div class="fs-colors-grid" id="fsColorsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KEYBOARD SHORTCUTS -->
+  <div class="modal-backdrop hidden" id="shortcutsModal">
+    <div class="modal glass-card" style="max-width:540px;">
+      <div class="card-head">
+        <h2>Atajos de Teclado · GP-200 Mod Studio</h2>
+        <button class="btn btn-ghost btn-sm" id="btnCloseShortcuts">✕</button>
+      </div>
+      <div class="shortcuts-grid">
+        <div class="sc-row"><kbd>Espacio</kbd><span>Activar / Bypass del bloque seleccionado</span></div>
+        <div class="sc-row"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd><span>Cambiar a Escena A, B, C o D</span></div>
+        <div class="sc-row"><kbd>0</kbd><span>Volver a Escena BASE</span></div>
+        <div class="sc-row"><kbd>←</kbd> / <kbd>→</kbd><span>Preset anterior / siguiente</span></div>
+        <div class="sc-row"><kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd><span>Bloque anterior / siguiente en la cadena</span></div>
+        <div class="sc-row"><kbd>T</kbd><span>Tap Tempo (ajusta BPM en vivo)</span></div>
+        <div class="sc-row"><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd><span>Deshacer / Rehacer cambio de tono</span></div>
+        <div class="sc-row"><kbd>Ctrl</kbd> + <kbd>S</kbd><span>Guardar preset (GP-200 o archivo Offline)</span></div>
+        <div class="sc-row"><kbd>?</kbd><span>Abrir / cerrar esta ayuda</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK IN / OUT POPOVER (ONLY OPENS WHEN CLICKING IN OR OUT ON THE CABLE) -->
+  <div class="io-popover-menu hidden" id="ioPopoverMenu">
+    <div class="io-pop-head">
+      <span class="eyebrow" id="ioPopTitle">ENTRADA · IN</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnCloseIoPop" style="padding:2px 8px;">✕</button>
+    </div>
+    <div class="io-pop-body" id="ioPopBody"></div>
+  </div>
+
+  <!-- MODAL: MOBILE WI-FI & STAGE HOTSPOT REMOTE CONTROL (QR + PIN) -->
+  <div class="modal-backdrop hidden" id="remoteModal">
+    <div class="modal glass-card" style="max-width:620px;">
+      <div class="card-head">
+        <div>
+          <h2>Control desde tu Celular · Wi-Fi &amp; Hotspot</h2>
+          <div class="subtitle">Conectá tu Android a esta PC por el Wi-Fi de casa o creando una zona Wi-Fi privada (sin internet ni router).</div>
+        </div>
+        <div class="row-gap">
+          <button class="btn btn-ghost btn-sm" id="btnRefreshRemote" title="Actualizar redes e IPs">↻</button>
+          <button class="btn btn-ghost btn-sm" id="btnCloseRemoteModal">✕</button>
+        </div>
+      </div>
+
+      <div class="remote-toggle-row">
+        <div class="dual-switch-group">
+          <label class="switch">
+            <input type="checkbox" id="remoteEnabledToggle">
+            <span class="slider"></span>
+          </label>
+          <div>
+            <strong id="remoteStateLabel">Control Móvil desactivado</strong>
+            <div class="hint">Solo dispositivos en tu red local (Wi-Fi o Hotspot GP-200) con el PIN de 4 dígitos pueden conectarse.</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnRegenPin" title="Generar un nuevo PIN de 4 dígitos">↻ PIN</button>
+      </div>
+
+      <div class="remote-mode-tabs" id="remoteModeTabs">
+        <button type="button" class="mode-pill active" data-rmode="wifi"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg> Wi-Fi / QR</button>
+        <button type="button" class="mode-pill" data-rmode="hotspot"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4"/><path d="M19.1 4.9a10 10 0 0 1 0 14.2"/><path d="M4.9 19.1a10 10 0 0 1 0-14.2"/></svg> Hotspot GP-200 (Sin Internet)</button>
+      </div>
+
+      <!-- TAB 1: WI-FI / INTERFACES & QR -->
+      <div class="remote-tab-pane active" id="remotePaneWifi">
+        <div class="remote-iface-pills" id="remoteIfacePills"></div>
+        <div class="remote-qr-grid">
+          <div class="remote-qr-box" id="remoteQrBox"></div>
+          <div class="remote-info-col">
+            <div>
+              <span class="eyebrow" id="remoteIfaceLabel">URL EN TU RED LOCAL</span>
+              <div class="remote-url-row">
+                <div class="remote-code" id="remoteUrlText">—</div>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnCopyRemoteUrl" title="Copiar URL">Copiar</button>
+              </div>
+            </div>
+            <div>
+              <span class="eyebrow">PIN DE ACCESO (4 DÍGITOS)</span>
+              <div class="remote-pin" id="remotePinText">••••</div>
+            </div>
+            <p class="hint" style="margin:0;">Abrí <strong>GP-200 Mod Studio</strong> en Android → <strong>Buscar PC</strong>, o escaneá el QR. También podés bajar el APK nativo:</p>
+            <div class="row-gap">
+              <a class="btn btn-primary btn-sm" href="/api/mobile/apk" download><svg class="ui-ico" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg> Descargar APK Android</a>
+              <a class="btn btn-ghost btn-sm" href="/api/mobile/offline-app" download><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 11 12 16 17 11"/><path d="M4 19h16"/></svg> App Offline (.html)</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 1-CLICK STAGE HOTSPOT (ZERO INTERNET, ZERO ROUTER, ZERO BLUETOOTH!) -->
+      <div class="remote-tab-pane" id="remotePaneHotspot">
+        <div class="remote-bt-card">
+          <div class="remote-bt-head">
+            <div>
+              <span class="eyebrow">ZONA WI-FI DIRECTA DESDE ESTA PC</span>
+              <div class="remote-bt-status" id="remoteHsStatusText">Hotspot apagado</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnToggleHotspot"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4"/><path d="M19.1 4.9a10 10 0 0 1 0 14.2"/><path d="M4.9 19.1a10 10 0 0 1 0-14.2"/></svg> Activar Hotspot GP-200</button>
+          </div>
+
+          <div class="remote-bt-pan-banner hidden" id="remoteHsActiveBanner"></div>
+
+          <div class="remote-qr-grid" style="margin-top:10px;">
+            <div class="remote-qr-box" id="remoteHsWifiQrBox" style="width:176px;height:176px;"></div>
+            <div class="remote-info-col">
+              <label class="field-mini">
+                <span>NOMBRE DE RED (SSID)</span>
+                <input type="text" id="remoteHsSsid" maxlength="32" value="GP200-Stage">
+              </label>
+              <label class="field-mini">
+                <span>CONTRASEÑA WI-FI (MÍN. 8 CARACTERES)</span>
+                <input type="text" id="remoteHsPass" minlength="8" maxlength="32" value="gp200-2026">
+              </label>
+              <p class="hint" style="margin:0;">Escaneá este QR con la cámara de tu A15 para unirte al Wi-Fi <strong>sin internet</strong>. Al apagar el Hotspot, tu PC vuelve sola a tu Wi-Fi de casa.</p>
+            </div>
+          </div>
+
+          <div class="remote-bt-steps">
+            <span class="eyebrow">CÓMO USARLO EN VIVO SIN WI-FI NI INTERNET</span>
+            <ol>
+              <li>Tocá <strong>Activar Hotspot GP-200</strong> acá arriba (tu PC emite su propia red Wi-Fi privada en <code>10.42.0.1</code>).</li>
+              <li>Unite con tu A15 escaneando el QR Wi-Fi (si Samsung pregunta, tocá <strong>Mantener conexión sin internet</strong>).</li>
+              <li>Abrí <strong>GP-200 Mod Studio</strong> en tu A15 → tocá <strong>Usar Hotspot PC (10.42.0.1)</strong> o <strong>Buscar PC</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-box remote-fw-box" style="margin-top:12px;">
+        <div class="remote-fw-head">
+          <strong id="remoteFwTitle">Firewall (ufw en CachyOS):</strong>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCopyUfwCmd"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="8" y="2.5" width="8" height="3.5" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Copiar comando</button>
+        </div>
+        <div class="hint" style="margin:4px 0 6px;">Corré esto una sola vez en terminal para habilitar tanto tu Wi-Fi de casa como el Hotspot GP-200 (10.42.0.1) y el autodescubrimiento:</div>
+        <code id="remoteUfwCmd" style="user-select:all;font-size:11px;display:block;word-break:break-all;">sudo ufw allow from 192.168.0.0/16 to any port 18420 proto tcp</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- INLINE GLYPH BLOCK PICKER POPOVER (FAMILY & MODEL DIRECTLY ON CHAIN) -->
+  <div class="block-picker-menu hidden" id="blockPickerMenu">
+    <div class="bp-tabs">
+      <button type="button" class="bp-tab active" data-bptab="model">Modelo</button>
+      <button type="button" class="bp-tab" data-bptab="family">Familia (12)</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnCloseBlockPicker" style="margin-left:auto;padding:2px 8px;">✕</button>
+    </div>
+    <input type="text" id="bpSearch" class="pp-search" placeholder="Buscar modelo o efecto..." style="width:100%;margin-bottom:7px;">
+    <div class="bp-list" id="bpList"></div>
+  </div>
+
+  <!-- COMMAND PALETTE (ATAJO SILENCIOSO CTRL+K) -->
+  <div class="modal-backdrop hidden" id="pcCmdModal">
+    <div class="pc-modal-card" style="max-width:560px;padding:12px;">
+      <div class="pc-cmd-bar">
+        <input type="text" id="pcCmdInput" placeholder="Ir a preset (01A–64D), canción, acorde o afinador..." autocomplete="off">
+        <kbd>ESC</kbd>
+      </div>
+      <div class="pc-cmd-results" id="pcCmdResults"></div>
+    </div>
+  </div>
+
+  <!-- DIAGRAMA DE ACORDE -->
+  <div class="modal-backdrop hidden" id="pcChordModal">
+    <div class="pc-modal-card" style="max-width:420px;">
+      <div class="pc-between" style="margin-bottom:8px;">
+        <h3 id="pcChordModalTitle" style="margin:0;">—</h3>
+        <div class="row-gap">
+          <button type="button" class="btn btn-primary btn-sm" id="pcChordModalPlay">▶ Oír</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnClosePcChordModal">✕</button>
+        </div>
+      </div>
+      <div id="pcChordModalSvg" style="display:flex;justify-content:center;padding:6px 0;"></div>
+      <div class="pc-between" style="margin-top:6px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="pcChordModalPrev">◀</button>
+        <span class="pc-mono" id="pcChordModalIdx">1 / 1</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="pcChordModalNext">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDITOR DE CANCIÓN -->
+  <div class="modal-backdrop hidden" id="pcSongEditModal">
+    <div class="pc-modal-card" style="max-width:640px;">
+      <div class="pc-between" style="margin-bottom:10px;">
+        <h3 id="pcSongEditTitle" style="margin:0;">Editar Canción</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnClosePcSongEdit">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <input type="text" id="pcSeTitle" class="pp-search" placeholder="Título">
+        <input type="text" id="pcSeArtist" class="pp-search" placeholder="Artista">
+        <input type="text" id="pcSeKey" class="pp-search" placeholder="Tono (ej. Am, G)">
+        <input type="number" id="pcSeBpm" class="pp-search" placeholder="BPM" min="30" max="260">
+      </div>
+      <textarea id="pcSeBody" rows="12" class="pp-search" style="width:100%;font-family:var(--font-mono);font-size:12.5px;resize:vertical;" placeholder="[Am]Escribí acordes entre corchetes..."></textarea>
+      <div class="pc-between" style="margin-top:10px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="pcSeDeleteBtn" style="color:var(--red);">Eliminar</button>
+        <div class="row-gap">
+          <button type="button" class="btn btn-ghost btn-sm" id="pcSeCancelBtn">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm" id="pcSeSaveBtn">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/pedal-art.js"></script>
+  <script src="/gear-info.js"></script>
+  <script src="/songbook.js"></script>
+  <script src="/app.js"></script>
+  <script src="/pc-studio.js"></script>
+</body>
+</html>

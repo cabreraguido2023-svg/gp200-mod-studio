@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#191B23"/>
+      <stop offset="100%" stop-color="#090A0E"/>
+    </linearGradient>
+    <linearGradient id="pedalGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E212B"/>
+      <stop offset="100%" stop-color="#111319"/>
+    </linearGradient>
+    <radialGradient id="ledGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF2A32" stop-opacity="0.78"/>
+      <stop offset="48%" stop-color="#D71921" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#D71921" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Squircle obsidian canvas -->
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#bgGrad)" stroke="#252834" stroke-width="4"/>
+
+  <!-- Side 1/4" input/output jacks -->
+  <rect x="44" y="109" width="13" height="30" rx="4" fill="#C9CEDB"/>
+  <rect x="199" y="109" width="13" height="30" rx="4" fill="#C9CEDB"/>
+
+  <!-- Boutique stompbox chassis -->
+  <rect x="58" y="34" width="140" height="188" rx="24" fill="url(#pedalGrad)" stroke="#F4F5F7" stroke-width="10"/>
+
+  <!-- Subtle deck divider -->
+  <line x1="64" y1="126" x2="192" y2="126" stroke="#2C303D" stroke-width="3"/>
+
+  <!-- Glyph Red LED status glow -->
+  <circle cx="128" cy="59" r="24" fill="url(#ledGlow)"/>
+  <circle cx="128" cy="59" r="8.5" fill="#D71921"/>
+  <circle cx="128" cy="59" r="4.5" fill="#FF3B43"/>
+  <circle cx="125.8" cy="56.8" r="1.8" fill="#FFFFFF" opacity="0.88"/>
+
+  <!-- Two minimalist rotary knobs -->
+  <circle cx="94" cy="94" r="17.5" fill="#F4F5F7"/>
+  <line x1="94" y1="94" x2="83.5" y2="83.5" stroke="#111319" stroke-width="5.2" stroke-linecap="round"/>
+
+  <circle cx="162" cy="94" r="17.5" fill="#F4F5F7"/>
+  <line x1="162" y1="94" x2="172.5" y2="83.5" stroke="#111319" stroke-width="5.2" stroke-linecap="round"/>
+
+  <!-- Iconic metallic footswitch -->
+  <circle cx="128" cy="173" r="28" fill="#0D0E13" stroke="#F4F5F7" stroke-width="8"/>
+  <circle cx="128" cy="173" r="13.5" fill="#F4F5F7"/>
+
+  <!-- Micro chassis screws -->
+  <circle cx="78" cy="203" r="3" fill="#464C5E"/>
+  <circle cx="178" cy="203" r="3" fill="#464C5E"/>
+</svg>
