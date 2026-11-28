@@ -1249,6 +1249,31 @@
         display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
       }
     }
+
+    /* ==================== EMBEDDED VALETON GP-200 RIG INSIDE LIVE STAGE ==================== */
+    body.gp200-embedded-rig {
+      width: 100%; max-width: 100%; height: 100%; overflow: hidden;
+    }
+    body.gp200-embedded-rig .app {
+      position: fixed; inset: 0; width: 100%; max-width: 100%;
+      height: 100% !important; min-height: 0; overflow: hidden;
+    }
+    body.gp200-embedded-rig .hdr {
+      padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+      gap: 4px; width: 100%; max-width: 100%; overflow: hidden;
+    }
+    body.gp200-embedded-rig .hdr-brand {
+      gap: 5px; font-size: 12px; min-width: 0; flex-shrink: 1; overflow: hidden;
+    }
+    body.gp200-embedded-rig .hdr-brand span {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    body.gp200-embedded-rig .hdr-right { gap: 4px; flex-shrink: 0; }
+    body.gp200-embedded-rig .icon-btn { width: 30px; height: 30px; font-size: 13px; }
+    body.gp200-embedded-rig .conn-pill { padding: 4px 8px; font-size: 9.5px; gap: 4px; }
+    body.gp200-embedded-rig .dsp-pill { display: none !important; }
+    body.gp200-embedded-rig .main { width: 100%; max-width: 100%; overflow-x: hidden; padding: 7px 8px 16px; }
+    body.gp200-embedded-rig .bnav { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: 100%; max-width: 100%; }
   </style>
 </head>
 <body data-theme="glyph-dark">
@@ -8298,8 +8323,8 @@ Bm    G    D    A`,
           backBtn.type = "button";
           backBtn.id = "mBtnBackLiveStage";
           backBtn.className = "btn btn-sm";
-          backBtn.style.cssText = "padding:5px 10px;border-radius:999px;font-weight:800;font-size:12px;margin-right:4px;background:var(--s2);border:1px solid var(--s3);color:var(--fg);display:inline-flex;align-items:center;gap:4px;";
-          backBtn.innerHTML = "‹ Live Stage";
+          backBtn.style.cssText = "padding:4px 9px;border-radius:999px;font-weight:800;font-size:11.5px;flex-shrink:0;background:var(--s2);border:1px solid var(--s3);color:var(--fg);display:inline-flex;align-items:center;gap:3px;white-space:nowrap;";
+          backBtn.innerHTML = "‹ Volver";
           backBtn.addEventListener("click", () => {
             try { window.parent && window.parent.__closeGp200Editor && window.parent.__closeGp200Editor(); } catch (_) {}
           });

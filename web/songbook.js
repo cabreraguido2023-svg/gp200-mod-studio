@@ -394,8 +394,9 @@ window.SongbookEngine = (() => {
         continue;
       }
 
-      // CifraClub / Ultimate Guitar chord-over-lyric line
-      if (isChordOnlyLine(line)) {
+      // CifraClub / Ultimate Guitar chord-over-lyric line (including standalone uppercase A/E right above lyrics)
+      const isStandaloneAE = (trimmed === "A" || trimmed === "E") && (i + 1 < lines.length) && lines[i + 1].trim().length > 2 && !isChordOnlyLine(lines[i + 1]) && !isSectionLine(lines[i + 1].trim());
+      if (isChordOnlyLine(line) || isStandaloneAE) {
         if (!showChords) continue;
         if (chordsOnly) {
           const toks = splitChordTokens(line.trim()).filter(isChordToken);
@@ -421,7 +422,8 @@ window.SongbookEngine = (() => {
 
       if (chordsOnly) continue;
       // Regular lyric line (preserve spaces if preceded by a chord line so alignment matches CifraClub!)
-      const prevWasChord = i > 0 && isChordOnlyLine(lines[i - 1]);
+      const prevTrim = i > 0 ? lines[i - 1].trim() : "";
+      const prevWasChord = i > 0 && (isChordOnlyLine(lines[i - 1]) || prevTrim === "A" || prevTrim === "E");
       out.push(`<div class="sb-lyric${prevWasChord && showChords ? " mono-align" : ""}${inChorus ? " in-chorus" : ""}">${escHtml(line)}</div>`);
     }
 
