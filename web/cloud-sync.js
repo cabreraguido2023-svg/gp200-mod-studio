@@ -60,11 +60,11 @@ window.LiveStageCloud = (() => {
       friendRequests: [
         {
           id: "fr_demo_1", fromUid: "demo_sofia", fromUsername: "sofia_voz", fromName: "Sofía Morales",
-          toUid: "local_me", toUsername: "guido_stage", status: "accepted", createdAt: Date.now() - 86400000,
+          toUid: "local_me", toUsername: "musico", status: "accepted", createdAt: Date.now() - 86400000,
         },
         {
           id: "fr_demo_2", fromUid: "demo_lucas", fromUsername: "lucas_keys", fromName: "Lucas Fernández",
-          toUid: "local_me", toUsername: "guido_stage", status: "pending", createdAt: Date.now() - 3600000,
+          toUid: "local_me", toUsername: "musico", status: "pending", createdAt: Date.now() - 3600000,
         },
       ],
       directShares: [
@@ -85,7 +85,7 @@ window.LiveStageCloud = (() => {
           inviteCode: "STAGE-2026", ownerUid: "local_me",
           members: ["local_me", "demo_sofia", "demo_mateo"],
           memberInfo: {
-            local_me: { username: "guido_stage", displayName: "Guido (Vos)", instrument: "Guitarra" },
+            local_me: { username: "musico", displayName: "Vos", instrument: "Guitarra" },
             demo_sofia: { username: "sofia_voz", displayName: "Sofía Morales", instrument: "Voz / Líder" },
             demo_mateo: { username: "mateo_bajo", displayName: "Mateo Ruiz", instrument: "Bajo" },
           },
@@ -96,7 +96,7 @@ window.LiveStageCloud = (() => {
               note: "Intro solo piano + swells suaves de guitarra",
             },
             {
-              id: "gs_2", title: "Way Maker (Aquí Estás)", artist: "Sinach / Leeland", key: "E", bpm: 68, addedBy: "guido_stage",
+              id: "gs_2", title: "Way Maker (Aquí Estás)", artist: "Sinach / Leeland", key: "E", bpm: 68, addedBy: "musico",
               body: "[Intro]\n|A2      |E       |B       |C#m7    |\n\n[Verso / Coro / Puente]\n|A2      |E       |B       |C#m7    |",
               note: "Delay dotted 8th en el coro 2, subimos intensidad en el puente",
             },
@@ -136,8 +136,8 @@ window.LiveStageCloud = (() => {
       if (p && p.uid) return p;
     } catch (_) {}
     const def = {
-      uid: "local_me", displayName: "Guido", username: "guido_stage",
-      email: "", photoURL: "", instrument: "Guitarra Eléctrica", role: "admin", mode: "local",
+      uid: "local_me", displayName: "Músico", username: "musico",
+      email: "", photoURL: "", instrument: "Guitarra", role: "member", mode: "local",
     };
     localStorage.setItem(LS.PROFILE, JSON.stringify(def));
     return def;
@@ -320,13 +320,30 @@ window.LiveStageCloud = (() => {
     }
   }
 
+  async function signInWithGoogleCredential(idToken, accessToken) {
+    if (!fbReady || !fbAuth) await initFirebaseIfConfigured();
+    if (!fbReady || !fbAuth) throw new Error("No se pudo conectar con Firebase (revisá tu conexión).");
+    if (!idToken && !accessToken) throw new Error("No se recibieron credenciales de Google.");
+    try {
+      const cred = window.firebase.auth.GoogleAuthProvider.credential(idToken || null, accessToken || null);
+      const res = await fbAuth.signInWithCredential(cred);
+      return res?.user || null;
+    } catch (e) {
+      throw friendlyAuthError(e);
+    }
+  }
+
   async function signInWithGoogle() {
     if (!fbReady || !fbAuth) await initFirebaseIfConfigured();
     if (!fbReady || !fbAuth) {
       throw new Error("No se pudo conectar con Firebase (revisá tu conexión).");
     }
+    if (window.GP200Android && typeof window.GP200Android.startGoogleSignIn === "function") {
+      window.GP200Android.startGoogleSignIn();
+      return { pendingNative: true };
+    }
     if (location.protocol === "file:") {
-      throw new Error("En el APK de Android usá Correo + Contraseña abajo (Google bloquea popups en WebView). En PC/navegador el botón de Google anda directo.");
+      throw new Error("Actualizá al último APK para usar el botón de Google, o iniciá con Correo y Contraseña.");
     }
     const provider = new window.firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
@@ -622,7 +639,7 @@ window.LiveStageCloud = (() => {
     const myUid = currentUser?.uid || "local_me";
     const req = {
       id: "fr_" + [myUid, targetUser.uid].sort().join("_"),
-      fromUid: myUid, fromUsername: currentUser?.username || "guido_stage", fromName: currentUser?.displayName || "Guido",
+      fromUid: myUid, fromUsername: currentUser?.username || "musico", fromName: currentUser?.displayName || "Músico",
       toUid: targetUser.uid, toUsername: targetUser.username, toName: targetUser.displayName || targetUser.username,
       status: "pending", createdAt: Date.now(),
     };
@@ -657,8 +674,8 @@ window.LiveStageCloud = (() => {
     const share = {
       id: "ds_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       fromUid: currentUser?.uid || "local_me",
-      fromUsername: currentUser?.username || "guido_stage",
-      fromName: currentUser?.displayName || "Guido",
+      fromUsername: currentUser?.username || "musico",
+      fromName: currentUser?.displayName || "Músico",
       toUid: friend.uid,
       note: String(note || "").trim().slice(0, 180),
       song: {
@@ -744,8 +761,8 @@ window.LiveStageCloud = (() => {
       members: [myUid],
       memberInfo: {
         [myUid]: {
-          username: currentUser?.username || "guido_stage",
-          displayName: currentUser?.displayName || "Guido",
+          username: currentUser?.username || "musico",
+          displayName: currentUser?.displayName || "Músico",
           instrument: currentUser?.instrument || "Guitarra",
         },
       },
@@ -766,8 +783,8 @@ window.LiveStageCloud = (() => {
     if (!c) throw new Error("Ingresá el código del grupo (ej: STAGE-2026).");
     const myUid = currentUser?.uid || "local_me";
     const myInfo = {
-      username: currentUser?.username || "guido_stage",
-      displayName: currentUser?.displayName || "Guido",
+      username: currentUser?.username || "musico",
+      displayName: currentUser?.displayName || "Músico",
       instrument: currentUser?.instrument || "Guitarra",
     };
     if (fbReady && fbDb && currentUser?.mode === "firebase") {
@@ -802,8 +819,8 @@ window.LiveStageCloud = (() => {
       id: "gi_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
       groupId: group.id, groupName: group.name, inviteCode: group.inviteCode,
       fromUid: currentUser?.uid || "local_me",
-      fromUsername: currentUser?.username || "guido_stage",
-      fromName: currentUser?.displayName || "Guido",
+      fromUsername: currentUser?.username || "musico",
+      fromName: currentUser?.displayName || "Músico",
       toUid: targetUser.uid, toUsername: targetUser.username,
       status: "pending", createdAt: Date.now(),
     };
@@ -853,8 +870,8 @@ window.LiveStageCloud = (() => {
     const note = {
       id: "gn_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
       authorUid: currentUser?.uid || "local_me",
-      author: currentUser?.username || "guido_stage",
-      authorName: currentUser?.displayName || "Guido",
+      author: currentUser?.username || "musico",
+      authorName: currentUser?.displayName || "Músico",
       authorPhoto: currentUser?.photoData || currentUser?.photoURL || "",
       authorAvatar: currentUser?.avatarId || "",
       type: isObj ? (textOrPayload.type || "text") : "text",
@@ -881,7 +898,7 @@ window.LiveStageCloud = (() => {
   }
 
   async function toggleGroupReaction(groupId, msgId, reactionKey) {
-    const myU = currentUser?.username || "guido_stage";
+    const myU = currentUser?.username || "musico";
     if (fbReady && fbDb && currentUser?.mode === "firebase") {
       const ref = fbDb.collection("groups").doc(groupId).collection("notes").doc(msgId);
       const snap = await ref.get();
@@ -908,7 +925,7 @@ window.LiveStageCloud = (() => {
   }
 
   async function voteGroupPoll(groupId, msgId, optIdx) {
-    const myU = currentUser?.username || "guido_stage";
+    const myU = currentUser?.username || "musico";
     const applyVote = (poll) => {
       if (!poll || !Array.isArray(poll.opts)) return poll;
       poll.votes = poll.votes && typeof poll.votes === "object" ? { ...poll.votes } : {};
@@ -955,8 +972,8 @@ window.LiveStageCloud = (() => {
     const msg = {
       id: "dm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
       authorUid: myUid,
-      author: currentUser?.username || "guido_stage",
-      authorName: currentUser?.displayName || "Guido",
+      author: currentUser?.username || "musico",
+      authorName: currentUser?.displayName || "Músico",
       authorPhoto: currentUser?.photoData || currentUser?.photoURL || "",
       authorAvatar: currentUser?.avatarId || "",
       toUid: friend.uid,
@@ -987,7 +1004,7 @@ window.LiveStageCloud = (() => {
 
   async function toggleDirectReaction(friendUid, msgId, reactionKey) {
     const myUid = currentUser?.uid || "local_me";
-    const myU = currentUser?.username || "guido_stage";
+    const myU = currentUser?.username || "musico";
     const cid = getDmChatId(myUid, friendUid);
     if (fbReady && fbDb && currentUser?.mode === "firebase") {
       const ref = fbDb.collection("direct_chats").doc(cid).collection("messages").doc(msgId);
@@ -1022,7 +1039,7 @@ window.LiveStageCloud = (() => {
       capo: Number(song.capo) || 0, bpm: Number(song.bpm) || 80,
       strumPattern: song.strumPattern || "", body: song.body || "",
       note: String(note || "").trim().slice(0, 180),
-      addedBy: currentUser?.username || "guido_stage",
+      addedBy: currentUser?.username || "musico",
       createdAt: Date.now(),
     };
     if (fbReady && fbDb && currentUser?.mode === "firebase") {
@@ -1058,7 +1075,7 @@ window.LiveStageCloud = (() => {
     isFirebaseActive: () => fbReady && currentUser?.mode === "firebase",
     hasFirebaseConfig: () => !!getFirebaseConfig(),
     initFirebaseIfConfigured, saveFirebaseConfig, clearFirebaseConfig,
-    signInWithGoogle, signInWithEmail, signUpWithEmail, sendPasswordReset, signOutGoogle, updateMyProfile,
+    signInWithGoogle, signInWithGoogleCredential, signInWithEmail, signUpWithEmail, sendPasswordReset, signOutGoogle, updateMyProfile,
     backupAllSongsToCloud, restoreAllSongsFromCloud,
     fetchCloudPersonalState, savePersonalSong, deleteSongForMe, restoreHiddenCatalogSongs,
     proposeSongToMasterCatalog, listCatalogSubmissions, reviewCatalogSubmission,
