@@ -1274,6 +1274,13 @@
     body.gp200-embedded-rig .dsp-pill { display: none !important; }
     body.gp200-embedded-rig .main { width: 100%; max-width: 100%; overflow-x: hidden; padding: 7px 8px 16px; }
     body.gp200-embedded-rig .bnav { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: 100%; max-width: 100%; }
+    body.gp200-embedded-rig #mOffSubTabs,
+    body.gp200-embedded-rig #osub-pc,
+    body.gp200-embedded-rig #mOtaCard,
+    body.gp200-embedded-rig #mOtaBanner,
+    body.gp200-embedded-rig #mLsStandaloneOtaCard {
+      display: none !important;
+    }
   </style>
 </head>
 <body data-theme="glyph-dark">
@@ -8326,7 +8333,13 @@ Bm    G    D    A`,
           backBtn.style.cssText = "padding:4px 9px;border-radius:999px;font-weight:800;font-size:11.5px;flex-shrink:0;background:var(--s2);border:1px solid var(--s3);color:var(--fg);display:inline-flex;align-items:center;gap:3px;white-space:nowrap;";
           backBtn.innerHTML = "‹ Volver";
           backBtn.addEventListener("click", () => {
-            try { window.parent && window.parent.__closeGp200Editor && window.parent.__closeGp200Editor(); } catch (_) {}
+            try {
+              if (HAS_ANDROID && typeof window.GP200Android.closeGp200Editor === "function") {
+                window.GP200Android.closeGp200Editor();
+              } else if (window.parent && window.parent.__closeGp200Editor) {
+                window.parent.__closeGp200Editor();
+              }
+            } catch (_) {}
           });
           hdrBrand.prepend(backBtn);
           const span = hdrBrand.querySelector("span");
