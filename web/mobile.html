@@ -1990,6 +1990,9 @@
         </div>
         <div id="mDiscoveredList" class="off-list hidden"></div>
         <div class="row">
+          <button type="button" class="btn btn-ok btn-sm" id="mBtnAndroidHotspot" style="flex:1;"><svg class="m-ico" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg> Buscar PC en Hotspot Android</button>
+        </div>
+        <div class="row">
           <button type="button" class="btn btn-sm" id="mBtnPresetHotspot" style="flex:1;"><svg class="m-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4"/></svg> Hotspot PC (10.42.0.1)</button>
           <button type="button" class="btn btn-sm" id="mBtnPresetHome" style="flex:1;"><svg class="m-ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg> Red Casa (192.168.1.35)</button>
         </div>
@@ -4883,13 +4886,17 @@
       $("mConnStatus").textContent = "Conectando GP-200 por USB-C...";
       window.GP200Android.usbConnectAsync(-1);
     });
-    $("mBtnAutoDiscover").addEventListener("click", () => {
+    const triggerPcDiscovery = (msg) => {
       if (HAS_ANDROID && window.GP200Android.discoverPc) {
         $("mDiscoveredList").classList.remove("hidden");
-        $("mDiscoveredList").innerHTML = `<div class="hint">Buscando PC Linux en tu Wi-Fi...</div>`;
+        $("mDiscoveredList").innerHTML = `<div class="hint">${msg || "Buscando PC Linux en tu Wi-Fi / Hotspot Android..."}</div>`;
         window.GP200Android.discoverPc();
+      } else {
+        toast("Disponible desde el APK de Android", true);
       }
-    });
+    };
+    $("mBtnAutoDiscover").addEventListener("click", () => triggerPcDiscovery("Buscando PC Linux en tu Wi-Fi..."));
+    $("mBtnAndroidHotspot")?.addEventListener("click", () => triggerPcDiscovery("Escaneando red de Hotspot Android buscando tu PC..."));
     $("mBtnConnectWifi").addEventListener("click", async () => {
       const u = $("mPcUrlInput").value.trim(), p = $("mPcPinInput").value.trim();
       if (u) { M.pcUrl = u; localStorage.setItem(STORAGE.PC_URL, u); }
