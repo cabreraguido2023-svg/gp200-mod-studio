@@ -265,6 +265,13 @@
     .mblock.off .minimal-pedal-svg { filter: grayscale(1) brightness(0.65); }
     .mblock.selected {
       transform: translateY(-3px) scale(1.06); opacity: 1; z-index: 4;
+      background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--mc) 34%, transparent) 0%, color-mix(in srgb, var(--mc) 14%, transparent) 64%, transparent 100%);
+      box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--mc) 58%, transparent), 0 0 20px color-mix(in srgb, var(--mc) 38%, transparent);
+    }
+    .mblock.off.selected { opacity: 1; }
+    .mblock.selected .mblock-art .minimal-pedal-svg {
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 12px var(--mc)) drop-shadow(0 0 5px var(--mc)) drop-shadow(0 8px 11px rgba(0, 0, 0, 0.72)) !important;
     }
     .mblock-top { width: 100%; display: flex; align-items: center; justify-content: center; padding: 0 2px; }
     .mblock-fam {
@@ -277,7 +284,10 @@
     body[data-theme="nux-quicktone"] .mblock-fam {
       background: var(--mc); border-color: transparent; color: #ffffff;
     }
-    .mblock.selected .mblock-fam { background: var(--fg); color: var(--ink); border-color: var(--fg); }
+    .mblock.selected .mblock-fam {
+      background: var(--mc); color: #ffffff; border-color: color-mix(in srgb, var(--mc) 75%, #ffffff);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--mc) 55%, transparent);
+    }
     .mblock-art {
       position: relative; width: 100%; height: 64px;
       display: flex; align-items: center; justify-content: center;
@@ -305,7 +315,9 @@
       padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .mblock.selected .mblock-name {
-      background: var(--fg); color: var(--ink); border-color: var(--fg);
+      background: color-mix(in srgb, var(--mc) 24%, rgba(12, 14, 18, 0.72));
+      color: #ffffff;
+      border-color: color-mix(in srgb, var(--mc) 65%, transparent);
     }
 
     .fam-PRE { --mc: #2563eb; } .fam-WAH { --mc: #7c3aed; } .fam-DST { --mc: #ea580c; }
