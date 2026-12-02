@@ -3442,24 +3442,30 @@ async function loadRemoteStatus() {
   } catch (err) { toast(err.message, "error"); }
 }
 
+let _remoteSyncInFlight = false;
 function startStopRemoteSyncLoop(active) {
   clearInterval(state.remoteSyncTimer);
-  if (!active) return;
+  // Always keep lightweight /api/sync/version polling alive so mobile edits reflect immediately on PC (even in offline/demo mode)
   state.remoteSyncTimer = setInterval(async () => {
-    if (document.hidden || state.isDraggingKnob) return;
+    if (_remoteSyncInFlight || document.hidden || state.isDraggingKnob) return;
     const tag = document.activeElement?.tagName;
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+    _remoteSyncInFlight = true;
     try {
-      const res = await api(`/api/sync/version?since=${state.uiRevision}`);
+      const res = await api(`/api/sync/version?since=${state.uiRevision || 0}`);
       if (res.changed && res.state) {
         state.uiRevision = res.uiRevision;
         state.device = res.state;
         rememberSnapshot(res.state);
         renderAll();
       }
-    } catch (_) {}
-  }, 900);
+    } catch (_) {
+    } finally {
+      _remoteSyncInFlight = false;
+    }
+  }, 400);
 }
+startStopRemoteSyncLoop(true);
 
 /* ==================== LIBRARY & FIRMWARE ==================== */
 async function loadLibraryRange() {
