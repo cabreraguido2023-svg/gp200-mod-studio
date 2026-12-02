@@ -1449,6 +1449,58 @@ window.LiveStageCloud = (() => {
     }
   }
 
+  async function markGroupNotesRead(groupId, noteIds) {
+    const myUid = currentUser?.uid || "local_me";
+    const ids = Array.from(new Set((noteIds || []).filter((id) => id && !String(id).startsWith("opt_"))));
+    if (!groupId || !ids.length) return;
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await Promise.all(ids.map((nid) =>
+        fbDb.collection("groups").doc(groupId).collection("notes").doc(nid).update({
+          readBy: window.firebase.firestore.FieldValue.arrayUnion(myUid),
+        }).catch(() => {})
+      ));
+      return;
+    }
+    const soc = loadLocalSocial();
+    const g = soc.groups.find((x) => x.id === groupId);
+    if (!g) return;
+    ids.forEach((nid) => {
+      const m = (g.notes || []).find((x) => x.id === nid);
+      if (m) {
+        if (!Array.isArray(m.readBy)) m.readBy = [];
+        if (!m.readBy.includes(myUid)) m.readBy.push(myUid);
+      }
+    });
+    saveLocalSocial(soc);
+  }
+
+  async function markDirectMessagesRead(friendUid, msgIds) {
+    const myUid = currentUser?.uid || "local_me";
+    const ids = Array.from(new Set((msgIds || []).filter((id) => id && !String(id).startsWith("opt_"))));
+    if (!friendUid || !ids.length) return;
+    const cid = getDmChatId(myUid, friendUid);
+    if (fbReady && fbDb && currentUser?.mode === "firebase") {
+      await Promise.all(ids.map((mid) =>
+        fbDb.collection("direct_chats").doc(cid).collection("messages").doc(mid).update({
+          readBy: window.firebase.firestore.FieldValue.arrayUnion(myUid),
+          readAt: Date.now(),
+        }).catch(() => {})
+      ));
+      return;
+    }
+    const soc = loadLocalSocial();
+    const arr = soc.directMessages?.[cid] || [];
+    ids.forEach((mid) => {
+      const m = arr.find((x) => x.id === mid);
+      if (m) {
+        if (!Array.isArray(m.readBy)) m.readBy = [];
+        if (!m.readBy.includes(myUid)) m.readBy.push(myUid);
+        m.readAt = Date.now();
+      }
+    });
+    saveLocalSocial(soc);
+  }
+
   return {
     DEFAULT_OTA_REPO, LS, onEvent, normHandle,
     getUser: () => currentUser || loadProfileLocal(),
@@ -1466,5 +1518,6 @@ window.LiveStageCloud = (() => {
     saveGroupEvent, deleteGroupEvent,
     postGroupNote, toggleGroupReaction, voteGroupPoll, addSongToGroup, removeSongFromGroup,
     listDirectMessages, sendDirectMessage, toggleDirectReaction,
+    markGroupNotesRead, markDirectMessagesRead,
   };
 })();

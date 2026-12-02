@@ -4736,16 +4736,25 @@
       }
       loadBundledWorshipPackIfEmpty().catch(() => {});
 
-      setInterval(async () => {
-        if (!isPcConnected() || document.hidden || M.dragging) return;
+      let _syncInFlight = false;
+      const syncFromPcOnce = async () => {
+        if (_syncInFlight || !isPcConnected() || document.hidden || M.dragging) return;
+        _syncInFlight = true;
         try {
-          const s = await api(`/api/sync/version?since=${M.uiRev}`, { timeout: 3000 });
+          const s = await api(`/api/sync/version?since=${M.uiRev}`, { timeout: 2500 });
           if (s.changed && s.state) {
-            M.dev = s.state; M.uiRev = s.uiRevision;
-            renderChainAndHeader(); renderKnobDeck();
+            M.dev = s.state;
+            M.uiRev = s.uiRevision;
+            renderChainAndHeader();
+            renderKnobDeck();
           }
-        } catch (_) {}
-      }, 950);
+        } catch (_) {
+        } finally {
+          _syncInFlight = false;
+        }
+      };
+      setInterval(syncFromPcOnce, 350);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) syncFromPcOnce(); });
     }
 
     function applyLiveStageStandaloneMode() {
