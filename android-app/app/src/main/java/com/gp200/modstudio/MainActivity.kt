@@ -895,13 +895,27 @@ class MainActivity : Activity() {
                 try {
                     sock = DatagramSocket()
                     sock.broadcast = true
-                    sock.soTimeout = 1300
+                    sock.soTimeout = 1500
                     val msg = "GP200_DISCOVER".toByteArray(Charsets.UTF_8)
-                    val pkt = DatagramPacket(msg, msg.size, InetAddress.getByName("255.255.255.255"), 18421)
-                    sock.send(pkt)
+                    val targets = LinkedHashSet<InetAddress>()
+                    try { targets.add(InetAddress.getByName("255.255.255.255")) } catch (_: Exception) {}
+                    try {
+                        val ifaces = java.net.NetworkInterface.getNetworkInterfaces()
+                        while (ifaces != null && ifaces.hasMoreElements()) {
+                            val nif = ifaces.nextElement()
+                            if (!nif.isUp || nif.isLoopback) continue
+                            for (ia in nif.interfaceAddresses) {
+                                val bcast = ia.broadcast
+                                if (bcast != null) targets.add(bcast)
+                            }
+                        }
+                    } catch (_: Exception) {}
+                    for (t in targets) {
+                        try { sock.send(DatagramPacket(msg, msg.size, t, 18421)) } catch (_: Exception) {}
+                    }
 
                     val buf = ByteArray(1024)
-                    val endAt = System.currentTimeMillis() + 1350
+                    val endAt = System.currentTimeMillis() + 1600
                     while (System.currentTimeMillis() < endAt) {
                         try {
                             val resp = DatagramPacket(buf, buf.size)

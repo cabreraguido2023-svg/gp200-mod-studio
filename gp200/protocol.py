@@ -1,12 +1,16 @@
-"""Low-level GP-200 SysEx framing, TLV codec, MXE1/SFU1 and ALSA raw MIDI transport."""
+"""Low-level GP-200 SysEx framing, TLV codec, MXE1/SFU1 and ALSA/WinMM raw MIDI transport."""
 import glob
 import os
+import queue
 import secrets
 import select
 import struct
+import sys
 import threading
 import time
 import zlib
+
+IS_WINDOWS = sys.platform == "win32"
 
 MAGIC = bytes([0x21, 0x25, 0x7E, 0x47, 0x50, 0x2D, 0x32])
 MXE_RECORD_TYPE = 0x1009
@@ -37,7 +41,63 @@ def crc32_bytes(data: bytes) -> int:
     return zlib.crc32(data) & 0xFFFFFFFF
 
 
+def _winmm_find_ports() -> tuple[int, int, str]:
+    import ctypes
+    from ctypes import wintypes
+
+    winmm = ctypes.windll.winmm
+
+    class MIDIINCAPSW(ctypes.Structure):
+        _fields_ = [
+            ("wMid", wintypes.WORD),
+            ("wPid", wintypes.WORD),
+            ("vDriverVersion", wintypes.UINT),
+            ("szPname", wintypes.WCHAR * 32),
+            ("dwSupport", wintypes.DWORD),
+        ]
+
+    class MIDIOUTCAPSW(ctypes.Structure):
+        _fields_ = [
+            ("wMid", wintypes.WORD),
+            ("wPid", wintypes.WORD),
+            ("vDriverVersion", wintypes.UINT),
+            ("szPname", wintypes.WCHAR * 32),
+            ("wTechnology", wintypes.WORD),
+            ("wVoices", wintypes.WORD),
+            ("wNotes", wintypes.WORD),
+            ("wChannelMask", wintypes.WORD),
+            ("dwSupport", wintypes.DWORD),
+        ]
+
+    def is_gp(name: str) -> bool:
+        u = (name or "").upper()
+        return "GP200" in u or "GP-200" in u or "VALETON" in u
+
+    in_idx, out_idx, dev_name = -1, -1, ""
+    for i in range(winmm.midiInGetNumDevs()):
+        caps = MIDIINCAPSW()
+        if winmm.midiInGetDevCapsW(i, ctypes.byref(caps), ctypes.sizeof(caps)) == 0:
+            if is_gp(caps.szPname):
+                in_idx = i
+                dev_name = caps.szPname
+                break
+    for i in range(winmm.midiOutGetNumDevs()):
+        caps = MIDIOUTCAPSW()
+        if winmm.midiOutGetDevCapsW(i, ctypes.byref(caps), ctypes.sizeof(caps)) == 0:
+            if is_gp(caps.szPname):
+                out_idx = i
+                if not dev_name:
+                    dev_name = caps.szPname
+                break
+    if in_idx < 0 or out_idx < 0:
+        raise FileNotFoundError("No se detectó la Valeton GP-200 por USB-MIDI en Windows (WinMM).")
+    return in_idx, out_idx, f"WinMM:{dev_name}"
+
+
 def find_gp200_midi() -> str:
+    if IS_WINDOWS:
+        _, _, label = _winmm_find_ports()
+        return label
     for card_path in sorted(glob.glob("/sys/class/sound/card*")):
         id_file = os.path.join(card_path, "id")
         if os.path.exists(id_file):
@@ -176,14 +236,158 @@ def validate_write_record(rtype: int, val: bytes):
             raise ValueError("Operación de sistema / factory reset bloqueada por seguridad.")
 
 
+class _WinMmMidiBackend:
+    """Zero-dependency Windows WinMM SysEx transport using ctypes."""
+
+    def __init__(self):
+        import ctypes
+        from ctypes import wintypes
+
+        self.ctypes = ctypes
+        self.winmm = ctypes.windll.winmm
+        self.h_in = ctypes.c_void_p()
+        self.h_out = ctypes.c_void_p()
+        self.rx_queue: queue.Queue[bytes] = queue.Queue()
+        self._closed = False
+        self._in_hdrs = []
+        self._in_bufs = []
+
+        class MIDIHDR(ctypes.Structure):
+            pass
+
+        MIDIHDR._fields_ = [
+            ("lpData", ctypes.c_char_p),
+            ("dwBufferLength", wintypes.DWORD),
+            ("dwBytesRecorded", wintypes.DWORD),
+            ("dwUser", ctypes.c_size_t),
+            ("dwFlags", wintypes.DWORD),
+            ("lpNext", ctypes.POINTER(MIDIHDR)),
+            ("reserved", ctypes.c_size_t),
+            ("dwOffset", wintypes.DWORD),
+            ("dwReserved", ctypes.c_size_t * 8),
+        ]
+        self.MIDIHDR = MIDIHDR
+        self.CALLBACK_TYPE = ctypes.WINFUNCTYPE(
+            None, ctypes.c_void_p, wintypes.UINT, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t
+        )
+        self._cb_ref = self.CALLBACK_TYPE(self._on_midi_in)
+
+    def _on_midi_in(self, hmidi, wmsg, dwinst, dwparam1, dwparam2):
+        # MIM_LONGDATA = 0x3C4
+        if self._closed or wmsg != 0x3C4 or not dwparam1:
+            return
+        try:
+            hdr = self.ctypes.cast(dwparam1, self.ctypes.POINTER(self.MIDIHDR)).contents
+            n = int(hdr.dwBytesRecorded)
+            if n > 0 and hdr.lpData:
+                raw = self.ctypes.string_at(hdr.lpData, n)
+                self.rx_queue.put(raw)
+            if not self._closed and self.h_in.value:
+                hdr.dwBytesRecorded = 0
+                self.winmm.midiInAddBuffer(self.h_in, dwparam1, self.ctypes.sizeof(self.MIDIHDR))
+        except Exception:
+            pass
+
+    def open(self) -> str:
+        in_idx, out_idx, label = _winmm_find_ports()
+        self._closed = False
+        CALLBACK_FUNCTION = 0x00030000
+        rc_in = self.winmm.midiInOpen(
+            self.ctypes.byref(self.h_in), in_idx, self._cb_ref, 0, CALLBACK_FUNCTION
+        )
+        if rc_in != 0:
+            raise IOError(f"WinMM midiInOpen falló (código {rc_in})")
+        rc_out = self.winmm.midiOutOpen(self.ctypes.byref(self.h_out), out_idx, 0, 0, 0)
+        if rc_out != 0:
+            self.winmm.midiInClose(self.h_in)
+            self.h_in = self.ctypes.c_void_p()
+            raise IOError(f"WinMM midiOutOpen falló (código {rc_out})")
+
+        # Queue 8 x 4KB SysEx receive buffers
+        for _ in range(8):
+            buf = self.ctypes.create_string_buffer(4096)
+            hdr = self.MIDIHDR()
+            hdr.lpData = self.ctypes.cast(buf, self.ctypes.c_char_p)
+            hdr.dwBufferLength = 4096
+            self.winmm.midiInPrepareHeader(self.h_in, self.ctypes.byref(hdr), self.ctypes.sizeof(hdr))
+            self.winmm.midiInAddBuffer(self.h_in, self.ctypes.byref(hdr), self.ctypes.sizeof(hdr))
+            self._in_bufs.append(buf)
+            self._in_hdrs.append(hdr)
+        self.winmm.midiInStart(self.h_in)
+        return label
+
+    def drain(self):
+        while True:
+            try:
+                self.rx_queue.get_nowait()
+            except queue.Empty:
+                break
+
+    def write(self, data: bytes):
+        if not self.h_out.value:
+            raise IOError("Puerto MIDI Windows cerrado")
+        buf = self.ctypes.create_string_buffer(data, len(data))
+        hdr = self.MIDIHDR()
+        hdr.lpData = self.ctypes.cast(buf, self.ctypes.c_char_p)
+        hdr.dwBufferLength = len(data)
+        self.winmm.midiOutPrepareHeader(self.h_out, self.ctypes.byref(hdr), self.ctypes.sizeof(hdr))
+        rc = self.winmm.midiOutLongMsg(self.h_out, self.ctypes.byref(hdr), self.ctypes.sizeof(hdr))
+        # Wait briefly for MHDR_DONE (0x01)
+        t0 = time.monotonic()
+        while (hdr.dwFlags & 0x01) == 0 and (time.monotonic() - t0) < 0.5:
+            time.sleep(0.001)
+        self.winmm.midiOutUnprepareHeader(self.h_out, self.ctypes.byref(hdr), self.ctypes.sizeof(hdr))
+        if rc != 0:
+            raise IOError(f"WinMM midiOutLongMsg falló (código {rc})")
+
+    def read(self, timeout: float = 0.1) -> bytes:
+        try:
+            return self.rx_queue.get(timeout=timeout)
+        except queue.Empty:
+            return b""
+
+    def close(self):
+        self._closed = True
+        if self.h_in.value:
+            try:
+                self.winmm.midiInStop(self.h_in)
+                self.winmm.midiInReset(self.h_in)
+                for hdr in self._in_hdrs:
+                    self.winmm.midiInUnprepareHeader(self.h_in, self.ctypes.byref(hdr), self.ctypes.sizeof(hdr))
+                self.winmm.midiInClose(self.h_in)
+            except Exception:
+                pass
+            self.h_in = self.ctypes.c_void_p()
+        if self.h_out.value:
+            try:
+                self.winmm.midiOutReset(self.h_out)
+                self.winmm.midiOutClose(self.h_out)
+            except Exception:
+                pass
+            self.h_out = self.ctypes.c_void_p()
+        self._in_hdrs.clear()
+        self._in_bufs.clear()
+
+
 class RawMidiTransport:
     def __init__(self):
         self.lock = threading.RLock()
         self.fd: int | None = None
+        self.winmm: _WinMmMidiBackend | None = None
         self.dev_path: str | None = None
 
     def open(self, force: bool = False) -> str:
         with self.lock:
+            if IS_WINDOWS:
+                if not force and self.winmm is not None and self.dev_path:
+                    return self.dev_path
+                self.close()
+                be = _WinMmMidiBackend()
+                dev = be.open()
+                self.winmm = be
+                self.dev_path = dev
+                be.drain()
+                return dev
             dev = find_gp200_midi()
             if not force and self.fd is not None and self.dev_path == dev:
                 return dev
@@ -195,6 +399,12 @@ class RawMidiTransport:
 
     def close(self):
         with self.lock:
+            if self.winmm is not None:
+                try:
+                    self.winmm.close()
+                except Exception:
+                    pass
+                self.winmm = None
             if self.fd is not None:
                 try:
                     os.close(self.fd)
@@ -204,6 +414,10 @@ class RawMidiTransport:
             self.dev_path = None
 
     def _drain(self):
+        if IS_WINDOWS:
+            if self.winmm is not None:
+                self.winmm.drain()
+            return
         if self.fd is None:
             return
         while True:
@@ -215,6 +429,11 @@ class RawMidiTransport:
                 break
 
     def _write_all(self, data: bytes):
+        if IS_WINDOWS:
+            if self.winmm is None:
+                raise IOError("Puerto MIDI Windows cerrado")
+            self.winmm.write(data)
+            return
         if self.fd is None:
             raise IOError("Puerto MIDI cerrado")
         view = memoryview(data)
@@ -239,7 +458,7 @@ class RawMidiTransport:
         frame_delay: float = 0.004,
     ) -> list[tuple[int, bytes]]:
         with self.lock:
-            if self.fd is None:
+            if (IS_WINDOWS and self.winmm is None) or (not IS_WINDOWS and self.fd is None):
                 self.open()
             self._drain()
             for idx, f in enumerate(frames):
@@ -257,16 +476,21 @@ class RawMidiTransport:
             deadline = time.monotonic() + timeout
             while time.monotonic() < deadline:
                 rem = max(0.01, deadline - time.monotonic())
-                r, _, _ = select.select([self.fd], [], [], min(rem, 0.1))
-                if not r:
-                    continue
-                try:
-                    data = os.read(self.fd, 8192)
-                except BlockingIOError:
-                    continue
-                except OSError as e:
-                    self.close()
-                    raise IOError(f"Se desconectó el puerto MIDI: {e}") from e
+                if IS_WINDOWS:
+                    data = self.winmm.read(min(rem, 0.1)) if self.winmm else b""
+                    if not data:
+                        continue
+                else:
+                    r, _, _ = select.select([self.fd], [], [], min(rem, 0.1))
+                    if not r:
+                        continue
+                    try:
+                        data = os.read(self.fd, 8192)
+                    except BlockingIOError:
+                        continue
+                    except OSError as e:
+                        self.close()
+                        raise IOError(f"Se desconectó el puerto MIDI: {e}") from e
 
                 for b in data:
                     if b >= 0xF8:

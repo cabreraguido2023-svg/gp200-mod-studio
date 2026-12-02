@@ -1,0 +1,41 @@
+name: Build GP-200 Mod Studio (Windows .exe)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'app.py'
+      - 'native_windows.py'
+      - 'gp200/**'
+      - 'web/**'
+      - '.github/workflows/build-windows.yml'
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build standalone GP200-Mod-Studio-Windows.exe
+        run: |
+          pyinstaller --noconfirm --onefile --windowed ^
+            --name GP200-Mod-Studio-Windows ^
+            --add-data "web;web" ^
+            --add-data "gp200;gp200" ^
+            --hidden-import app ^
+            native_windows.py
+
+      - name: Upload Windows executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GP200-Mod-Studio-Windows
+          path: dist/GP200-Mod-Studio-Windows.exe

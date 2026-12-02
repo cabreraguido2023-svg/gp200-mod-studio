@@ -1947,9 +1947,9 @@
       </section>
     </main>
 
-    <nav class="bnav">
+    <nav class="bnav" style="grid-template-columns:repeat(4,minmax(0,1fr));">
       <button class="active" data-pg="studio"><svg class="m-ico" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2.2"/></svg><span>Studio</span></button>
-      <button data-pg="songs"><svg class="m-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Canciones</span></button>
+      <button class="hidden" data-pg="songs" style="display:none !important;"><svg class="m-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Canciones</span></button>
       <button data-pg="t3k"><svg class="m-ico" viewBox="0 0 24 24"><path d="M2 12h3l2.5-6 3.5 12 3.5-9 2.5 3H22"/></svg><span>TONE3000</span></button>
       <button data-pg="io"><svg class="m-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Global</span></button>
       <button data-pg="offline"><svg class="m-ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Offline</span><span class="nav-badge hidden" id="mOffNavBadge">0</span></button>
@@ -1989,6 +1989,9 @@
           <button type="button" class="btn btn-sm hidden" id="mBtnAutoDiscover"><svg class="m-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg> Buscar PC</button>
         </div>
         <div id="mDiscoveredList" class="off-list hidden"></div>
+        <div class="row">
+          <button type="button" class="btn btn-ok btn-sm" id="mBtnAndroidHotspot" style="flex:1;"><svg class="m-ico" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg> Buscar PC en Hotspot Android</button>
+        </div>
         <div class="row">
           <button type="button" class="btn btn-sm" id="mBtnPresetHotspot" style="flex:1;"><svg class="m-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4"/></svg> Hotspot PC (10.42.0.1)</button>
           <button type="button" class="btn btn-sm" id="mBtnPresetHome" style="flex:1;"><svg class="m-ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg> Red Casa (192.168.1.35)</button>
@@ -4883,13 +4886,17 @@
       $("mConnStatus").textContent = "Conectando GP-200 por USB-C...";
       window.GP200Android.usbConnectAsync(-1);
     });
-    $("mBtnAutoDiscover").addEventListener("click", () => {
+    const triggerPcDiscovery = (msg) => {
       if (HAS_ANDROID && window.GP200Android.discoverPc) {
         $("mDiscoveredList").classList.remove("hidden");
-        $("mDiscoveredList").innerHTML = `<div class="hint">Buscando PC Linux en tu Wi-Fi...</div>`;
+        $("mDiscoveredList").innerHTML = `<div class="hint">${msg || "Buscando PC Linux en tu Wi-Fi / Hotspot Android..."}</div>`;
         window.GP200Android.discoverPc();
+      } else {
+        toast("Disponible desde el APK de Android", true);
       }
-    });
+    };
+    $("mBtnAutoDiscover").addEventListener("click", () => triggerPcDiscovery("Buscando PC Linux en tu Wi-Fi..."));
+    $("mBtnAndroidHotspot")?.addEventListener("click", () => triggerPcDiscovery("Escaneando red de Hotspot Android buscando tu PC..."));
     $("mBtnConnectWifi").addEventListener("click", async () => {
       const u = $("mPcUrlInput").value.trim(), p = $("mPcPinInput").value.trim();
       if (u) { M.pcUrl = u; localStorage.setItem(STORAGE.PC_URL, u); }
