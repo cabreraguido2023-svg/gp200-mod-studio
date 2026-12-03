@@ -2532,18 +2532,18 @@ async function browseT3k(mode = "trending") {
   if (mode === "search" && !q) {
     return toast("Escribí qué ampli o pedal querés buscar", "error");
   }
-  $("t3kStatusBox").textContent = `Consultando TONE3000 (${mode}${q ? `: "${q}"` : ""}) filtrado en NAM Architecture 2...`;
+  $("t3kStatusBox").textContent = `Consultando TONE3000 (${mode}${q ? `: "${q}"` : ""})${$("t3kOnlyLite")?.checked ? " · Solo NAM A2 Lite" : " · Todos los resultados"}...`;
   const grid = $("t3kResults");
   grid.innerHTML = "";
   try {
-    const onlyLite = $("t3kOnlyLite").checked ? "1" : "0";
+    const onlyLite = $("t3kOnlyLite")?.checked ? "1" : "0";
     const params = new URLSearchParams({ mode, query: q, gear, page: "1", only_lite: onlyLite });
     const res = await api(`/api/tone3000/browse?${params.toString()}`);
     if (!res.tones || !res.tones.length) {
-      $("t3kStatusBox").textContent = "No aparecieron tonos NAM Architecture 2 para esa búsqueda. Probá otro nombre o usá '★ Explorar Selector TONE3000'.";
+      $("t3kStatusBox").textContent = "No aparecieron resultados para esa búsqueda. Probá desactivar el filtro 'Solo NAM A2 Lite' o usar otro nombre.";
       return;
     }
-    $("t3kStatusBox").textContent = `Encontrados ${res.tones.length} tonos NAM Architecture 2. Hacé clic en "Ver modelos .nam" para filtrar los A2 Lite y guardarlos.`;
+    $("t3kStatusBox").textContent = `Encontrados ${res.tones.length} resultados en TONE3000. Hacé clic en "Ver modelos" para instalar en tu GP-200.`;
     res.tones.forEach((t) => {
       const card = document.createElement("div");
       card.className = "t3k-item";
@@ -2602,31 +2602,42 @@ async function openT3kModels(toneId) {
     res.models.forEach((m) => {
       const row = document.createElement("div");
       row.className = "t3k-model-row";
+      const badgeTxt = m.isIr ? "CAB / IR" : (m.likelyA2Lite ? "NAM A2 LITE" : (m.size || "NAM → SnapTone"));
+      const badgeCls = m.isIr ? "ok" : (m.likelyA2Lite ? "ok" : "");
       row.innerHTML = `
         <div>
           <strong>${escHtml(m.name)}</strong>
-          <span class="compat-badge ${m.likelyA2Lite ? "ok" : "bad"}">${escHtml(m.size || (m.likelyA2Lite ? "A2 / Lite" : "Standard"))}</span>
+          <span class="compat-badge ${badgeCls}">${escHtml(badgeTxt)}</span>
         </div>
-        <button class="btn btn-primary btn-sm btn-dl-model">⬇ Guardar en Biblioteca</button>
+        <button class="btn btn-primary btn-sm btn-dl-model">⬇ Instalar en GP-200</button>
       `;
       const btn = row.querySelector(".btn-dl-model");
       btn.addEventListener("click", async () => {
-        btn.disabled = true;
-        btn.textContent = "Descargando y validando...";
-        try {
-          const dl = await api("/api/tone3000/download", {
-            method: "POST",
-            body: { modelUrl: m.modelUrl, filename: m.name, toneTitle: t.title },
-          });
-          $("t3kStatusBox").textContent = `${dl.compatible ? "✓ COMPATIBLE GP-200 A2 LITE" : "⚠ GUARDADO (NO ES A2 LITE 48kHz)"}: ${dl.filename}\n${dl.message}`;
-          toast(dl.compatible ? `Guardado A2 Lite: ${dl.filename}` : `Guardado (incompatible A2 Lite): ${dl.filename}`, dl.compatible ? "ok" : "error");
-          await loadNamLibrary();
-        } catch (err) {
-          toast(err.message, "error");
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "⬇ Guardar en Biblioteca";
-        }
+        openSmartUploadDestinationModal({
+          title: m.name,
+          isIr: !!m.isIr,
+          isA2Lite: !!m.likelyA2Lite,
+          gear: m.gear || t.gear || "",
+          onSelect: async (targetBlock, slotIdx) => {
+            btn.disabled = true;
+            btn.textContent = "Descargando e instalando...";
+            try {
+              const dl = await api("/api/tone3000/download", {
+                method: "POST",
+                body: { modelUrl: m.modelUrl, filename: m.name, toneTitle: t.title, targetBlock, slot: slotIdx },
+              });
+              const targetLabel = targetBlock === "ir" ? `IR ${String(slotIdx + 1).padStart(2, "0")}` : (targetBlock === "nam" ? `NAM ${String(slotIdx + 1).padStart(2, "0")}` : `SnapTone (${targetBlock.toUpperCase()} #${slotIdx + 1})`);
+              $("t3kStatusBox").textContent = `✓ Guardado para ${targetLabel}: ${dl.filename}\n${dl.message || ""}`;
+              toast(`✓ Listo para ${targetLabel}: ${dl.filename}`, "ok");
+              await loadNamLibrary();
+            } catch (err) {
+              toast(err.message, "error");
+            } finally {
+              btn.disabled = false;
+              btn.textContent = "⬇ Instalar en GP-200";
+            }
+          },
+        });
       });
       mList.appendChild(row);
     });
@@ -2634,6 +2645,95 @@ async function openT3kModels(toneId) {
   } catch (err) {
     box.innerHTML = `<div class="hint">Error cargando modelos: ${escHtml(err.message)}</div>`;
   }
+}
+
+function openSmartUploadDestinationModal({ title, isIr, isA2Lite, gear, onSelect }) {
+  document.getElementById("smartUploadDestModal")?.remove();
+  const bd = document.createElement("div");
+  bd.id = "smartUploadDestModal";
+  bd.className = "modal-backdrop";
+  bd.style.zIndex = "130";
+
+  const choices = [];
+  if (isIr) {
+    choices.push({ id: "ir", title: "Bloque CAB · Slots IR (01–20)", desc: "Captura de cabina / IR: solo se carga en el apartado de IRs.", slots: 20, prefix: "IR", recommended: true });
+  } else {
+    if (isA2Lite) {
+      choices.push({ id: "nam", title: "Bloque NAM (Slots 01–32)", desc: "Compatible nativo NAM A2 Lite 48kHz en tu GP-200.", slots: 32, prefix: "NAM", recommended: true });
+    }
+    const isPedal = /pedal|od|dist|fuzz|drive/i.test(`${gear} ${title}`);
+    choices.push({
+      id: isPedal ? "dst" : "amp",
+      title: isPedal ? "Bloque DST · SnapTone (1–5)" : "Bloque AMP · SnapTone (1–5)",
+      desc: isA2Lite ? "Conversión automática a SnapTone para usar en bloque AMP/DST." : "No es NAM A2 Lite: el bloque NAM solo acepta A2 Lite. Se convierte automáticamente a SnapTone.",
+      slots: 5,
+      prefix: "SnapTone",
+      recommended: !isA2Lite,
+    });
+    if (!isPedal) {
+      choices.push({
+        id: "dst",
+        title: "Bloque DST · SnapTone (1–5)",
+        desc: "Conversión automática a SnapTone en el bloque de distorsión/overdrive.",
+        slots: 5,
+        prefix: "SnapTone",
+        recommended: false,
+      });
+    }
+  }
+
+  let selectedTarget = choices[0];
+  bd.innerHTML = `
+    <div class="modal glass-card" style="max-width:500px;width:92vw;">
+      <div class="card-head" style="margin-bottom:10px;">
+        <div>
+          <span class="eyebrow">CARGAR EN LA GP-200</span>
+          <h2 style="margin:2px 0 0;font-size:16px;">${escHtml(title)}</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseSmartDest">✕</button>
+      </div>
+      ${!isIr && !isA2Lite ? `<div class="hint" style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#fde68a;">⚠ El bloque <strong>NAM</strong> solo acepta <strong>NAM A2 Lite</strong>. Esta captura se convertirá automáticamente a <strong>SnapTone</strong>.</div>` : ""}
+      <div id="smartDestChoices" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+      <div class="row-gap" style="justify-content:space-between;align-items:center;">
+        <label style="font-size:12px;color:var(--grey);">Slot destino:
+          <select id="smartDestSlot" style="margin-left:6px;"></select>
+        </label>
+        <button type="button" class="btn btn-primary" id="btnConfirmSmartDest">⬇ Cargar en pedalera</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(bd);
+
+  const listEl = bd.querySelector("#smartDestChoices");
+  const slotSel = bd.querySelector("#smartDestSlot");
+  const populateSlots = (ch) => {
+    slotSel.innerHTML = Array.from({ length: ch.slots }, (_, i) =>
+      `<option value="${i}">${ch.prefix} ${String(i + 1).padStart(2, "0")}</option>`
+    ).join("");
+  };
+  const renderChoices = () => {
+    listEl.innerHTML = "";
+    choices.forEach((ch) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const active = selectedTarget.id === ch.id;
+      btn.style.cssText = `width:100%;text-align:left;padding:10px 12px;border-radius:12px;cursor:pointer;border:1.5px solid ${active ? "var(--accent, #22c55e)" : "var(--s3)"};background:${active ? "color-mix(in srgb, var(--accent, #22c55e) 14%, var(--s1))" : "var(--bg)"};color:var(--fg);`;
+      btn.innerHTML = `<div style="font-weight:800;font-size:13px;">${escHtml(ch.title)} ${ch.recommended ? `<span class="compat-badge ok" style="margin-left:6px;">RECOMENDADO</span>` : ""}</div><div class="hint" style="margin-top:3px;">${escHtml(ch.desc)}</div>`;
+      btn.addEventListener("click", () => { selectedTarget = ch; populateSlots(ch); renderChoices(); });
+      listEl.appendChild(btn);
+    });
+  };
+  populateSlots(selectedTarget);
+  renderChoices();
+
+  bd.querySelector("#btnCloseSmartDest").addEventListener("click", () => bd.remove());
+  bd.addEventListener("click", (e) => { if (e.target === bd) bd.remove(); });
+  bd.querySelector("#btnConfirmSmartDest").addEventListener("click", () => {
+    const slotIdx = Number(slotSel.value) || 0;
+    const targetId = selectedTarget.id;
+    bd.remove();
+    if (onSelect) onSelect(targetId, slotIdx);
+  });
 }
 
 /* ==================== OFFLINE PRESETS LIBRARY ==================== */

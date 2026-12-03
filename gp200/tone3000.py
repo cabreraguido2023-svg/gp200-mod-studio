@@ -227,9 +227,11 @@ class Tone3000Manager:
             raise RuntimeError(f"TONE3000 API ({st}): {msg}")
         return json.loads(body.decode("utf-8"))
 
-    def browse_tones(self, mode: str = "trending", query: str = "", gear: str = "all", page: int = 1, only_lite: bool = True) -> dict:
-        params = {"format": "nam", "architecture": "2"}
+    def browse_tones(self, mode: str = "trending", query: str = "", gear: str = "all", page: int = 1, only_lite: bool = False) -> dict:
+        params = {}
         if only_lite:
+            params["format"] = "nam"
+            params["architecture"] = "2"
             params["sizes"] = "lite"
         if gear and gear != "all":
             params["gear"] = gear
@@ -237,16 +239,16 @@ class Tone3000Manager:
         if mode == "search" and query.strip():
             params["query"] = query.strip()
             params["page"] = str(max(1, page))
-            params["page_size"] = "20"
+            params["page_size"] = "24"
             ep = f"/api/v1/tones/search?{urllib.parse.urlencode(params)}"
         elif mode == "latest":
-            ep = f"/api/v1/tones/latest?{urllib.parse.urlencode(params)}"
+            ep = f"/api/v1/tones/latest?{urllib.parse.urlencode(params)}" if params else "/api/v1/tones/latest"
         elif mode == "favorited":
-            ep = f"/api/v1/tones/favorited?{urllib.parse.urlencode(params)}"
+            ep = f"/api/v1/tones/favorited?{urllib.parse.urlencode(params)}" if params else "/api/v1/tones/favorited"
         elif mode == "downloaded":
-            ep = f"/api/v1/tones/downloaded?{urllib.parse.urlencode(params)}"
+            ep = f"/api/v1/tones/downloaded?{urllib.parse.urlencode(params)}" if params else "/api/v1/tones/downloaded"
         else:
-            ep = f"/api/v1/tones/trending?{urllib.parse.urlencode(params)}"
+            ep = f"/api/v1/tones/trending?{urllib.parse.urlencode(params)}" if params else "/api/v1/tones/trending"
         raw = self._api_get(ep)
         items = raw.get("data", raw if isinstance(raw, list) else [])
         tones = []
@@ -263,33 +265,33 @@ class Tone3000Manager:
             })
         return {"tones": tones, "mode": mode}
 
-    def get_tone_models(self, tone_id: str | int, only_a2_lite: bool = True) -> dict:
+    def get_tone_models(self, tone_id: str | int, only_a2_lite: bool = False) -> dict:
         tone = self._api_get(f"/api/v1/tones/{tone_id}")
         tone_obj = tone.get("data", tone)
-        m_resp = self._api_get(f"/api/v1/models?tone_id={tone_id}&architecture=2")
+        q = f"/api/v1/models?tone_id={tone_id}" + ("&architecture=2" if only_a2_lite else "")
+        m_resp = self._api_get(q)
         models_raw = m_resp.get("data", m_resp if isinstance(m_resp, list) else [])
+        tone_gear = str(tone_obj.get("gear") or "").lower()
         models = []
         for m in models_raw:
-            size_str = str(m.get("size") or m.get("architecture") or "").lower()
+            size_str = str(m.get("size") or "").lower()
+            arch_str = str(m.get("architecture") or "").lower()
             name_str = str(m.get("name") or "")
-            is_lite_hint = (
-                "lite" in size_str
-                or "a2" in size_str
-                or "lite" in name_str.lower()
-                or str(m.get("architecture", "")) == "2"
-            )
+            url_str = str(m.get("model_url") or "")
+            is_ir = url_str.lower().endswith((".wav", ".ir")) or tone_gear in ("ir", "cab", "cabinet") or "ir" in size_str
+            is_a2_lite = (not is_ir) and (("lite" in size_str or "lite" in name_str.lower()) and ("2" in arch_str or "a2" in size_str or "a2" in name_str.lower()))
             models.append({
                 "id": m.get("id"),
                 "name": name_str or f"Model {m.get('id')}",
-                "size": m.get("size") or "",
+                "size": m.get("size") or ("IR" if is_ir else ""),
                 "architecture": m.get("architecture") or "",
-                "modelUrl": m.get("model_url") or "",
-                "likelyA2Lite": is_lite_hint,
+                "modelUrl": url_str,
+                "gear": tone_gear,
+                "isIr": is_ir,
+                "likelyA2Lite": is_a2_lite,
             })
         if only_a2_lite:
-            lite_only = [m for m in models if "lite" in (m["size"] + " " + m["name"]).lower()]
-            if lite_only:
-                models = lite_only
+            models = [m for m in models if m["likelyA2Lite"]]
         return {
             "tone": {
                 "id": tone_obj.get("id", tone_id),
