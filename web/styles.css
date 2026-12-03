@@ -439,7 +439,7 @@ input:focus, select:focus { outline: none; border-color: var(--fg); }
   padding: 2px 7px; border-radius: var(--r-pill);
   background: var(--s2); color: var(--fg); border: 1px solid var(--s3);
 }
-.block-tile.selected .block-fam { background: var(--fg); color: var(--ink); border-color: var(--fg); }
+.block-tile.selected .block-fam { border-color: var(--s3); }
 .block-fam.fam-NAM { border-color: var(--red); color: var(--fg); }
 .block-tile.selected .block-fam.fam-NAM { background: var(--red); border-color: var(--red); color: var(--fg); }
 
@@ -2850,10 +2850,17 @@ body[data-theme="boutique-cream"] .block-tile.selected .minimal-pedal-svg {
   filter: drop-shadow(0 0 9px var(--mc)) drop-shadow(0 0 3px var(--mc)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.25)) !important;
 }
 .block-tile.selected .block-model-btn {
-  background: var(--mc);
-  color: #ffffff;
-  border-color: var(--mc);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--mc) 45%, transparent);
+  border-color: var(--s3);
+}
+.block-tile .block-model-btn {
+  padding: 5px 10px;
+  font-size: 11px;
+  min-height: 26px;
+}
+.block-tile .block-fam-btn {
+  padding: 4px 9px;
+  font-size: 10px;
+  min-height: 23px;
 }
 
 /* INTEGRATED CLICKABLE FAMILY & MODEL CONTROLS ON EACH CHAIN BLOCK */
