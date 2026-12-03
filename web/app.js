@@ -704,7 +704,7 @@ function renderChain(p, dc) {
     const tile = document.createElement("div");
     tile.className = `block-tile fam-${ef.familyName}` + (ef.enabled ? "" : " off") + (state.selectedModule === modIdx ? " selected" : "");
     tile.draggable = false;
-    const skinGlow = window.PedalArt?.skinColor ? window.PedalArt.skinColor(ef) : (FAMILY_ACCENT[ef.familyName] || "#ef4444");
+    const skinGlow = window.PedalArt?.skinColor ? window.PedalArt.skinColor(ef, pedalArtMode()) : (FAMILY_ACCENT[ef.familyName] || "#ef4444");
     tile.style.setProperty("--mc", skinGlow);
 
     let branchHtml = "";
@@ -996,7 +996,7 @@ function renderBlockPickerBody() {
         family: f.id, familyName: f.name, ordinal: sampleAlgo.ordinal || 0,
         algorithmName: sampleAlgo.name || f.name, enabled: true, isNone: false, module: 90 + f.id,
       };
-      const glowCol = window.PedalArt?.skinColor ? window.PedalArt.skinColor(fakeEf) : (FAMILY_ACCENT[f.name] || "#ef4444");
+      const glowCol = window.PedalArt?.skinColor ? window.PedalArt.skinColor(fakeEf, artMode) : (FAMILY_ACCENT[f.name] || "#ef4444");
       const artHtml = window.PedalArt ? window.PedalArt.render(fakeEf, artMode) : "";
       const btn = document.createElement("button");
       btn.type = "button";
@@ -1031,7 +1031,7 @@ function renderBlockPickerBody() {
       family: fam.id, familyName: fam.name, ordinal: a.ordinal,
       algorithmName: a.name, enabled: true, isNone: !!a.isNone, module: 100 + a.ordinal,
     };
-    const glowCol = window.PedalArt?.skinColor ? window.PedalArt.skinColor(fakeEf) : (FAMILY_ACCENT[fam.name] || "#ef4444");
+    const glowCol = window.PedalArt?.skinColor ? window.PedalArt.skinColor(fakeEf, artMode) : (FAMILY_ACCENT[fam.name] || "#ef4444");
     const artHtml = window.PedalArt ? window.PedalArt.render(fakeEf, artMode) : "";
     const btn = document.createElement("button");
     btn.type = "button";
@@ -1105,7 +1105,7 @@ function renderInspector(p) {
   if (!ef || !state.catalog) return;
 
   const accent = (window.PedalArt && typeof window.PedalArt.skinColor === "function")
-    ? window.PedalArt.skinColor(ef)
+    ? window.PedalArt.skinColor(ef, pedalArtMode())
     : (FAMILY_ACCENT[ef.familyName] || "#5b8cff");
   document.documentElement.style.setProperty("--glow-color", accent + "2b");
 
@@ -1494,7 +1494,7 @@ function openPatchSettingsModal() {
   p.chain.forEach((modIdx) => {
     const ef = p.effects[modIdx];
     const on = (selCtrl.mask & (1 << modIdx)) !== 0;
-    const col = FAMILY_ACCENT[ef.familyName] || "#94a3b8";
+    const col = window.PedalArt?.skinColor ? window.PedalArt.skinColor(ef, pedalArtMode()) : (FAMILY_ACCENT[ef.familyName] || "#94a3b8");
     const pick = document.createElement("button");
     pick.type = "button";
     pick.className = "hw-pedal-pick" + (on ? " assigned" : "");

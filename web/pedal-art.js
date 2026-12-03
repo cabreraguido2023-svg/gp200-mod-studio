@@ -1880,9 +1880,26 @@ window.PedalArt = (() => {
     return renderRealistic(ef);
   }
 
-  function skinColor(ef) {
+  function skinColor(ef, mode = "realistic") {
     if (!ef || ef.isNone) return "#64748b";
     const fam = ef.familyName || "DST";
+    if (mode === "gp200-hw") {
+      const HW_GLOW = {
+        PRE: "#3b98ff",
+        WAH: "#94a3b8",
+        DST: "#ff3856",
+        AMP: "#c4a775",
+        NR:  "#cbd5e1",
+        CAB: "#94a3b8",
+        EQ:  "#1fe09c",
+        MOD: "#3cd6ff",
+        DLY: "#ff3d96",
+        RVB: "#ffac36",
+        VOL: "#94a3b8",
+        NAM: "#8b5cf6",
+      };
+      return HW_GLOW[fam] || "#ff3856";
+    }
     const clean = String(ef.algorithmName || "").replace(/^(?:IR|NAM|SnapTone)\s*\d+\s*[·:\-_]?\s*/i, "").trim();
     const n = clean.toLowerCase();
     const empty = !clean || /^(vac[ií]o|empty|none|---|\d+)$/i.test(clean);
