@@ -1915,6 +1915,28 @@ body[data-theme="boutique-cream"] .block-tile { background: #f8f3e8; }
 body[data-theme="boutique-cream"] .block-tile.selected { background: #ffffff; }
 body[data-theme="boutique-cream"] .modal-backdrop { background: rgba(241, 234, 220, 0.78); }
 
+/* ==================== 20 UNIFIED LIVE STAGE THEMES FOR PC ==================== */
+body[data-theme="consola-esmeralda"] { --accent: #10b981; --red: #d71921; }
+body[data-theme="onstage-blue"]      { --accent: #1a8cff; --red: #1a8cff; }
+body[data-theme="obsidiana-carmesi"] { --accent: #e11d48; --red: #e11d48; }
+body[data-theme="fuego-altar"]       { --accent: #f59e0b; --red: #f59e0b; }
+body[data-theme="cobalto-nocturno"]  { --accent: #3b82f6; --red: #3b82f6; }
+body[data-theme="escenario-polar"]   { --accent: #38bdf8; --red: #38bdf8; }
+body[data-theme="brasas-vivo"]       { --accent: #f97316; --red: #f97316; }
+body[data-theme="horizonte-neon"]    { --accent: #06b6d4; --red: #06b6d4; }
+body[data-theme="acustica-indigo"]   { --accent: #6366f1; --red: #6366f1; }
+body[data-theme="atmosfera-violeta"] { --accent: #a855f7; --red: #a855f7; }
+body[data-theme="bruma-nordica"]     { --accent: #67b7d1; --red: #67b7d1; }
+body[data-theme="pergamino-vintage"] { --accent: #d97706; --red: #d97706; }
+body[data-theme="rosa-neon"]         { --accent: #ec4899; --red: #ec4899; }
+body[data-theme="menta-electrica"]   { --accent: #2dd4bf; --red: #2dd4bf; }
+body[data-theme="oro-estudio"]       { --accent: #eab308; --red: #eab308; }
+body[data-theme="lavanda-estelar"]   { --accent: #c084fc; --red: #c084fc; }
+body[data-theme="lima-stage"]        { --accent: #84cc16; --red: #84cc16; }
+body[data-theme="coral-sunset"]      { --accent: #fb7185; --red: #fb7185; }
+body[data-theme="turquesa-abismo"]   { --accent: #14b8a6; --red: #14b8a6; }
+body[data-theme="titanio-puro"]      { --accent: #94a3b8; --red: #94a3b8; }
+
 /* ==================== ATMOSPHERIC GLASS MODE (MATCHING LIVE STAGE) ==================== */
 body.glass-mode {
   background:

@@ -19,18 +19,28 @@ const FAMILY_ACCENT = {
 };
 
 const THEME_DEFS = [
+  { id: "consola-esmeralda", name: "Consola Esmeralda", sub: "Live Stage · Default", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#10b981", light: false },
+  { id: "onstage-blue", name: "Azul Escenario", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#1a8cff", light: false },
+  { id: "obsidiana-carmesi", name: "Obsidiana Carmesí", sub: "Live Stage · Rojo", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#e11d48", light: false },
+  { id: "fuego-altar", name: "Fuego de Altar", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#f59e0b", light: false },
+  { id: "cobalto-nocturno", name: "Cobalto Nocturno", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#3b82f6", light: false },
+  { id: "escenario-polar", name: "Escenario Polar", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#38bdf8", light: false },
+  { id: "brasas-vivo", name: "Brasas del Vivo", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#f97316", light: false },
+  { id: "horizonte-neon", name: "Horizonte Neón", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#06b6d4", light: false },
+  { id: "acustica-indigo", name: "Acústica Índigo", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#6366f1", light: false },
+  { id: "atmosfera-violeta", name: "Atmósfera Violeta", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#a855f7", light: false },
+  { id: "bruma-nordica", name: "Bruma Nórdica", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#67b7d1", light: false },
+  { id: "pergamino-vintage", name: "Pergamino Vintage", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#d97706", light: false },
+  { id: "rosa-neon", name: "Rosa Neón", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#ec4899", light: false },
+  { id: "menta-electrica", name: "Menta Eléctrica", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#2dd4bf", light: false },
+  { id: "oro-estudio", name: "Oro Estudio", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#eab308", light: false },
+  { id: "lavanda-estelar", name: "Lavanda Estelar", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#c084fc", light: false },
+  { id: "lima-stage", name: "Lima Stage", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#84cc16", light: false },
+  { id: "coral-sunset", name: "Coral Sunset", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#fb7185", light: false },
+  { id: "turquesa-abismo", name: "Turquesa Abismo", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#14b8a6", light: false },
+  { id: "titanio-puro", name: "Titanio Puro", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#94a3b8", light: false },
   { id: "glyph-dark", name: "Glyph Oscuro", sub: "OLED monocromo", bg: "#000000", s1: "#0e0e0e", fg: "#f2f2f2", red: "#d71921", light: false },
-  { id: "glyph-color", name: "Glyph Color", sub: "Pedales a color", bg: "#000000", s1: "#0e0e0e", fg: "#f2f2f2", red: "#ea580c", light: false },
-  { id: "glyph-light", name: "Glyph Claro", sub: "Papel minimalista", bg: "#e9e9e9", s1: "#ffffff", fg: "#0b0b0b", red: "#d71921", light: true },
-  { id: "gp200-hw", name: "GP-200 LCD", sub: "Valeton hardware", bg: "#0b0d12", s1: "#151923", fg: "#38bdf8", red: "#f59e0b", light: false },
-  { id: "line6-helix", name: "Line 6 Helix", sub: "HX Edit · Naranja", bg: "#141518", s1: "#1d1f24", fg: "#f3f4f6", red: "#f97316", light: false },
-  { id: "nux-quicktone", name: "NUX QuickTone", sub: "MG-30 / MG-400", bg: "#0e1116", s1: "#161b23", fg: "#10b981", red: "#ff3b5c", light: false },
-  { id: "neural-qc", name: "Quad Cortex", sub: "Neural DSP Cyan", bg: "#0a0c10", s1: "#12161d", fg: "#f1f5f9", red: "#00d4ff", light: false },
-  { id: "boss-bts", name: "Boss Tone Studio", sub: "Gunmetal & Azul", bg: "#131417", s1: "#1c1e22", fg: "#f0f2f5", red: "#2563eb", light: false },
-  { id: "studio-amber", name: "Studio Ámbar", sub: "Válvula cálida", bg: "#0c0907", s1: "#16110d", fg: "#f5ebd6", red: "#f59e0b", light: false },
-  { id: "cyber-neon", name: "Synthwave Neón", sub: "Cyan & magenta", bg: "#070614", s1: "#0f0d24", fg: "#22d3ee", red: "#ec4899", light: false },
-  { id: "nord-frost", name: "Nordic Frost", sub: "Ártico suave", bg: "#181c24", s1: "#212733", fg: "#eceff4", red: "#88c0d0", light: false },
-  { id: "boutique-cream", name: "Boutique Cream", sub: "Tweed claro", bg: "#f1eadc", s1: "#fdfaf2", fg: "#1f1914", red: "#c2410c", light: true },
+  { id: "glyph-light", name: "Glyph Claro", sub: "Modo claro", bg: "#e9e9e9", s1: "#ffffff", fg: "#0b0b0b", red: "#d71921", light: true },
 ];
 const VALID_THEMES = THEME_DEFS.map((t) => t.id);
 
@@ -43,7 +53,7 @@ const PANEL_META = {
 const DEFAULT_PANEL_ORDER = ["preset", "scenes", "chain", "inspector"];
 
 const DEFAULT_PREFS = {
-  theme: "nux-quicktone",
+  theme: "consola-esmeralda",
   accent: "#d71921",
   knobStyle: "auto",
   pedalStyle: "realistic",
