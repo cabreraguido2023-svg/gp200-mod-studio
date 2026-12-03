@@ -963,15 +963,15 @@ function openBlockPicker(modIdx, tab = "model", anchorEl = null) {
   $("bpSearch").value = "";
   renderBlockPickerBody();
 
-  // Position smartly near anchor inside viewport
+  // Position smartly near anchor inside viewport (big visual pedal skin browser)
   const rect = anchorEl ? anchorEl.getBoundingClientRect() : { left: 200, bottom: 260, top: 220, width: 100 };
-  const menuW = Math.min(300, window.innerWidth * 0.9);
-  const menuH = 370;
+  const menuW = Math.min(660, window.innerWidth * 0.94);
+  const menuH = Math.min(560, window.innerHeight * 0.78);
   let left = rect.left + rect.width / 2 - menuW / 2;
   left = Math.max(12, Math.min(window.innerWidth - menuW - 12, left));
   let top = rect.bottom + 8;
   if (top + menuH > window.innerHeight - 12) {
-    top = Math.max(12, rect.top - menuH - 8);
+    top = Math.max(12, window.innerHeight - menuH - 16);
   }
   menu.style.left = `${Math.round(left)}px`;
   menu.style.top = `${Math.round(top)}px`;
@@ -990,15 +990,24 @@ function renderBlockPickerBody() {
   searchEl.classList.toggle("hidden", bpState.tab !== "model");
   const list = $("bpList");
   list.innerHTML = "";
+  const artMode = pedalArtMode();
 
   if (bpState.tab === "family") {
     const grid = document.createElement("div");
     grid.className = "bp-fam-grid";
     state.catalog.families.forEach((f) => {
+      const sampleAlgo = f.algorithms?.[0] || { name: f.name, ordinal: 0 };
+      const fakeEf = {
+        family: f.id, familyName: f.name, ordinal: sampleAlgo.ordinal || 0,
+        algorithmName: sampleAlgo.name || f.name, enabled: true, isNone: false, module: 90 + f.id,
+      };
+      const glowCol = window.PedalArt?.skinColor ? window.PedalArt.skinColor(fakeEf) : (FAMILY_ACCENT[f.name] || "#ef4444");
+      const artHtml = window.PedalArt ? window.PedalArt.render(fakeEf, artMode) : "";
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "bp-fam-btn" + (f.id === ef.family ? " active" : "");
-      btn.textContent = f.id === 11 ? "NAM A2" : f.name;
+      btn.style.setProperty("--mc", glowCol);
+      btn.innerHTML = `<div class="bp-art">${artHtml}</div><span>${f.id === 11 ? "NAM A2" : escHtml(f.name)}</span><span class="bp-sub">${(f.algorithms || []).length} modelos</span>`;
       btn.addEventListener("click", () => {
         if (state._commitAlgorithm) state._commitAlgorithm(bpState.modIdx, f.id, 0);
         bpState.tab = "model";
@@ -1017,21 +1026,37 @@ function renderBlockPickerBody() {
   const q = searchEl.value.trim().toLowerCase();
   const items = fam.algorithms.filter((a) => !q || a.name.toLowerCase().includes(q));
   if (!items.length) {
-    list.innerHTML = `<div class="hint" style="padding:8px;">Sin resultados en ${escHtml(fam.name)}.</div>`;
+    list.innerHTML = `<div class="hint" style="padding:12px;">Sin resultados en ${escHtml(fam.name)}.</div>`;
     return;
   }
+  const grid = document.createElement("div");
+  grid.className = "bp-model-grid";
   items.forEach((a) => {
+    const fakeEf = {
+      family: fam.id, familyName: fam.name, ordinal: a.ordinal,
+      algorithmName: a.name, enabled: true, isNone: !!a.isNone, module: 100 + a.ordinal,
+    };
+    const glowCol = window.PedalArt?.skinColor ? window.PedalArt.skinColor(fakeEf) : (FAMILY_ACCENT[fam.name] || "#ef4444");
+    const artHtml = window.PedalArt ? window.PedalArt.render(fakeEf, artMode) : "";
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "bp-item" + (a.ordinal === ef.ordinal ? " active" : "");
-    btn.innerHTML = `<span>${escHtml(a.name)}</span>${a.isNone ? `<span class="hint">VACÍO</span>` : ""}`;
+    btn.style.setProperty("--mc", glowCol);
+    btn.innerHTML = `
+      <div class="bp-art">${artHtml}</div>
+      <div class="bp-meta">
+        <span class="bp-name">${escHtml(a.name)}</span>
+        <span class="bp-sub">${a.isNone ? "VACÍO" : escHtml(fam.name)}${a.ordinal === ef.ordinal ? " · ACTIVO" : ""}</span>
+      </div>
+    `;
     btn.addEventListener("click", () => {
       if (state._commitAlgorithm) state._commitAlgorithm(bpState.modIdx, fam.id, a.ordinal);
       closeBlockPicker();
     });
-    list.appendChild(btn);
+    grid.appendChild(btn);
   });
-  const activeEl = list.querySelector(".bp-item.active");
+  list.appendChild(grid);
+  const activeEl = grid.querySelector(".bp-item.active");
   if (activeEl && !q) activeEl.scrollIntoView({ block: "center" });
 }
 

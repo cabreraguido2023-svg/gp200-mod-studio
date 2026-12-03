@@ -1036,6 +1036,33 @@
       color: var(--fg);
     }
 
+    .select-sheet-list.skin-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      max-height: 66vh;
+    }
+    .select-opt.skin-card {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 8px;
+      gap: 6px;
+      border-radius: 14px;
+      min-height: 104px;
+      border: 1.5px solid var(--s3);
+      background: var(--bg);
+    }
+    .select-opt.skin-card.active {
+      border-color: var(--mc, var(--accent));
+      background: color-mix(in srgb, var(--mc, var(--accent)) 16%, var(--s1));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--mc, var(--accent)) 35%, transparent);
+    }
+    .select-opt.skin-card .so-art { width: 48px; height: 56px; flex-shrink: 0; }
+    .select-opt.skin-card .so-art svg { width: 100%; height: 100%; display: block; }
+    .select-opt.skin-card .so-lbl { font-size: 11.5px; font-weight: 700; line-height: 1.2; word-break: break-word; }
+
     .tuner-overlay {
       position: fixed; inset: 0; z-index: 98; background: var(--bg); color: var(--fg);
       display: flex; flex-direction: column;
@@ -3359,15 +3386,39 @@
       if (!sel || !list) return;
       const ql = (q || "").trim().toLowerCase();
       list.innerHTML = "";
+      const isAlgoPicker = sel.id === "mAlgoSel";
+      const isFamPicker = sel.id === "mFamSel";
+      const useSkins = (isAlgoPicker || isFamPicker) && window.PedalArt && M.cat;
+      list.classList.toggle("skin-grid", !!useSkins);
+
+      const curEf = activePreset()?.effects?.[M.selMod];
+      const curFamObj = curEf ? M.cat?.families?.find((f) => f.id === curEf.family) : null;
+
       let count = 0;
-      Array.from(sel.options).forEach((opt) => {
+      Array.from(sel.options).forEach((opt, idx) => {
         if (ql && !opt.textContent.toLowerCase().includes(ql)) return;
         count++;
         const btn = document.createElement("button");
         btn.type = "button";
         const isSel = opt.value === sel.value;
-        btn.className = "select-opt" + (isSel ? " active" : "");
-        btn.innerHTML = `<span>${esc(opt.textContent)}</span>${isSel ? "<span>✓</span>" : ""}`;
+        if (useSkins) {
+          let fakeEf = null;
+          if (isFamPicker) {
+            const famObj = M.cat.families.find((f) => String(f.id) === String(opt.value));
+            const a0 = famObj?.algorithms?.[0];
+            fakeEf = { family: famObj?.id ?? 0, familyName: famObj?.name || "DST", ordinal: a0?.ordinal || 0, algorithmName: a0?.name || opt.textContent, enabled: true, isNone: false, module: 200 + idx };
+          } else {
+            const algoObj = (curFamObj?.algorithms || []).find((a) => String(a.ordinal) === String(opt.value));
+            fakeEf = { family: curFamObj?.id ?? 0, familyName: curFamObj?.name || "DST", ordinal: Number(opt.value) || 0, algorithmName: algoObj?.name || opt.textContent, enabled: true, isNone: !!algoObj?.isNone, module: 300 + idx };
+          }
+          const glowCol = window.PedalArt.skinColor ? window.PedalArt.skinColor(fakeEf) : "var(--accent)";
+          btn.className = "select-opt skin-card" + (isSel ? " active" : "");
+          btn.style.setProperty("--mc", glowCol);
+          btn.innerHTML = `<div class="so-art">${renderPedalArt(fakeEf)}</div><span class="so-lbl">${esc(opt.textContent)}</span>`;
+        } else {
+          btn.className = "select-opt" + (isSel ? " active" : "");
+          btn.innerHTML = `<span>${esc(opt.textContent)}</span>${isSel ? "<span>✓</span>" : ""}`;
+        }
         btn.addEventListener("click", () => {
           haptic();
           const changed = sel.value !== opt.value;
