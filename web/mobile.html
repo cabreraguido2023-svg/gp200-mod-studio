@@ -310,7 +310,7 @@
     body[data-theme="gp200-hw"] .mblock-fam,
     body[data-theme="line6-helix"] .mblock-fam,
     body[data-theme="nux-quicktone"] .mblock-fam {
-      background: var(--mc); border-color: transparent; color: #ffffff;
+      background: var(--s1); border-color: var(--s2); color: var(--grey);
     }
     .mblock.selected .mblock-fam {
       /* Keep label color unchanged on selection */
@@ -338,14 +338,15 @@
     }
     .mblock-name {
       width: 100%; text-align: center; font-size: 9px; font-weight: 700; color: var(--fg);
-      background: var(--s1); border: 1px solid var(--s2); border-radius: var(--r-pill);
+      background: var(--s1); border: 1px solid color-mix(in srgb, var(--mc) 45%, var(--s2)); border-radius: var(--r-pill);
       padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 0 11px color-mix(in srgb, var(--mc) 36%, transparent);
     }
     .mblock.selected .mblock-name {
       background: var(--s1) !important;
       color: var(--fg) !important;
-      border-color: var(--s2) !important;
-      box-shadow: none !important;
+      border-color: color-mix(in srgb, var(--mc) 70%, var(--s2)) !important;
+      box-shadow: 0 0 14px color-mix(in srgb, var(--mc) 55%, transparent) !important;
     }
 
     .fam-PRE { --mc: #2563eb; } .fam-WAH { --mc: #7c3aed; } .fam-DST { --mc: #ea580c; }
