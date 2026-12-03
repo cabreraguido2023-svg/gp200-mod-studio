@@ -122,31 +122,13 @@ class Handler(BaseHTTPRequestHandler):
         return is_local_client(self._client_ip())
 
     def _check_remote_access(self, path: str, qs: dict) -> bool:
-        """Localhost is always allowed. LAN clients require Remote Wi-Fi enabled + valid 4-digit PIN for /api/*."""
+        """Localhost and LAN/Hotspot mobile clients connect directly without requiring a PIN."""
         if self._is_local():
             return True
         if not REMOTE.enabled:
             self._send_json({"error": "Control Móvil Wi-Fi desactivado en el editor de PC."}, 403)
             return False
-        # Public static shell assets needed to render the PIN screen & PWA
-        if path in ("/", "/mobile", "/mobile/", "/mobile.html", "/pedal-art.js", "/songbook.js", "/cloud-sync.js", "/worship-pack.json", "/manifest.json", "/sw.js", "/icon.svg", "/favicon.ico", "/api/remote/auth"):
-            return True
-        # Check PIN in header, cookie, or query string
-        pin = self.headers.get("X-GP200-Pin", "").strip()
-        if not pin:
-            pin = (qs.get("pin") or [""])[0].strip()
-        if not pin:
-            cookie_hdr = self.headers.get("Cookie", "")
-            for part in cookie_hdr.split(";"):
-                if "=" in part:
-                    k, v = part.strip().split("=", 1)
-                    if k == "gp200_pin":
-                        pin = v.strip()
-                        break
-        if REMOTE.verify_pin(pin):
-            return True
-        self._send_json({"error": "PIN inválido o requerido", "pinRequired": True}, 401)
-        return False
+        return True
 
     def do_GET(self):
         parsed = urlparse(self.path)
