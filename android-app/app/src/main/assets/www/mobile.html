@@ -1448,7 +1448,7 @@
   <div class="app">
     <header class="hdr">
       <div class="hdr-brand">
-        <img src="/icon.svg" alt="Live Studio" id="mLogoImg">
+        <img src="icon.svg" alt="Live Studio" id="mLogoImg">
         <span>LIVE STUDIO</span>
       </div>
       <div class="hdr-right">
@@ -2758,9 +2758,9 @@
 
   <!-- Baked-in catalog, unified pedal SVG art & smartChord/CifraClub Songbook engine -->
   <script src="catalog.js" onerror="void 0"></script>
-  <script src="/pedal-art.js" onerror="void 0"></script>
-  <script src="/songbook.js" onerror="void 0"></script>
-  <script src="/cloud-sync.js" onerror="void 0"></script>
+  <script src="pedal-art.js" onerror="void 0"></script>
+  <script src="songbook.js" onerror="void 0"></script>
+  <script src="cloud-sync.js" onerror="void 0"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const M_ICONS = {
@@ -2926,7 +2926,11 @@
 
     let _lastOtaCheckTs = 0;
     async function checkOtaUpdates(opts = {}) {
-      if (!HAS_ANDROID || !isPcConnected() || M.otaBusy) return;
+      if (!HAS_ANDROID || M.otaBusy) return;
+      if (!isPcConnected()) {
+        await checkSilentCloudOta();
+        return;
+      }
       const now = Date.now();
       if (opts.throttled && now - _lastOtaCheckTs < 15000) return;
       _lastOtaCheckTs = now;
@@ -3672,9 +3676,17 @@
 
     // Automatic background discovery on Wi-Fi & Hotspot whenever disconnected
     function triggerAutoDiscoverPc() {
-      if (!HAS_ANDROID || typeof window.GP200Android.discoverPc !== "function") return;
       if (document.hidden || isPcConnected() || _autoPcConnBusy) return;
-      try { window.GP200Android.discoverPc(); } catch (_) {}
+      // 1. Direct HTTP quick-probe to last known PC URL (works even if router/firewall blocks UDP broadcast)
+      if (M.pcUrl && /^https?:\/\//i.test(M.pcUrl)) {
+        _autoPcConnBusy = true;
+        M.transport = "wifi";
+        connectCurrentTransport(true).catch(() => {}).finally(() => { _autoPcConnBusy = false; });
+      }
+      // 2. UDP LAN + Hotspot broadcast discovery
+      if (HAS_ANDROID && typeof window.GP200Android.discoverPc === "function") {
+        try { window.GP200Android.discoverPc(); } catch (_) {}
+      }
     }
     setTimeout(triggerAutoDiscoverPc, 800);
     setInterval(triggerAutoDiscoverPc, 8000);
