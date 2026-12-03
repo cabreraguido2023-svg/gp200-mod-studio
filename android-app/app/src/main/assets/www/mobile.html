@@ -3025,23 +3025,35 @@
       });
     })();
 
-    async function checkSilentCloudOta() {
-      if (!HAS_ANDROID || M.otaBusy || M.prefs.autoUpdate === false) return;
+    async function checkSilentCloudOta(manual = false) {
+      if (!HAS_ANDROID || M.otaBusy || (!manual && M.prefs.autoUpdate === false)) return;
       try {
         const branch = getOtaChannel();
-        const verUrl = `https://raw.githubusercontent.com/${DEFAULT_CLOUD_OTA_REPO}/${branch}/version.json?t=${Date.now()}`;
+        const rawBase = `https://raw.githubusercontent.com/${DEFAULT_CLOUD_OTA_REPO}/${branch}`;
+        const verUrl = `${rawBase}/version.json?t=${Date.now()}`;
         const resp = await fetch(verUrl, { cache: "no-store" });
-        if (!resp.ok) return;
+        if (!resp.ok) { if (manual) toast("No se pudo consultar actualizaciones en la nube", true); return; }
         const rv = await resp.json();
         const lv = JSON.parse(window.GP200Android.getAppVersionInfo() || "{}");
-        const curUi = lv.uiHash || window.__BUNDLED_UI_HASH__ || "";
-        if (rv.uiHash && curUi && rv.uiHash !== curUi && M.otaFailedHash !== rv.uiHash) {
-          if (typeof window.GP200Android.otaDownloadCloudUi === "function") {
+        const appliedHash = (() => { try { return localStorage.getItem("gp200_ota_applied_hash") || ""; } catch (_) { return ""; } })();
+        const curUi = lv.uiHash || appliedHash || window.__BUNDLED_UI_HASH__ || "";
+        if (rv.uiHash && rv.uiHash !== curUi && rv.uiHash !== appliedHash && M.otaFailedHash !== rv.uiHash) {
+          if (typeof window.GP200Android.otaUpdateUiFromCloud === "function") {
+            try {
+              localStorage.setItem("gp200_ota_applied_hash", rv.uiHash);
+              localStorage.setItem("gp200_ota_last_ts", String(Date.now()));
+            } catch (_) {}
             M.otaBusy = true;
-            window.GP200Android.otaDownloadCloudUi(DEFAULT_CLOUD_OTA_REPO, rv.uiHash);
+            if ($("mOtaStatusText")) $("mOtaStatusText").textContent = `Actualizando desde la nube (${branch} · ${rv.uiHash})...`;
+            window.GP200Android.otaUpdateUiFromCloud(rawBase, rv.uiHash);
           }
+        } else if (manual) {
+          if ($("mOtaStatusText")) $("mOtaStatusText").textContent = `Al día con la nube (${branch} · v${rv.version || "1.5.1"}).`;
+          toast(`✓ Live Studio ya está al día (${branch})`);
         }
-      } catch (_) {}
+      } catch (_) {
+        if (manual) toast("Sin conexión para buscar actualizaciones", true);
+      }
     }
     setTimeout(() => checkSilentCloudOta(), 3200);
     setInterval(() => checkSilentCloudOta(), 600000);

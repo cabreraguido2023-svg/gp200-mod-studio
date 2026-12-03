@@ -892,10 +892,19 @@ class MainActivity : Activity() {
                 val found = JSONArray()
                 val seen = HashSet<String>()
                 var sock: DatagramSocket? = null
+                var mLock: android.net.wifi.WifiManager.MulticastLock? = null
+                val localPrefixes = LinkedHashSet<String>()
+                try {
+                    val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as? android.net.wifi.WifiManager
+                    mLock = wm?.createMulticastLock("gp200_discover")?.apply {
+                        setReferenceCounted(false)
+                        acquire()
+                    }
+                } catch (_: Exception) {}
                 try {
                     sock = DatagramSocket()
                     sock.broadcast = true
-                    sock.soTimeout = 1500
+                    sock.soTimeout = 1100
                     val msg = "GP200_DISCOVER".toByteArray(Charsets.UTF_8)
                     val targets = LinkedHashSet<InetAddress>()
                     try { targets.add(InetAddress.getByName("255.255.255.255")) } catch (_: Exception) {}
@@ -907,6 +916,11 @@ class MainActivity : Activity() {
                             for (ia in nif.interfaceAddresses) {
                                 val bcast = ia.broadcast
                                 if (bcast != null) targets.add(bcast)
+                                val addr = ia.address?.hostAddress ?: ""
+                                if (addr.count { it == '.' } == 3 && !addr.startsWith("127.")) {
+                                    val parts = addr.split(".")
+                                    localPrefixes.add("${parts[0]}.${parts[1]}.${parts[2]}")
+                                }
                             }
                         }
                     } catch (_: Exception) {}
@@ -915,7 +929,7 @@ class MainActivity : Activity() {
                     }
 
                     val buf = ByteArray(1024)
-                    val endAt = System.currentTimeMillis() + 1600
+                    val endAt = System.currentTimeMillis() + 1200
                     while (System.currentTimeMillis() < endAt) {
                         try {
                             val resp = DatagramPacket(buf, buf.size)
@@ -934,7 +948,51 @@ class MainActivity : Activity() {
                 } catch (_: Exception) {
                 } finally {
                     try { sock?.close() } catch (_: Exception) {}
+                    try { if (mLock?.isHeld == true) mLock.release() } catch (_: Exception) {}
                 }
+
+                // Fallback: fast parallel TCP/HTTP subnet sweep on port 18420 if UDP broadcast was blocked by router/firewall/hotspot
+                if (found.length() == 0 && localPrefixes.isNotEmpty()) {
+                    val scanPool = Executors.newFixedThreadPool(32)
+                    val latch = java.util.concurrent.CountDownLatch(localPrefixes.size * 254)
+                    for (prefix in localPrefixes) {
+                        for (host in 1..254) {
+                            val ip = "$prefix.$host"
+                            scanPool.execute {
+                                try {
+                                    val s = java.net.Socket()
+                                    s.connect(java.net.InetSocketAddress(ip, 18420), 220)
+                                    s.close()
+                                    val conn = URL("http://$ip:18420/api/mobile/version").openConnection() as HttpURLConnection
+                                    conn.connectTimeout = 500
+                                    conn.readTimeout = 600
+                                    if (conn.responseCode == 200) {
+                                        val body = conn.inputStream.bufferedReader().readText()
+                                        if (body.contains("uiHash") || body.contains("version")) {
+                                            synchronized(seen) {
+                                                if (seen.add(ip)) {
+                                                    val obj = JSONObject()
+                                                    obj.put("app", "gp200-mod-studio")
+                                                    obj.put("name", "Live Studio PC")
+                                                    obj.put("ip", ip)
+                                                    obj.put("port", 18420)
+                                                    found.put(obj)
+                                                }
+                                            }
+                                        }
+                                    }
+                                    conn.disconnect()
+                                } catch (_: Exception) {
+                                } finally {
+                                    latch.countDown()
+                                }
+                            }
+                        }
+                    }
+                    try { latch.await(3200, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (_: Exception) {}
+                    try { scanPool.shutdownNow() } catch (_: Exception) {}
+                }
+
                 val quoted = JSONObject.quote(found.toString())
                 evalJs("window.__onPcDiscovered && window.__onPcDiscovered($quoted);")
             }
@@ -1144,9 +1202,9 @@ class MainActivity : Activity() {
                         if (dst.exists()) dst.delete()
                         tmp.renameTo(dst)
                     }
-                    writeAtomic("icon.svg", iconBytes)
+                    if (iconBytes.isNotEmpty()) writeAtomic("icon.svg", iconBytes)
                     writeAtomic("pedal-art.js", pedalBytes)
-                    writeAtomic("songbook.js", songbookBytes)
+                    if (songbookBytes.isNotEmpty()) writeAtomic("songbook.js", songbookBytes)
                     if (cloudBytes.isNotEmpty()) writeAtomic("cloud-sync.js", cloudBytes)
                     writeAtomic("catalog.js", catBytes)
                     writeAtomic("mobile.html", htmlFixed)
@@ -1267,9 +1325,9 @@ class MainActivity : Activity() {
                     evalJs("window.__onOtaStatus && window.__onOtaStatus('progress', 'Descargando interfaz desde la nube (sin PC)...');")
                     val htmlBytes = downloadBytes("$base/web/mobile.html", "")
                     val pedalBytes = downloadBytes("$base/web/pedal-art.js", "")
-                    val songbookBytes = downloadBytes("$base/web/songbook.js", "")
+                    val songbookBytes = try { downloadBytes("$base/web/songbook.js", "") } catch (_: Exception) { ByteArray(0) }
                     val cloudBytes = try { downloadBytes("$base/web/cloud-sync.js", "") } catch (_: Exception) { ByteArray(0) }
-                    val iconBytes = downloadBytes("$base/web/icon.svg", "")
+                    val iconBytes = try { downloadBytes("$base/web/icon.svg", "") } catch (_: Exception) { ByteArray(0) }
                     val catBytes = try {
                         downloadBytes("$base/android-app/app/src/main/assets/www/catalog.js", "")
                     } catch (_: Exception) {
@@ -1293,9 +1351,9 @@ class MainActivity : Activity() {
                         if (dst.exists()) dst.delete()
                         tmp.renameTo(dst)
                     }
-                    writeAtomic("icon.svg", iconBytes)
+                    if (iconBytes.isNotEmpty()) writeAtomic("icon.svg", iconBytes)
                     writeAtomic("pedal-art.js", pedalBytes)
-                    writeAtomic("songbook.js", songbookBytes)
+                    if (songbookBytes.isNotEmpty()) writeAtomic("songbook.js", songbookBytes)
                     if (cloudBytes.isNotEmpty()) writeAtomic("cloud-sync.js", cloudBytes)
                     writeAtomic("catalog.js", catBytes)
                     writeAtomic("mobile.html", htmlFixed)
