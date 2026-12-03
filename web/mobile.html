@@ -2882,10 +2882,17 @@
       if (!HAS_ANDROID || !rv?.uiHash || M.otaBusy) return false;
       const base = (M.pcUrl || "").trim().replace(/\/+$/, "");
       if (!base) return false;
+      try {
+        const lastH = localStorage.getItem("gp200_ota_applied_hash") || "";
+        const lastTs = Number(localStorage.getItem("gp200_ota_last_ts") || 0);
+        if (lastH === rv.uiHash && Date.now() - lastTs < 60000) return false;
+        localStorage.setItem("gp200_ota_applied_hash", rv.uiHash);
+        localStorage.setItem("gp200_ota_last_ts", String(Date.now()));
+        sessionStorage.setItem("gp200_ota_reloaded", rv.uiHash);
+      } catch (_) {}
       M.otaBusy = true;
       M.otaAutoSilent = true;
       M.otaPendingUiHash = "";
-      try { sessionStorage.setItem("gp200_ota_reloaded", rv.uiHash); } catch (_) {}
       $("mOtaStatusText").textContent = `Actualizando automáticamente a UI ${rv.uiHash}...`;
       window.GP200Android.otaUpdateUi(base, M.pin || "", rv.uiHash);
       return true;
@@ -2909,8 +2916,9 @@
         M.remoteVer = rv;
         const lv = JSON.parse(window.GP200Android.getAppVersionInfo() || "{}");
         $("mOtaVerLabel").textContent = `v${lv.versionName || "1.1.0"}`;
-        const curUi = lv.uiHash || window.__BUNDLED_UI_HASH__ || "";
-        const uiDiff = !!(rv.uiHash && curUi && rv.uiHash !== curUi);
+        const appliedHash = (() => { try { return localStorage.getItem("gp200_ota_applied_hash") || sessionStorage.getItem("gp200_ota_reloaded") || ""; } catch (_) { return ""; } })();
+        const curUi = lv.uiHash || appliedHash || window.__BUNDLED_UI_HASH__ || "";
+        const uiDiff = !!(rv.uiHash && curUi && rv.uiHash !== curUi && rv.uiHash !== appliedHash);
         const remoteVc = Number(rv.apkVersionCode || 0);
         const localVc = Number(lv.versionCode || 0);
         const apkDiff = !!(rv.apkReady && (
