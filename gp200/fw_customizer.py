@@ -20,7 +20,8 @@ import zlib
 
 from . import firmware as fw_mod
 
-WEB_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
+import sys
+WEB_DIR = os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "web")
 PEDAL_ART_JS = os.path.join(WEB_DIR, "pedal-art.js")
 
 EXPECTED_BASE_SHA = "e568fa0a5b1d7aaeeb61a093570608fb4f6e54c24661cd7886c83cb9a9fb1a67"

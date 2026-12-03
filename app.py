@@ -7,6 +7,7 @@ import json
 import mimetypes
 import os
 import re
+import sys
 import threading
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -19,7 +20,7 @@ from gp200 import fw_customizer as fw_custom
 from gp200.remote import RemoteManager, is_local_client
 from gp200.tone3000 import Tone3000Manager
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "refs", "data")
 WEB_DIR = os.path.join(BASE_DIR, "web")
 ARTWORK_DIR = os.path.join(WEB_DIR, "assets", "Editor", "Data", "OfficialImages")
