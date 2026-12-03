@@ -251,7 +251,11 @@ function resetToneHistory() {
 }
 
 function rememberSnapshot(dev) {
-  if (!dev || !dev.preset || dev.offlineMode) return;
+  if (!dev) return;
+  if (typeof dev.uiRevision === "number" && dev.uiRevision > (state.uiRevision || 0)) {
+    state.uiRevision = dev.uiRevision;
+  }
+  if (!dev.preset || dev.offlineMode) return;
   const slot = dev.preset.index;
   const clone = JSON.parse(JSON.stringify(dev));
   state.presetCache[slot] = clone;
@@ -275,6 +279,9 @@ async function api(path, opts = {}) {
   });
   const data = await res.json();
   if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+  if (!path.startsWith("/api/sync/version") && data && typeof data.uiRevision === "number" && data.uiRevision > (state.uiRevision || 0)) {
+    state.uiRevision = data.uiRevision;
+  }
   return data;
 }
 
@@ -1914,8 +1921,6 @@ async function loadGlobalSettings() {
 }
 
 function actionGlowColor(name, fsIdx = -1) {
-  const custom = fsIdx >= 0 ? state.prefs.fsColors?.[fsIdx] : "";
-  if (custom) return custom;
   const isLight = isLightTheme();
   const isHw = state.theme === "gp200-hw";
   const acc = state.prefs.accent || "#d71921";
@@ -3012,8 +3017,9 @@ async function triggerTapTempo() {
   } catch (err) { toast(err.message, "error"); }
 }
 
+let _pollHwInFlight = false;
 async function pollLiveHardwareOnce() {
-  if (!state.autoSync || document.hidden || state.isDraggingKnob || state.device?.offlineMode) return;
+  if (_pollHwInFlight || !state.autoSync || document.hidden || state.isDraggingKnob || state.device?.offlineMode) return;
   if (
     !$("patchModal").classList.contains("hidden") ||
     !$("appearanceModal").classList.contains("hidden") ||
@@ -3021,6 +3027,7 @@ async function pollLiveHardwareOnce() {
   ) return;
   const activeTag = document.activeElement?.tagName;
   if (activeTag === "INPUT" || activeTag === "SELECT" || activeTag === "TEXTAREA") return;
+  _pollHwInFlight = true;
   try {
     const res = await api("/api/poll");
     if (res.changed && res.fingerprint && res.state) {
@@ -3036,7 +3043,10 @@ async function pollLiveHardwareOnce() {
         renderAll();
       }
     }
-  } catch (_) {}
+  } catch (_) {
+  } finally {
+    _pollHwInFlight = false;
+  }
 }
 
 /* ==================== APPEARANCE & UI CUSTOMIZER STUDIO ==================== */
@@ -3144,76 +3154,6 @@ function renderAppearanceStudio() {
       });
       poList.appendChild(item);
     });
-  }
-
-  // FS 1-8 custom visual colors (Appearance modal + Global & Footswitches panel)
-  const FS_SWATCHES = ["#ef4444", "#22c55e", "#eab308", "#3b82f6", "#d946ef", "#06b6d4", "#f8fafc"];
-  const applyFsCol = (idx, hex) => {
-    state.prefs.fsColors[idx] = hex;
-    saveUiPrefs();
-    renderGlobalFsColorsGrid();
-    if (state.settings) renderGlobalSettings();
-    window.dispatchEvent(new CustomEvent("gp200:fscolors", { detail: state.prefs.fsColors }));
-  };
-
-  function renderGlobalFsColorsGrid() {
-    const gGrid = $("gFsColorsGrid");
-    if (!gGrid) return;
-    gGrid.innerHTML = "";
-    for (let i = 0; i < 8; i++) {
-      const cur = state.prefs.fsColors[i] || "";
-      const shown = cur || "#f2f2f2";
-      const card = document.createElement("div");
-      card.style.cssText = "padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg-soft);display:flex;flex-direction:column;gap:8px;";
-      const swHtml = FS_SWATCHES.map((hx) =>
-        `<button type="button" data-hx="${hx}" title="${hx}" style="width:18px;height:18px;border-radius:50%;border:${cur.toLowerCase() === hx ? "2px solid #fff" : "1px solid rgba(255,255,255,0.25)"};background:${hx};cursor:pointer;padding:0;"></button>`
-      ).join("");
-      card.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <div style="display:flex;align-items:center;gap:7px;">
-            <span style="width:10px;height:10px;border-radius:50%;background:${shown};box-shadow:0 0 8px ${shown};display:inline-block;"></span>
-            <strong style="font-size:12px;letter-spacing:.04em;">FS ${i + 1}</strong>
-          </div>
-          <input type="color" value="${shown}" title="Color libre FS ${i + 1}" style="width:26px;height:20px;border:none;background:none;cursor:pointer;padding:0;">
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">${swHtml}</div>
-      `;
-      card.querySelectorAll("button[data-hx]").forEach((b) => {
-        b.addEventListener("click", () => applyFsCol(i, b.dataset.hx));
-      });
-      const inp = card.querySelector('input[type="color"]');
-      inp.addEventListener("input", () => applyFsCol(i, inp.value));
-      gGrid.appendChild(card);
-    }
-  }
-  renderGlobalFsColorsGrid();
-
-  const btnResetGfs = $("btnResetGlobalFsColors");
-  if (btnResetGfs && !btnResetGfs.dataset.bound) {
-    btnResetGfs.dataset.bound = "1";
-    btnResetGfs.addEventListener("click", () => {
-      state.prefs.fsColors = [...DEFAULT_PREFS.fsColors];
-      saveUiPrefs();
-      renderGlobalFsColorsGrid();
-      syncAppearanceModal();
-      if (state.settings) renderGlobalSettings();
-      window.dispatchEvent(new CustomEvent("gp200:fscolors", { detail: state.prefs.fsColors }));
-      toast("Colores de footswitches restaurados");
-    });
-  }
-
-  const fsGrid = $("fsColorsGrid");
-  if (fsGrid) {
-    fsGrid.innerHTML = "";
-    for (let i = 0; i < 8; i++) {
-      const box = document.createElement("div");
-      box.className = "fs-col-item";
-      const val = pr.fsColors[i] || "#f2f2f2";
-      box.innerHTML = `<span>FS ${i + 1}</span><input type="color" value="${val}">`;
-      const inp = box.querySelector("input");
-      inp.addEventListener("input", () => applyFsCol(i, inp.value));
-      fsGrid.appendChild(box);
-    }
   }
 }
 
@@ -3462,7 +3402,7 @@ function startStopRemoteSyncLoop(active) {
     _remoteSyncInFlight = true;
     try {
       const res = await api(`/api/sync/version?since=${state.uiRevision || 0}`);
-      if (res.changed && res.state) {
+      if (res.changed && res.state && res.uiRevision !== state.uiRevision) {
         state.uiRevision = res.uiRevision;
         state.device = res.state;
         rememberSnapshot(res.state);
@@ -3472,7 +3412,7 @@ function startStopRemoteSyncLoop(active) {
     } finally {
       _remoteSyncInFlight = false;
     }
-  }, 400);
+  }, 650);
 }
 // Live Stage Unified Personalization (Dark/Light Mode + Atmospheric Glass Mode + Always-On Hardware Auto-Sync)
 (function initPcLiveStagePersonalization() {
@@ -4216,7 +4156,7 @@ function wireEvents() {
   $("prefShowGearInfo").addEventListener("change", (e) => { state.prefs.showGearInfo = e.target.checked; applyPrefs(false); });
   $("prefShowDsp").addEventListener("change", (e) => { state.prefs.showDsp = e.target.checked; applyPrefs(false); });
   $("prefAmbientGlow").addEventListener("change", (e) => { state.prefs.ambientGlow = e.target.checked; applyPrefs(false); });
-  $("btnResetFsColors").addEventListener("click", () => {
+  $("btnResetFsColors")?.addEventListener("click", () => {
     state.prefs.fsColors = [...DEFAULT_PREFS.fsColors];
     saveUiPrefs();
     renderAppearanceStudio();
