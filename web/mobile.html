@@ -2976,35 +2976,46 @@
     })();
 
     async function checkSilentCloudOta(manual = false) {
-      if (!HAS_ANDROID || M.otaBusy) return;
+      if (!HAS_ANDROID) return;
+      if (M.otaBusy && !manual) return;
       try {
         const branch = getOtaChannel();
-        const rawBase = `https://raw.githubusercontent.com/${DEFAULT_CLOUD_OTA_REPO}/${branch}`;
-        const verUrl = `${rawBase}/version.json?t=${Date.now()}`;
-        const resp = await fetch(verUrl, { cache: "no-store" });
-        if (!resp.ok) { if (manual) toast("No se pudo consultar actualizaciones", true); return; }
-        const rv = await resp.json();
+        const verUrl = `https://raw.githubusercontent.com/${DEFAULT_CLOUD_OTA_REPO}/${branch}/version.json?nocache=${Date.now()}`;
+        let rv = null;
+        if (window.GP200Android.httpRequest) {
+          const { status, data } = await callNative("http", { url: verUrl, method: "GET" }, 8000);
+          if (status >= 200 && status < 300) rv = data;
+        } else {
+          const resp = await fetch(verUrl, { cache: "no-store" });
+          if (resp.ok) rv = await resp.json();
+        }
+        if (!rv || typeof rv !== "object") { if (manual) toast("No se pudo leer version.json de la nube", true); return; }
         const lv = JSON.parse(window.GP200Android.getAppVersionInfo() || "{}");
         const localVc = Number(lv.versionCode || 0);
         const remoteVc = Number(rv.versionCode || 0);
         const apkUrl = rv.apkUrl || "https://livestage-labs.github.io/downloads/Live-Studio-Android.apk";
         if (remoteVc > localVc && apkUrl) {
-          const msg = `Nueva versión v${rv.version || "?"} disponible · Descargando APK en segundo plano...`;
+          const msg = `Nueva v${rv.version || "?"} (build ${remoteVc} > ${localVc}) · Descargando APK...`;
           if ($("mUpdOtaStatus")) $("mUpdOtaStatus").textContent = msg;
           if ($("mOtaStatusText")) $("mOtaStatusText").textContent = msg;
           if (typeof window.GP200Android.otaInstallApkFromUrl === "function") {
             M.otaBusy = true;
+            setTimeout(() => { M.otaBusy = false; }, 25000);
             toast(msg);
             window.GP200Android.otaInstallApkFromUrl(apkUrl, String(rv.version || remoteVc));
           }
         } else if (manual) {
-          const okMsg = `✓ Live Studio v${lv.versionName || "1.5.4"} está al día (${branch}).`;
+          const okMsg = `✓ Al día: v${lv.versionName || "1.5.6"} (build ${localVc} · nube ${remoteVc} en ${branch}).`;
           if ($("mUpdOtaStatus")) $("mUpdOtaStatus").textContent = okMsg;
           if ($("mOtaStatusText")) $("mOtaStatusText").textContent = okMsg;
           toast(okMsg);
         }
-      } catch (_) {
-        if (manual) toast("Sin conexión para buscar actualizaciones", true);
+      } catch (e) {
+        if (manual) {
+          const errMsg = `Error consultando nube: ${e.message || "sin conexión"}`;
+          if ($("mUpdOtaStatus")) $("mUpdOtaStatus").textContent = errMsg;
+          toast(errMsg, true);
+        }
       }
     }
     setTimeout(() => checkSilentCloudOta(), 3200);
