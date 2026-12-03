@@ -103,7 +103,7 @@ const state = {
   redoStack: [],
   abActive: "A",
   abBanks: { A: null, B: null },
-  autoSync: false,
+  autoSync: true,
   autoSyncTimer: null,
   lastPollFp: null,
   tapTimes: [],
@@ -3465,22 +3465,37 @@ function startStopRemoteSyncLoop(active) {
     }
   }, 400);
 }
-// Atmospheric Glass Mode (synced with Live Stage personalization)
-(function initPcGlassMode() {
-  const KEY = "gp200_glass_mode_v1";
-  const apply = (on) => {
+// Live Stage Unified Personalization (Dark/Light Mode + Atmospheric Glass Mode + Always-On Hardware Auto-Sync)
+(function initPcLiveStagePersonalization() {
+  const GL_KEY = "gp200_glass_mode_v1";
+  const DK_KEY = "gp200_dark_mode_v1";
+  const applyGlass = (on) => {
     document.body.classList.toggle("glass-mode", !!on);
     const btn = document.getElementById("btnPcGlassMode");
-    if (btn) {
-      btn.textContent = on ? "✨ ON" : "OFF";
-      btn.classList.toggle("btn-primary", !!on);
-    }
-    try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (_) {}
+    if (btn) { btn.textContent = on ? "✨ ON" : "OFF"; btn.classList.toggle("btn-primary", !!on); }
+    try { localStorage.setItem(GL_KEY, on ? "1" : "0"); } catch (_) {}
   };
-  apply(localStorage.getItem(KEY) === "1");
-  document.getElementById("btnPcGlassMode")?.addEventListener("click", () => {
-    apply(!document.body.classList.contains("glass-mode"));
-  });
+  const applyDark = (dark) => {
+    if (!dark) {
+      document.body.dataset.theme = "glyph-light";
+    } else if (document.body.dataset.theme === "glyph-light") {
+      document.body.dataset.theme = "glyph-dark";
+    }
+    const btn = document.getElementById("btnPcDarkMode");
+    if (btn) { btn.textContent = dark ? "ON" : "OFF"; btn.classList.toggle("btn-primary", !!dark); }
+    try { localStorage.setItem(DK_KEY, dark ? "1" : "0"); } catch (_) {}
+  };
+  applyGlass(localStorage.getItem(GL_KEY) === "1");
+  const savedDark = localStorage.getItem(DK_KEY);
+  applyDark(savedDark === null ? document.body.dataset.theme !== "glyph-light" : savedDark === "1");
+  document.getElementById("btnPcGlassMode")?.addEventListener("click", () => applyGlass(!document.body.classList.contains("glass-mode")));
+  document.getElementById("btnPcDarkMode")?.addEventListener("click", () => applyDark(document.body.dataset.theme === "glyph-light"));
+
+  // Keep physical GP-200 hardware auto-sync active by default all the time
+  if (!state.autoSyncTimer) {
+    state.autoSync = true;
+    state.autoSyncTimer = setInterval(pollLiveHardwareOnce, 650);
+  }
 })();
 
 startStopRemoteSyncLoop(true);

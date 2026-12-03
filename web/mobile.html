@@ -2114,6 +2114,10 @@
         <button type="button" class="m-swatch-dot" data-macc="#94a3b8" style="background:#94a3b8;color:#94a3b8"></button>
       </div>
       <div class="row" style="justify-content:space-between;padding:8px 11px;border-radius:13px;background:var(--bg);border:1px solid var(--s2);">
+        <span style="font-size:12.5px;font-weight:700;">🌙 Modo oscuro</span>
+        <button type="button" class="btn btn-sm btn-primary" id="mBtnDarkMode">ON</button>
+      </div>
+      <div class="row" style="justify-content:space-between;padding:8px 11px;border-radius:13px;background:var(--bg);border:1px solid var(--s2);">
         <span style="font-size:12.5px;font-weight:700;">✨ Estilo Glass atmosférico</span>
         <button type="button" class="btn btn-sm" id="mBtnGlassMode">OFF</button>
       </div>
@@ -4851,8 +4855,20 @@
           if (btn) { btn.textContent = on ? "✨ ON" : "OFF"; btn.classList.toggle("btn-primary", !!on); }
           try { localStorage.setItem(GL_K, on ? "1" : "0"); } catch (_) {}
         };
+        const applyDk = (dark) => {
+          M.prefs.theme = dark ? (M.prefs.theme === "glyph-light" ? "glyph-dark" : (M.prefs.theme || "glyph-dark")) : "glyph-light";
+          applyStylePrefs();
+          const btn = $("mBtnDarkMode");
+          if (btn) { btn.textContent = dark ? "ON" : "OFF"; btn.classList.toggle("btn-primary", !!dark); }
+        };
         applyAcc(localStorage.getItem(ACC_K) || "");
         applyGl(localStorage.getItem(GL_K) === "1");
+        if ($("mBtnDarkMode")) {
+          const isDk = M.prefs.theme !== "glyph-light";
+          $("mBtnDarkMode").textContent = isDk ? "ON" : "OFF";
+          $("mBtnDarkMode").classList.toggle("btn-primary", isDk);
+          $("mBtnDarkMode").addEventListener("click", () => { haptic(); applyDk(M.prefs.theme === "glyph-light"); });
+        }
         document.querySelectorAll("#mAccentSwatches [data-macc]").forEach((b) => b.addEventListener("click", () => { haptic(); applyAcc(b.dataset.macc); }));
         $("mBtnGlassMode")?.addEventListener("click", () => { haptic(); applyGl(!document.body.classList.contains("glass-mode")); });
       })();
