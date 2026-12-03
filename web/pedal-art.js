@@ -1137,31 +1137,367 @@ window.PedalArt = (() => {
     </svg>`;
   }
 
+  /* ==================== REAL-WORLD HARDWARE SKIN ENGINE (ALL BLOCK STYLES) ==================== */
+  function resolveRealHardwareSpec(ef) {
+    const fam = ef.familyName || "DST";
+    const n = `${ef.algorithmName || ""} ${ef.realModel || ""} ${ef.basedOn || ""}`.toLowerCase();
+    const plate = _shortPlate(ef.algorithmName || fam, 10);
+
+    // Helper for knob layouts
+    const kRow2 = (y = 42) => [{ x: 40, y, r: 8.5, p: 0 }, { x: 80, y, r: 8.5, p: 1 }];
+    const kRow3 = (y = 40) => [{ x: 34, y, r: 7.2, p: 0 }, { x: 60, y, r: 7.2, p: 1 }, { x: 86, y, r: 7.2, p: 2 }];
+    const kTri  = (y1 = 38, y2 = 58) => [{ x: 36, y: y1, r: 7.6, p: 0 }, { x: 84, y: y1, r: 7.6, p: 1 }, { x: 60, y: y2, r: 7.6, p: 2 }];
+    const kQuad = (y1 = 36, y2 = 57) => [{ x: 37, y: y1, r: 6.8, p: 0 }, { x: 83, y: y1, r: 6.8, p: 1 }, { x: 37, y: y2, r: 6.8, p: 2 }, { x: 83, y: y2, r: 6.8, p: 3 }];
+    const kFive = () => [
+      { x: 31, y: 40, r: 5.8, p: 0 }, { x: 60, y: 40, r: 5.8, p: 1 }, { x: 89, y: 40, r: 5.8, p: 2 },
+      { x: 42, y: 61, r: 5.8, p: 3 }, { x: 78, y: 61, r: 5.8, p: 4 },
+    ];
+    const kAmp6 = (y = 92) => [
+      { x: 22, y, r: 4.5, p: 0 }, { x: 37, y, r: 4.5, p: 1 }, { x: 52, y, r: 4.5, p: 2 },
+      { x: 67, y, r: 4.5, p: 3 }, { x: 82, y, r: 4.5, p: 4 }, { x: 97, y, r: 4.5, p: 5 },
+    ];
+
+    if (fam === "NAM") {
+      return {
+        kind: "nam", badge: "NAM", plate: _shortPlate((ef.algorithmName || "NAM").replace(/^NAM\s*\d+\s*·\s*/i, ""), 11),
+        body: "#151422", face: "#5b3df5", accent: "#a78bfa", text: "#ffffff",
+        knobs: [{ x: 28, y: 88, r: 6.5, p: 0 }, { x: 49, y: 88, r: 6.5, p: 1 }, { x: 71, y: 88, r: 6.5, p: 2 }, { x: 92, y: 88, r: 6.5, p: 3 }],
+        toggles: [{ x: 94, y: 31 }], footswitch: "none", oled: true,
+      };
+    }
+
+    if (fam === "WAH" || fam === "VOL") {
+      const isWah = fam === "WAH";
+      return {
+        kind: "rocker", isWah, badge: isWah ? "WAH" : "VOL", plate,
+        body: isWah ? "#18181b" : "#cbd5e1", face: isWah ? "#27272a" : "#94a3b8",
+        accent: isWah ? "#eab308" : "#38bdf8", text: isWah ? "#fef08a" : "#0f172a",
+        knobs: isWah ? [{ x: 95, y: 42, r: 5.2, p: 0 }] : [{ x: 95, y: 42, r: 5.2, p: 0 }],
+        toggles: isWah ? [{ x: 60, y: 24 }] : [], footswitch: "rocker",
+      };
+    }
+
+    if (fam === "EQ") {
+      return {
+        kind: "eq", badge: "EQ", plate,
+        body: /mxr|10/.test(n) ? "#18181b" : "#e2e8f0", face: "#0f172a",
+        accent: "#38bdf8", text: /mxr|10/.test(n) ? "#f8fafc" : "#0f172a",
+        faders: 6, knobs: [], toggles: [], footswitch: /mxr|10/.test(n) ? "stomp" : "boss",
+      };
+    }
+
+    if (fam === "CAB") {
+      const cones = /4x12|4x10|1960|mesa|rect|green|v30/.test(n) ? 4 : (/2x12|2x10|twin|ac30|jc/.test(n) ? 2 : 1);
+      const isTweed = /tweed|bassman|champ|deluxe/.test(n);
+      const isOrange = /orange|orng|ppc/.test(n);
+      const isVox = /vox|ac|match/.test(n);
+      return {
+        kind: "cab", cones, badge: `${cones}x12`, plate,
+        body: isOrange ? "#c2410c" : (isTweed ? "#926c35" : (isVox ? "#291a1d" : "#181a20")),
+        face: isTweed ? "#b58b4c" : (isVox ? "#3a2228" : "#111318"),
+        accent: isOrange ? "#fdba74" : (isTweed ? "#fde047" : "#f59e0b"),
+        text: "#f8fafc", knobs: [{ x: 96, y: 112, r: 4.8, p: 0 }], toggles: [], footswitch: "none",
+      };
+    }
+
+    if (fam === "AMP") {
+      if (/match|dc30|ch30|club/.test(n))
+        return { kind: "amp", grille: "diamond", badge: "DC30", plate, body: "#1f1d24", face: "#d6c7a9", accent: "#f59e0b", text: "#18181b", knobStyle: "chicken", knobs: kAmp6(92), toggles: [{ x: 24, y: 110 }, { x: 36, y: 110 }], footswitch: "none" };
+      if (/vox|ac\s?15|ac\s?30|top boost/.test(n))
+        return { kind: "amp", grille: "diamond", badge: "AC30", plate, body: "#24171a", face: "#7f1d1d", accent: "#fca5a5", text: "#fef2f2", knobStyle: "chicken", knobs: kAmp6(92), toggles: [{ x: 24, y: 110 }, { x: 36, y: 110 }], footswitch: "none" };
+      if (/tweed|bassman|champ|deluxe|59/.test(n))
+        return { kind: "amp", grille: "tweed", badge: "TWEED", plate, body: "#8c652c", face: "#d4d4d8", accent: "#fde047", text: "#18181b", knobStyle: "chicken", knobs: kAmp6(92), toggles: [{ x: 24, y: 110 }], footswitch: "none" };
+      if (/twin|black|princ|vibr|us |fend|clean|super/.test(n))
+        return { kind: "amp", grille: "silver", badge: "TWIN", plate, body: "#141821", face: "#cbd5e1", accent: "#38bdf8", text: "#0f172a", knobStyle: "skirted", knobs: kAmp6(92), toggles: [{ x: 24, y: 110 }, { x: 36, y: 110 }], footswitch: "none" };
+      if (/uk|jcm|plexi|800|900|brit|lead|mar|jtm|jubilee|dsl/.test(n))
+        return { kind: "amp", grille: "mesh", badge: "BRIT", plate, body: "#14161c", face: "#d4a744", accent: "#facc15", text: "#14161c", knobStyle: "gold", knobs: kAmp6(92), toggles: [{ x: 24, y: 110 }, { x: 36, y: 110 }], footswitch: "none" };
+      if (/orange|orng|rocker|terror/.test(n))
+        return { kind: "amp", grille: "mesh", badge: "ORNG", plate, body: "#c2410c", face: "#f8fafc", accent: "#fb923c", text: "#18181b", knobStyle: "skirted", knobs: kAmp6(92), toggles: [{ x: 24, y: 110 }, { x: 36, y: 110 }], footswitch: "none" };
+      if (/rect|dual|mesa|mark|solo|cali|boog/.test(n))
+        return { kind: "amp", grille: "treadplate", badge: "RECTO", plate, body: "#18181b", face: "#52525b", accent: "#ef4444", text: "#fafafa", knobStyle: "chrome", knobs: kAmp6(92), toggles: [{ x: 24, y: 110 }, { x: 36, y: 110 }, { x: 48, y: 110 }], footswitch: "none" };
+      return { kind: "amp", grille: "mesh", badge: "AMP", plate, body: "#161a24", face: "#334155", accent: "#f87171", text: "#f8fafc", knobStyle: "skirted", knobs: kAmp6(92), toggles: [{ x: 24, y: 110 }, { x: 36, y: 110 }], footswitch: "none" };
+    }
+
+    if (fam === "DST") {
+      if (/scream|green|ts|808|9\b|tube/.test(n))
+        return { kind: "stomp", badge: "TS-9", plate, body: "#166534", face: "#14532d", accent: "#4ade80", text: "#dcfce7", knobs: kTri(36, 55), toggles: [], footswitch: "ts-pad" };
+      if (/klon|cent|gold|horse|myth|taur/.test(n))
+        return { kind: "stomp", badge: "KLON", plate, body: "#a17d35", face: "#7c5c1f", accent: "#fde047", text: "#fef9c3", knobStyle: "oxblood", knobs: kRow3(39), toggles: [], footswitch: "stomp" };
+      if (/blue|bd|blues/.test(n))
+        return { kind: "stomp", badge: "BD-2", plate, body: "#1d4ed8", face: "#1e3a8a", accent: "#93c5fd", text: "#dbeafe", knobs: kTri(35, 53), toggles: [], footswitch: "boss" };
+      if (/rat|mouse|rodent|darktale/.test(n))
+        return { kind: "stomp", badge: "RAT", plate, body: "#18181b", face: "#27272a", accent: "#f4f4f5", text: "#fafafa", knobs: kRow3(38), toggles: [{ x: 60, y: 60 }], footswitch: "stomp" };
+      if (/muff|fuzz|pi\b|face|bender|velvet/.test(n))
+        return { kind: "stomp", badge: "MUFF", plate, body: "#3f3f46", face: "#18181b", accent: "#ef4444", text: "#ffffff", knobs: kRow3(38), toggles: [{ x: 60, y: 58 }], footswitch: "stomp" };
+      if (/ocd|obsess|force|white|clean|tim|bb/.test(n))
+        return { kind: "stomp", badge: "OCD", plate, body: "#e2e8f0", face: "#cbd5e1", accent: "#0f172a", text: "#0f172a", knobs: kTri(35, 55), toggles: [{ x: 60, y: 37 }], footswitch: "stomp" };
+      if (/ds|dist|orange|crunch|satch|shred/.test(n))
+        return { kind: "stomp", badge: "DS-1", plate, body: "#ea580c", face: "#9a3412", accent: "#fdba74", text: "#fff7ed", knobs: kTri(35, 53), toggles: [], footswitch: "boss" };
+      if (/metal|chug|zone|hell|core|modern|evil|revv|diezel/.test(n))
+        return { kind: "stomp", badge: "MTL", plate, body: "#11131a", face: "#1e1b29", accent: "#ef4444", text: "#fecaca", knobs: kQuad(35, 56), toggles: [{ x: 60, y: 46 }], footswitch: "stomp" };
+      if (/yellow|sd|super|od/.test(n))
+        return { kind: "stomp", badge: "SD-1", plate, body: "#ca8a04", face: "#854d0e", accent: "#fef08a", text: "#fefce8", knobs: kTri(35, 53), toggles: [], footswitch: "boss" };
+      return { kind: "stomp", badge: "DRV", plate, body: "#b45309", face: "#78350f", accent: "#fbbf24", text: "#fef3c7", knobs: kTri(36, 55), toggles: [{ x: 60, y: 36 }], footswitch: "stomp" };
+    }
+
+    if (fam === "DLY") {
+      if (/time|stry|dual|multi|ping|slap|dig/.test(n))
+        return { kind: "stomp", badge: "DLY", plate, body: "#1e293b", face: "#0f172a", accent: "#38bdf8", text: "#e0f2fe", knobs: kFive(), toggles: [{ x: 60, y: 23 }], footswitch: "dual", oled: true };
+      if (/tape|echo|space|re-/.test(n))
+        return { kind: "stomp", badge: "TAPE", plate, body: "#14532d", face: "#052e16", accent: "#86efac", text: "#dcfce7", knobs: kQuad(36, 57), toggles: [{ x: 60, y: 46 }], footswitch: "dual" };
+      if (/carbon|analog|dm/.test(n))
+        return { kind: "stomp", badge: "ANLG", plate, body: "#164e63", face: "#083344", accent: "#67e8f9", text: "#ecfeff", knobs: kRow3(39), toggles: [{ x: 60, y: 58 }], footswitch: "stomp" };
+      return { kind: "stomp", badge: "DD", plate, body: "#e2e8f0", face: "#cbd5e1", accent: "#0284c7", text: "#0f172a", knobs: kQuad(34, 53), toggles: [], footswitch: "boss" };
+    }
+
+    if (fam === "RVB") {
+      if (/sky|cloud|shim|bloom|church|amb/.test(n))
+        return { kind: "stomp", badge: "SKY", plate, body: "#1d4ed8", face: "#1e3a8a", accent: "#93c5fd", text: "#eff6ff", knobs: kFive(), toggles: [{ x: 60, y: 23 }], footswitch: "dual", oled: true };
+      if (/spring|holy|grail/.test(n))
+        return { kind: "stomp", badge: "SPRG", plate, body: "#cbd5e1", face: "#94a3b8", accent: "#2563eb", text: "#0f172a", knobs: kRow2(41), toggles: [{ x: 60, y: 58 }], footswitch: "stomp" };
+      return { kind: "stomp", badge: "RV-6", plate, body: "#0f766e", face: "#134e4a", accent: "#5eead4", text: "#f0fdfa", knobs: kQuad(34, 53), toggles: [], footswitch: "boss" };
+    }
+
+    if (fam === "MOD") {
+      if (/phase|90|script/.test(n))
+        return { kind: "stomp", badge: "PH90", plate, body: "#ea580c", face: "#c2410c", accent: "#fed7aa", text: "#fff7ed", knobs: [{ x: 60, y: 44, r: 12, p: 0 }], toggles: [{ x: 85, y: 30 }], footswitch: "stomp" };
+      if (/chorus|ce-|clone|dim/.test(n))
+        return { kind: "stomp", badge: "CE-2", plate, body: "#0284c7", face: "#0369a1", accent: "#bae6fd", text: "#f0f9ff", knobs: kRow2(40), toggles: [{ x: 60, y: 55 }], footswitch: "boss" };
+      if (/flang|mistress|jet/.test(n))
+        return { kind: "stomp", badge: "FLNG", plate, body: "#6d28d9", face: "#4c1d95", accent: "#ddd6fe", text: "#f5f3ff", knobs: kRow3(39), toggles: [{ x: 60, y: 58 }], footswitch: "stomp" };
+      if (/trem|vibe|rotary|uni/.test(n))
+        return { kind: "stomp", badge: "TREM", plate, body: "#047857", face: "#064e3b", accent: "#6ee7b7", text: "#ecfdf5", knobs: kRow3(39), toggles: [{ x: 60, y: 58 }], footswitch: "stomp" };
+      return { kind: "stomp", badge: "MOD", plate, body: "#7c3aed", face: "#5b21b6", accent: "#c4b5fd", text: "#f5f3ff", knobs: kTri(36, 55), toggles: [{ x: 60, y: 36 }], footswitch: "stomp" };
+    }
+
+    if (fam === "PRE") {
+      if (/comp|dyna|ross|opt|sust/.test(n))
+        return { kind: "stomp", badge: "COMP", plate, body: "#dc2626", face: "#991b1b", accent: "#fca5a5", text: "#fef2f2", knobs: kRow2(41), toggles: [{ x: 60, y: 58 }], footswitch: "stomp" };
+      if (/pitch|oct|pog|wham|harm/.test(n))
+        return { kind: "stomp", badge: "OCT", plate, body: "#be123c", face: "#881337", accent: "#fda4af", text: "#fff1f2", knobs: kRow3(39), toggles: [{ x: 60, y: 58 }], footswitch: "stomp" };
+      return { kind: "stomp", badge: "PRE", plate, body: "#b45309", face: "#78350f", accent: "#fde68a", text: "#fffbeb", knobs: kRow2(41), toggles: [{ x: 60, y: 58 }], footswitch: "stomp" };
+    }
+
+    // NR / Gate
+    return {
+      kind: "stomp", badge: "GATE", plate, body: "#334155", face: "#1e293b", accent: "#38bdf8", text: "#f1f5f9",
+      knobs: kRow2(41), toggles: [{ x: 60, y: 58 }], footswitch: "stomp",
+    };
+  }
+
+  function renderRealHardwarePedal(ef, mode = "realistic") {
+    const spec = resolveRealHardwareSpec(ef);
+    const on = !!ef.enabled;
+    const uid = `rh_${mode}_${ef.module ?? 0}_${ef.family ?? 0}_${ef.ordinal ?? 0}`;
+
+    // Theme adaptation per block style while preserving 100% of real hardware knobs, toggles, faders & footswitches
+    const isWire = mode === "neon-wire" || mode === "blueprint";
+    const isWood = mode === "boutique-wood";
+    const isRack = mode === "rack-19";
+    const isMonoLight = mode === "mono-light";
+    const isMonoDark = mode === "mono-dark";
+    const isFlat = mode === "helix-flat";
+
+    const accent = on ? spec.accent : "#64748b";
+    let bodyFill = spec.body;
+    let faceFill = spec.face;
+    let strokeCol = on ? accent : "#3f4654";
+    let textCol = spec.text;
+    if (isWire) {
+      bodyFill = mode === "blueprint" ? "#081221" : "#05070b";
+      faceFill = "none";
+      textCol = on ? accent : "#64748b";
+    } else if (isWood) {
+      bodyFill = "#efe4cf";
+      faceFill = spec.body;
+      strokeCol = "#a68a64";
+      textCol = "#2c241d";
+    } else if (isRack) {
+      bodyFill = "#181c24";
+      faceFill = "#0f1218";
+      textCol = "#e2e8f0";
+    } else if (isMonoDark) {
+      bodyFill = "#0e0e0e";
+      faceFill = "#181818";
+      strokeCol = on ? "#f2f2f2" : "#333333";
+      textCol = "#f2f2f2";
+    } else if (isMonoLight) {
+      bodyFill = "#ffffff";
+      faceFill = "#f1f1f1";
+      strokeCol = on ? "#0b0b0b" : "#b8b8b8";
+      textCol = "#0b0b0b";
+    } else if (isFlat) {
+      bodyFill = "#14161c";
+      faceFill = "#1c202a";
+      textCol = "#f8fafc";
+    }
+
+    const drawKnob = (k) => {
+      const val = normParam(ef, k.p, 0.5);
+      const deg = -135 + val * 270;
+      const rad = ((deg - 90) * Math.PI) / 180;
+      const x2 = k.x + (k.r - 1.6) * Math.cos(rad);
+      const y2 = k.y + (k.r - 1.6) * Math.sin(rad);
+      const kFill = isWire ? "none" : (spec.knobStyle === "oxblood" ? "#5c1620" : (spec.knobStyle === "gold" ? "#d4af37" : (spec.knobStyle === "chrome" ? "#cbd5e1" : (isWood ? "#d4af37" : "#111318"))));
+      const kStroke = isWire ? strokeCol : "rgba(255,255,255,0.45)";
+      const ptrCol = isWire ? strokeCol : (spec.knobStyle === "gold" || spec.knobStyle === "chrome" || isWood ? "#111318" : "#ffffff");
+      return `
+        <circle cx="${k.x}" cy="${k.y}" r="${k.r + 1.2}" fill="rgba(0,0,0,0.35)"/>
+        <circle cx="${k.x}" cy="${k.y}" r="${k.r}" fill="${kFill}" stroke="${kStroke}" stroke-width="1.2"/>
+        <line x1="${k.x}" y1="${k.y}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${ptrCol}" stroke-width="1.7" stroke-linecap="round"/>
+      `;
+    };
+
+    const drawToggle = (t) => `
+      <circle cx="${t.x}" cy="${t.y}" r="3.4" fill="${isWire ? "none" : "#94a3b8"}" stroke="${isWire ? strokeCol : "#334155"}" stroke-width="1"/>
+      <line x1="${t.x}" y1="${t.y}" x2="${t.x}" y2="${on ? t.y - 4.2 : t.y + 4.2}" stroke="${isWire ? strokeCol : "#f8fafc"}" stroke-width="2" stroke-linecap="round"/>
+    `;
+
+    const drawFootswitch = () => {
+      if (spec.footswitch === "boss") {
+        return `
+          <rect x="24" y="88" width="72" height="34" rx="6" fill="${isWire ? "none" : "#111318"}" stroke="${isWire ? strokeCol : "rgba(255,255,255,0.2)"}" stroke-width="1.4"/>
+          <line x1="30" y1="95" x2="90" y2="95" stroke="${isWire ? strokeCol : "#334155"}" stroke-width="1.2"/>
+          <circle cx="60" cy="117" r="3" fill="${isWire ? "none" : "#cbd5e1"}" stroke="${isWire ? strokeCol : "#475569"}" stroke-width="1"/>
+        `;
+      }
+      if (spec.footswitch === "ts-pad") {
+        return `
+          <rect x="34" y="92" width="52" height="28" rx="4" fill="${isWire ? "none" : "#111318"}" stroke="${isWire ? strokeCol : "#4ade80"}" stroke-width="1.2"/>
+          <line x1="40" y1="101" x2="80" y2="101" stroke="${isWire ? strokeCol : "#334155"}" stroke-width="1.4"/>
+          <line x1="40" y1="109" x2="80" y2="109" stroke="${isWire ? strokeCol : "#334155"}" stroke-width="1.4"/>
+        `;
+      }
+      if (spec.footswitch === "dual") {
+        return `
+          <circle cx="38" cy="109" r="8" fill="${isWire ? "none" : "#94a3b8"}" stroke="${isWire ? strokeCol : "#334155"}" stroke-width="1.4"/><circle cx="38" cy="109" r="3.6" fill="${isWire ? (on ? accent : "none") : "#f8fafc"}"/>
+          <circle cx="82" cy="109" r="8" fill="${isWire ? "none" : "#94a3b8"}" stroke="${isWire ? strokeCol : "#334155"}" stroke-width="1.4"/><circle cx="82" cy="109" r="3.6" fill="${isWire ? "none" : "#f8fafc"}"/>
+        `;
+      }
+      if (spec.footswitch === "stomp") {
+        return `
+          <circle cx="60" cy="108" r="10.5" fill="${isWire ? "none" : "#475569"}" stroke="${isWire ? strokeCol : "#cbd5e1"}" stroke-width="1.4"/>
+          <circle cx="60" cy="108" r="6" fill="${isWire ? "none" : "#e2e8f0"}" stroke="${isWire ? strokeCol : "#64748b"}" stroke-width="1"/>
+          <circle cx="60" cy="108" r="2.6" fill="${isWire ? (on ? accent : "none") : "#ffffff"}"/>
+        `;
+      }
+      return "";
+    };
+
+    const woodCheeks = isWood ? `
+      <rect x="9" y="14" width="9" height="112" rx="3" fill="#6b3e1f" stroke="#3b1f0e" stroke-width="1.2"/>
+      <rect x="102" y="14" width="9" height="112" rx="3" fill="#6b3e1f" stroke="#3b1f0e" stroke-width="1.2"/>
+    ` : "";
+    const rackEars = isRack ? `
+      <rect x="7" y="18" width="8" height="104" rx="2" fill="#0b0d12" stroke="#334155" stroke-width="1"/>
+      <rect x="105" y="18" width="8" height="104" rx="2" fill="#0b0d12" stroke="#334155" stroke-width="1"/>
+      <circle cx="11" cy="28" r="2" fill="#94a3b8"/><circle cx="11" cy="112" r="2" fill="#94a3b8"/>
+      <circle cx="109" cy="28" r="2" fill="#94a3b8"/><circle cx="109" cy="112" r="2" fill="#94a3b8"/>
+    ` : "";
+
+    // Special enclosures: Rocker (WAH / VOL), CAB, AMP, EQ, NAM
+    if (spec.kind === "rocker") {
+      return `<svg viewBox="0 0 120 140" class="minimal-pedal-svg" aria-hidden="true">
+        ${woodCheeks}${rackEars}
+        <rect x="28" y="10" width="64" height="120" rx="14" fill="${bodyFill}" stroke="${strokeCol}" stroke-width="2"/>
+        <rect x="35" y="18" width="50" height="104" rx="9" fill="${faceFill}" stroke="${isWire ? strokeCol : "rgba(255,255,255,0.18)"}" stroke-width="1.2"/>
+        ${[30, 42, 54, 66, 78, 90, 102].map((y) => `<line x1="41" y1="${y}" x2="79" y2="${y}" stroke="${isWire ? strokeCol : "rgba(255,255,255,0.22)"}" stroke-width="2.2" stroke-linecap="round"/>`).join("")}
+        <circle cx="60" cy="22" r="3.4" fill="${on ? "#ef4444" : "#334155"}"/>
+        ${spec.knobs.map(drawKnob).join("")}
+        <text x="60" y="116" text-anchor="middle" font-family="Space Mono, monospace" font-size="8" font-weight="800" fill="${textCol}">${spec.badge}</text>
+      </svg>`;
+    }
+
+    if (spec.kind === "cab") {
+      const coneSvg = spec.cones === 4
+        ? [[41, 44], [79, 44], [41, 82], [79, 82]].map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${isWire ? strokeCol : "rgba(255,255,255,0.22)"}" stroke-width="1.8"/><circle cx="${cx}" cy="${cy}" r="5.5" fill="${isWire ? "none" : "rgba(255,255,255,0.12)"}" stroke="${isWire ? strokeCol : "rgba(255,255,255,0.3)"}" stroke-width="1"/>`).join("")
+        : spec.cones === 2
+        ? [[41, 63], [79, 63]].map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="16.5" fill="none" stroke="${isWire ? strokeCol : "rgba(255,255,255,0.24)"}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="6" fill="${isWire ? "none" : "rgba(255,255,255,0.12)"}" stroke="${isWire ? strokeCol : "rgba(255,255,255,0.3)"}" stroke-width="1"/>`).join("")
+        : `<circle cx="60" cy="63" r="26" fill="none" stroke="${isWire ? strokeCol : "rgba(255,255,255,0.25)"}" stroke-width="2.2"/><circle cx="60" cy="63" r="9.5" fill="${isWire ? "none" : "rgba(255,255,255,0.14)"}" stroke="${isWire ? strokeCol : "rgba(255,255,255,0.35)"}" stroke-width="1.2"/>`;
+      return `<svg viewBox="0 0 120 140" class="minimal-pedal-svg" aria-hidden="true">
+        ${woodCheeks}${rackEars}
+        <rect x="14" y="14" width="92" height="112" rx="10" fill="${bodyFill}" stroke="${strokeCol}" stroke-width="2"/>
+        <rect x="20" y="22" width="80" height="82" rx="5" fill="${faceFill}" stroke="${isWire ? strokeCol : "rgba(255,255,255,0.15)"}" stroke-width="1.2"/>
+        ${coneSvg}
+        ${spec.knobs.map(drawKnob).join("")}
+        <rect x="34" y="109" width="52" height="12" rx="3" fill="${isWire ? "none" : "#0b0d12"}" stroke="${isWire ? strokeCol : accent}" stroke-width="1"/>
+        <text x="60" y="117.5" text-anchor="middle" font-family="Space Mono, monospace" font-size="7" font-weight="800" fill="${isWire ? textCol : "#f8fafc"}">${spec.badge} CAB</text>
+      </svg>`;
+    }
+
+    if (spec.kind === "amp") {
+      return `<svg viewBox="0 0 120 140" class="minimal-pedal-svg" aria-hidden="true">
+        ${woodCheeks}${rackEars}
+        <rect x="10" y="16" width="100" height="108" rx="9" fill="${bodyFill}" stroke="${strokeCol}" stroke-width="2"/>
+        <!-- Amp Grille -->
+        <rect x="16" y="22" width="88" height="54" rx="5" fill="${isWire ? "none" : "#0b0d12"}" stroke="${isWire ? strokeCol : "rgba(255,255,255,0.16)"}" stroke-width="1.2"/>
+        <text x="60" y="53" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="900" fill="${on ? accent : "#64748b"}" letter-spacing="1.2">${spec.badge}</text>
+        <!-- Control Faceplate -->
+        <rect x="16" y="80" width="88" height="38" rx="4" fill="${faceFill}" stroke="${isWire ? strokeCol : "rgba(255,255,255,0.22)"}" stroke-width="1.1"/>
+        ${spec.knobs.map(drawKnob).join("")}
+        ${spec.toggles.map(drawToggle).join("")}
+        <circle cx="96" cy="110" r="3.6" fill="${on ? "#ef4444" : "#334155"}" stroke="#000" stroke-width="0.9"/>
+        <text x="68" y="113" text-anchor="middle" font-family="Space Mono, monospace" font-size="6.2" font-weight="700" fill="${textCol}">${spec.plate}</text>
+      </svg>`;
+    }
+
+    if (spec.kind === "eq") {
+      const faders = Array.from({ length: spec.faders || 6 }, (_, i) => {
+        const x = 28 + i * 12.8;
+        const v = normParam(ef, i, 0.5);
+        const y = 74 - v * 40;
+        return `
+          <line x1="${x}" y1="30" x2="${x}" y2="76" stroke="${isWire ? strokeCol : "#334155"}" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="${x - 3.6}" y="${y - 3}" width="7.2" height="6" rx="1.5" fill="${on ? accent : "#64748b"}" stroke="#000" stroke-width="0.8"/>
+        `;
+      }).join("");
+      return `<svg viewBox="0 0 120 140" class="minimal-pedal-svg" aria-hidden="true">
+        ${woodCheeks}${rackEars}
+        <rect x="16" y="10" width="88" height="120" rx="12" fill="${bodyFill}" stroke="${strokeCol}" stroke-width="2"/>
+        <rect x="22" y="24" width="76" height="58" rx="5" fill="${faceFill}" stroke="${isWire ? strokeCol : "rgba(255,255,255,0.16)"}" stroke-width="1"/>
+        <circle cx="60" cy="17" r="3.2" fill="${on ? "#ef4444" : "#334155"}"/>
+        ${faders}
+        ${drawFootswitch()}
+      </svg>`;
+    }
+
+    if (spec.kind === "nam") {
+      return `<svg viewBox="0 0 120 140" class="minimal-pedal-svg" aria-hidden="true">
+        ${woodCheeks}${rackEars}
+        <rect x="10" y="14" width="100" height="112" rx="11" fill="${bodyFill}" stroke="${strokeCol}" stroke-width="2"/>
+        <rect x="16" y="20" width="88" height="22" rx="5" fill="${faceFill}" opacity="${on ? 0.92 : 0.35}"/>
+        <path d="M22 31 Q26 23 30 31 T38 31" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+        <text x="64" y="34.5" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="900" fill="#ffffff" letter-spacing="1.4">NAM</text>
+        ${spec.toggles.map(drawToggle).join("")}
+        <rect x="16" y="48" width="88" height="18" rx="4" fill="#07080d" stroke="${strokeCol}" stroke-width="1"/>
+        <text x="60" y="60" text-anchor="middle" font-family="Space Mono, monospace" font-size="6.4" font-weight="700" fill="${on ? "#c4b5fd" : "#64748b"}">${spec.plate}</text>
+        ${spec.knobs.map(drawKnob).join("")}
+      </svg>`;
+    }
+
+    // Standard / Wide Stompbox with exact real-world knobs, toggles, OLED & footswitch
+    return `<svg viewBox="0 0 120 140" class="minimal-pedal-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${bodyFill}"/><stop offset="100%" stop-color="${faceFill === "none" ? bodyFill : faceFill}"/>
+        </linearGradient>
+      </defs>
+      ${woodCheeks}${rackEars}
+      <rect x="16" y="10" width="88" height="120" rx="13" fill="${isWire || isMonoDark || isMonoLight ? bodyFill : `url(#${uid}g)`}" stroke="${strokeCol}" stroke-width="2"/>
+      ${spec.oled ? `<rect x="34" y="16" width="52" height="12" rx="3" fill="#05070b" stroke="${accent}" stroke-width="0.9"/><text x="60" y="24.5" text-anchor="middle" font-family="Space Mono, monospace" font-size="6.2" font-weight="700" fill="${on ? accent : "#64748b"}">${spec.badge}</text>` : `<circle cx="60" cy="19" r="3.4" fill="${on ? "#ef4444" : "#334155"}" stroke="#000" stroke-width="0.8"/>`}
+      ${spec.knobs.map(drawKnob).join("")}
+      ${spec.toggles.map(drawToggle).join("")}
+      <text x="60" y="79" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="10.5" font-weight="900" fill="${textCol}" letter-spacing="0.8">${spec.badge}</text>
+      <text x="60" y="87" text-anchor="middle" font-family="Space Mono, monospace" font-size="5.6" font-weight="700" fill="${textCol}" opacity="0.78">${spec.plate}</text>
+      ${drawFootswitch()}
+    </svg>`;
+  }
+
   function render(ef, mode = "mono-dark") {
     const P = themePalette(mode);
     if (!ef || ef.isNone) return renderNone(P);
     if (mode === "gp200-hw") return renderGp200Hardware(ef);
-    if (mode === "rack-19") return renderRack19(ef);
-    if (mode === "neon-wire") return renderNeonWire(ef);
-    if (mode === "boutique-wood") return renderBoutiqueWood(ef);
-    if (mode === "helix-flat") return renderHelixFlat(ef);
-    if (mode === "blueprint") return renderBlueprint(ef);
-    if (mode === "realistic") return renderRealistic(ef);
-    switch (ef.familyName) {
-      case "AMP": return renderAmp(ef, P);
-      case "CAB": return renderCab(ef, P);
-      case "NAM": return renderNam(ef, P);
-      case "DST": return renderDst(ef, P);
-      case "DLY": return renderDelay(ef, P);
-      case "RVB": return renderReverb(ef, P);
-      case "MOD": return renderMod(ef, P);
-      case "EQ":  return renderEq(ef, P);
-      case "WAH": return renderRocker(ef, true, P);
-      case "VOL": return renderRocker(ef, false, P);
-      case "PRE": return renderPre(ef, P);
-      case "NR":  return renderNr(ef, P);
-      default:    return renderDst(ef, P);
-    }
+    return renderRealHardwarePedal(ef, mode);
   }
 
   return { render };
