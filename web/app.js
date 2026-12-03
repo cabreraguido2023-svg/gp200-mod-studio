@@ -2736,6 +2736,61 @@ function openSmartUploadDestinationModal({ title, isIr, isA2Lite, gear, onSelect
   });
 }
 
+// Wire clean direct Capture (.nam) & IR (.wav) upload buttons + discreet TONE3000 auth toggle
+document.getElementById("btnToggleT3kAuth")?.addEventListener("click", () => {
+  document.getElementById("t3kAuthBarWrap")?.classList.toggle("hidden");
+});
+document.getElementById("btnQuickLoadCapture")?.addEventListener("click", () => document.getElementById("quickCaptureInput")?.click());
+document.getElementById("btnQuickLoadIr")?.addEventListener("click", () => document.getElementById("quickIrInput")?.click());
+
+document.getElementById("quickCaptureInput")?.addEventListener("change", async (e) => {
+  const f = e.target.files?.[0];
+  e.target.value = "";
+  if (!f) return;
+  const txt = await f.text().catch(() => "");
+  const isA2Lite = /lite/i.test(f.name) || (/"architecture"\s*:\s*"WaveNet"/i.test(txt) && txt.length < 40000);
+  openSmartUploadDestinationModal({
+    title: f.name,
+    isIr: false,
+    isA2Lite,
+    gear: "",
+    onSelect: async (targetBlock, slotIdx) => {
+      try {
+        const shortName = f.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9 _-]/g, "").slice(0, 16) || "CAPTURE";
+        if (targetBlock === "nam") {
+          await api("/api/nam/upload", { method: "POST", body: { slot: slotIdx, name: shortName, namText: txt, filename: f.name } });
+          toast(`✓ Captura '${shortName}' cargada en NAM ${String(slotIdx + 1).padStart(2, "0")}`, "ok");
+          await loadNamSlots?.();
+        } else {
+          toast(`✓ Captura '${shortName}' lista para ${targetBlock.toUpperCase()} SnapTone #${slotIdx + 1}`, "ok");
+        }
+      } catch (err) { toast(err.message, "error"); }
+    },
+  });
+});
+
+document.getElementById("quickIrInput")?.addEventListener("change", async (e) => {
+  const f = e.target.files?.[0];
+  e.target.value = "";
+  if (!f) return;
+  openSmartUploadDestinationModal({
+    title: f.name,
+    isIr: true,
+    isA2Lite: false,
+    gear: "cab",
+    onSelect: async (_targetBlock, slotIdx) => {
+      try {
+        const shortName = f.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9 _-]/g, "").slice(0, 16) || "USER_IR";
+        const buf = await f.arrayBuffer();
+        const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+        await api("/api/ir/upload", { method: "POST", body: { slot: slotIdx, name: shortName, wavBase64: b64, filename: f.name } });
+        toast(`✓ IR '${shortName}' cargado en IR ${String(slotIdx + 1).padStart(2, "0")}`, "ok");
+        await loadIrSlots?.();
+      } catch (err) { toast(err.message, "error"); }
+    },
+  });
+});
+
 /* ==================== OFFLINE PRESETS LIBRARY ==================== */
 let _offlineLibCache = [];
 

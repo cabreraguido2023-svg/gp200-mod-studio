@@ -537,64 +537,52 @@
           <div class="nam-grid" id="namGrid"></div>
         </div>
 
-        <div class="glass-card">
-          <h2>Subir Captura NAM A2 Lite (48 kHz)</h2>
-          <p class="hint">Protocolo MX43 verificado: backup previo automático en <code>~/Documentos/GP200/backups/NAM/</code>, subida por bloques de 1024 B, validación CRC y readback byte a byte.</p>
-
-          <div class="form-stack">
-            <label class="field-mini">
-              <span>SLOT DESTINO (01–32)</span>
-              <select id="namSlotSelect"></select>
-            </label>
-            <label class="field-mini">
-              <span>ARCHIVO .NAM (WAVENET A2 LITE · 48 KHZ)</span>
-              <input type="file" id="namFileInput" accept=".nam,.json">
-            </label>
-            <label class="field-mini">
-              <span>NOMBRE EN PANTALLA GP-200 (1–16 ASCII)</span>
-              <input type="text" id="namNameInput" maxlength="16" placeholder="Ej: JCM800_Crunch">
-            </label>
+        <div class="glass-card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-head" style="margin-bottom:0;">
+            <h2>Cargar Capturas e IRs</h2>
             <div class="row-gap">
-              <button class="btn btn-primary" id="btnUploadNam"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M4 19h16"/></svg> Subir y Verificar NAM</button>
-              <button class="btn btn-ghost btn-sm" id="btnSaveNamToLib" title="Guardar este .nam en tu biblioteca local sin subirlo todavía"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Guardar en Biblioteca</button>
+              <button type="button" class="btn btn-primary" id="btnQuickLoadCapture">⬆ Cargar Captura (.nam)</button>
+              <button type="button" class="btn btn-accent" id="btnQuickLoadIr">⬆ Cargar IR (.wav)</button>
+              <input type="file" id="quickCaptureInput" accept=".nam,.json" class="hidden">
+              <input type="file" id="quickIrInput" accept=".wav,.ir" class="hidden">
             </div>
-            <div class="status-box" id="namStatusBox">Elegí un slot disponible y un archivo .nam A2 Lite (48 kHz).</div>
           </div>
+          <div class="hidden">
+            <select id="namSlotSelect"></select>
+            <input type="file" id="namFileInput" accept=".nam,.json">
+            <input type="text" id="namNameInput" maxlength="16">
+            <button id="btnUploadNam"></button>
+            <button id="btnSaveNamToLib"></button>
+          </div>
+          <div class="status-box" id="namStatusBox">Elegí una captura .nam o un IR .wav, o buscá abajo en TONE3000.</div>
         </div>
       </div>
 
-      <!-- TONE3000 INTEGRATION (NAM A2 / A2 LITE) -->
+      <!-- TONE3000 CLEAN SEARCH -->
       <div class="glass-card t3k-card-wrap">
-        <div class="card-head">
-          <div>
-            <h2>TONE3000 · Buscar y Guardar Capturas NAM A2 Lite</h2>
-            <div class="subtitle">API oficial v1 con filtro <code>format=nam&amp;architecture=2</code> y validación exacta WaveNet A2 Lite 48 kHz (1871 pesos) al guardar.</div>
-          </div>
+        <div class="card-head" style="margin-bottom:8px;">
+          <h2>TONE3000</h2>
           <div class="row-gap">
             <span class="scene-pill" id="t3kConnPill">SIN CONECTAR</span>
-            <a class="btn btn-ghost btn-sm" href="https://www.tone3000.com/search?architecture=2&sizes=lite" target="_blank" rel="noopener"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg> Abrir Web TONE3000 (NAM A2 Lite)</a>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnToggleT3kAuth">🔑 Cuenta</button>
+            <button class="btn btn-ghost btn-sm hidden" id="btnT3kDisconnect">Desconectar</button>
           </div>
         </div>
 
-        <div class="t3k-auth-bar">
-          <label class="field-mini wide">
-            <span>PUBLISHABLE KEY GRATUITA (TONE3000.COM/SETTINGS → API KEYS)</span>
-            <input type="text" id="t3kKeyInput" placeholder="t3k_pub_...">
-          </label>
+        <div class="t3k-auth-bar hidden" id="t3kAuthBarWrap">
+          <input type="text" id="t3kKeyInput" placeholder="t3k_pub_..." style="flex:1;">
           <button class="btn btn-ghost btn-sm" id="btnT3kSaveKey">Guardar Key</button>
-          <a class="btn btn-ghost btn-sm" href="https://www.tone3000.com/settings" target="_blank" rel="noopener"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9"/><path d="M18 12v3"/><path d="M21 12v2"/></svg> Abrir Settings → API Keys</a>
-          <button class="btn btn-primary btn-sm" id="btnT3kConnect">Conectar OAuth</button>
-          <button class="btn btn-accent btn-sm" id="btnT3kSelectFlow" title="Abre el selector oficial de TONE3000 ya filtrado en NAM Architecture 2">Explorar Selector TONE3000</button>
-          <button class="btn btn-ghost btn-sm hidden" id="btnT3kDisconnect">Desconectar</button>
+          <button class="btn btn-primary btn-sm" id="btnT3kConnect">Conectar</button>
+          <button class="btn btn-ghost btn-sm hidden" id="btnT3kSelectFlow"></button>
         </div>
 
         <div class="t3k-search-bar">
-          <input type="text" id="t3kQuery" class="t3k-search-input" placeholder="Buscar ampli o pedal (ej: Matchless, JCM800, 5150, Twin, Klon...)">
+          <input type="text" id="t3kQuery" class="t3k-search-input" placeholder="Buscar ampli, pedal o cabina en TONE3000...">
           <select id="t3kGear">
-            <option value="all">Todo el gear</option>
-            <option value="amp">Amplis (Amp)</option>
-            <option value="amp-cab">Amp + Cab (Full Rig)</option>
-            <option value="pedal">Pedales (Overdrive/Dist)</option>
+            <option value="all">Todo</option>
+            <option value="amp">Amplis</option>
+            <option value="amp-cab">Amp + Cab</option>
+            <option value="pedal">Pedales</option>
           </select>
           <label class="inline-check">
             <input type="checkbox" id="t3kOnlyLite">
@@ -604,32 +592,20 @@
             <button class="btn btn-primary btn-sm" id="btnT3kSearch">Buscar</button>
             <button class="btn btn-ghost btn-sm t3k-feed-btn" data-mode="trending">Trending</button>
             <button class="btn btn-ghost btn-sm t3k-feed-btn" data-mode="latest">Últimos</button>
-            <button class="btn btn-ghost btn-sm t3k-feed-btn" data-mode="favorited">Favoritos</button>
-            <button class="btn btn-ghost btn-sm t3k-feed-btn" data-mode="downloaded">Descargados</button>
           </div>
         </div>
 
-        <div class="status-box" id="t3kStatusBox">En <strong>tone3000.com/settings</strong> (sección API Keys) creá tu Publishable Key gratuita (<code>t3k_pub_...</code>). Si te pide Redirect URI, poné: <code>http://127.0.0.1:18420/api/tone3000/callback</code>. Después pegala arriba y tocá "Conectar OAuth".</div>
+        <div class="status-box" id="t3kStatusBox">Buscá cualquier ampli, pedal o IR en TONE3000.</div>
 
         <div class="t3k-models-box hidden" id="t3kModelsBox"></div>
         <div class="t3k-grid" id="t3kResults"></div>
       </div>
 
-      <!-- LOCAL NAM LIBRARY -->
-      <div class="glass-card nam-lib-card">
-        <div class="card-head">
-          <div>
-            <h2>Biblioteca Local NAM (<code id="namLibDir">~/Documentos/GP200/nam-library</code>)</h2>
-            <div class="subtitle">Escanea tus archivos <code>.nam</code> locales, verifica compatibilidad exacta GP-200 A2 Lite y subilos en 1 clic al slot elegido arriba.</div>
-          </div>
-          <div class="row-gap">
-            <label class="inline-check">
-              <input type="checkbox" id="namLibOnlyCompat" checked>
-              <span>Solo compatibles A2 Lite (GP-200)</span>
-            </label>
-            <button class="btn btn-ghost btn-sm" id="btnRefreshNamLib">↻ Escanear carpeta</button>
-          </div>
-        </div>
+      <!-- LOCAL NAM LIBRARY (HIDDEN BY DEFAULT FOR CLEAN UI) -->
+      <div class="glass-card nam-lib-card hidden">
+        <span id="namLibDir"></span>
+        <input type="checkbox" id="namLibOnlyCompat">
+        <button id="btnRefreshNamLib"></button>
         <div class="nam-lib-list" id="namLibList"></div>
       </div>
       </div><!-- /namsec-nam-main -->
