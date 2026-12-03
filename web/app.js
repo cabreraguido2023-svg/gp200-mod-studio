@@ -408,7 +408,7 @@ function createRotaryKnob({ label, value, min, max, step, defaultVal, unit = "",
     wrap.innerHTML = `
       <svg width="92" height="92" viewBox="0 0 92 92">
         ${dotsMarkup}
-        <text class="g-val" x="${cx}" y="${cy + 7}" text-anchor="middle" font-family="Doto, Space Mono, monospace" font-size="21" font-weight="800" fill="${textColor}">0</text>
+        <text class="g-val" x="${cx}" y="${cy + 7}" text-anchor="middle" font-family="Space Grotesk, system-ui, sans-serif" font-size="21" font-weight="800" fill="${textColor}">0</text>
         <text class="g-unit" x="${cx}" y="${cy + 21}" text-anchor="middle" font-family="Space Mono, monospace" font-size="8" font-weight="700" fill="${unitColor}" letter-spacing="1">${unit || ""}</text>
       </svg>
     `;

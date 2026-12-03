@@ -16,7 +16,7 @@
   --r-card: 26px;
   --r-inner: 16px;
   --r-pill: 999px;
-  --font-dot: "Doto", "Space Mono", monospace;
+  --font-dot: "Space Grotesk", system-ui, sans-serif;
   --font-ui: "Space Grotesk", system-ui, sans-serif;
   --font-mono: "Space Mono", monospace;
 }
@@ -1965,7 +1965,7 @@ body[data-radius="sharp"] { --r-card: 8px; --r-inner: 6px; --r-pill: 6px; }
 body[data-radius="medium"] { --r-card: 16px; --r-inner: 11px; --r-pill: 12px; }
 body[data-radius="round"] { --r-card: 26px; --r-inner: 18px; --r-pill: 999px; }
 
-body[data-font="doto"] { --font-dot: "Doto", "Space Mono", monospace; }
+body[data-font="doto"] { --font-dot: "Space Grotesk", system-ui, sans-serif; }
 body[data-font="mono"] { --font-dot: "Space Mono", monospace; }
 body[data-font="grotesk"] { --font-dot: "Space Grotesk", system-ui, sans-serif; }
 
