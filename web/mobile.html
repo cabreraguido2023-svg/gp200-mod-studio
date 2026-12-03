@@ -4213,9 +4213,7 @@
       const skinGlow = (window.PedalArt && typeof window.PedalArt.skinColor === "function")
         ? window.PedalArt.skinColor(ef)
         : (FAM_COLORS[ef.familyName] || "var(--accent)");
-      const accent = (M.prefs.theme === "glyph-dark" || M.prefs.theme === "glyph-light")
-        ? "var(--fg)"
-        : skinGlow;
+      const accent = skinGlow;
       $("mKnobDeck").style.setProperty("--deck-accent", accent);
       $("mDeckBypass").textContent = ef.enabled ? "● ON" : "○ OFF";
       $("mDeckBypass").className = "deck-bypass" + (ef.enabled ? " on" : "");

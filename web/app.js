@@ -329,7 +329,7 @@ function createRotaryKnob({ label, value, min, max, step, defaultVal, unit = "",
       return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${rArc} ${rArc} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
     };
     const trackD = arcPath(startDeg, startDeg + sweepDeg);
-    const arcColor = customAcc || color || "#38bdf8";
+    const arcColor = color || customAcc || "#38bdf8";
     const trackBg = isLight ? "#d4d4d4" : "#263046";
     const dialBg = isLight ? "#ececec" : "#1a2130";
     const dialInner = isLight ? "#ffffff" : "#111622";
@@ -357,7 +357,7 @@ function createRotaryKnob({ label, value, min, max, step, defaultVal, unit = "",
   } else if (knobMode === "classic") {
     // Boutique Studio Rotary Dial (minimalist clean potentiometer)
     const dialFill = isLight ? "#241d17" : "#1c1916";
-    const dialRim = customAcc || (isLight ? "#c2410c" : "#f59e0b");
+    const dialRim = color || customAcc || (isLight ? "#c2410c" : "#f59e0b");
     const textCol = isLight ? "#1f1914" : "#f5ebd6";
     const tickCol = isLight ? "#b5a68e" : "#443a30";
     let ticks = "";
@@ -390,12 +390,7 @@ function createRotaryKnob({ label, value, min, max, step, defaultVal, unit = "",
     const offColor = isLight ? "#d4cec2" : "#2a2a2a";
     const textColor = isLight ? "#0b0b0b" : "#f2f2f2";
     const unitColor = isLight ? "#6e6e6e" : "#8c8c8c";
-    const litColor =
-      customAcc
-        ? customAcc
-        : (theme === "glyph-color" || theme === "cyber-neon")
-          ? (color || "#f2f2f2")
-          : (color === "#d71921" ? "#d71921" : (isLight ? "#0b0b0b" : "#f2f2f2"));
+    const litColor = color || customAcc || (isLight ? "#0b0b0b" : "#f2f2f2");
 
     let dotsMarkup = "";
     for (let i = 0; i < N; i++) {
@@ -1109,7 +1104,9 @@ function renderInspector(p) {
   const ef = p.effects[state.selectedModule];
   if (!ef || !state.catalog) return;
 
-  const accent = FAMILY_ACCENT[ef.familyName] || "#5b8cff";
+  const accent = (window.PedalArt && typeof window.PedalArt.skinColor === "function")
+    ? window.PedalArt.skinColor(ef)
+    : (FAMILY_ACCENT[ef.familyName] || "#5b8cff");
   document.documentElement.style.setProperty("--glow-color", accent + "2b");
 
   const pill = $("inspFamilyPill");
