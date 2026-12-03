@@ -3599,51 +3599,8 @@
             box.appendChild(btn);
           }
         });
-
-        // Auto-connect immediately to the first discovered Live Studio PC on Wi-Fi or Hotspot!
-        if (!isPcConnected() && !_autoPcConnBusy) {
-          const pc0 = list[0];
-          const ip0 = (pc0.ips && pc0.ips[0]) || pc0.ip;
-          if (ip0) {
-            _autoPcConnBusy = true;
-            const url0 = `http://${ip0}:${pc0.port || 18420}`;
-            if ($("mPcUrlInput")) $("mPcUrlInput").value = url0;
-            M.pcUrl = url0;
-            localStorage.setItem(STORAGE.PC_URL, url0);
-            if (pc0.pin && !M.pin) {
-              M.pin = String(pc0.pin);
-              localStorage.setItem(STORAGE.PIN, M.pin);
-              if ($("mPinInput")) $("mPinInput").value = M.pin;
-            }
-            M.transport = "wifi";
-            connectCurrentTransport(true).then(() => {
-              if (isPcConnected()) toast(`✓ Conectado automáticamente a ${pc0.name || "Live Studio PC"} (${ip0})`);
-            }).catch(() => {}).finally(() => { _autoPcConnBusy = false; });
-          }
-        }
-      } catch (_) {
-        _autoPcConnBusy = false;
-      }
+      } catch (_) {}
     };
-
-    // Automatic background discovery on Wi-Fi & Hotspot whenever disconnected
-    function triggerAutoDiscoverPc() {
-      if (document.hidden || isPcConnected() || _autoPcConnBusy) return;
-      // 1. Direct HTTP quick-probe to last known PC URL (works even if router/firewall blocks UDP broadcast)
-      if (M.pcUrl && /^https?:\/\//i.test(M.pcUrl)) {
-        _autoPcConnBusy = true;
-        M.transport = "wifi";
-        connectCurrentTransport(true).catch(() => {}).finally(() => { _autoPcConnBusy = false; });
-      }
-      // 2. UDP LAN + Hotspot broadcast discovery
-      if (HAS_ANDROID && typeof window.GP200Android.discoverPc === "function") {
-        try { window.GP200Android.discoverPc(); } catch (_) {}
-      }
-    }
-    setTimeout(triggerAutoDiscoverPc, 800);
-    setInterval(triggerAutoDiscoverPc, 8000);
-    window.addEventListener("online", () => setTimeout(triggerAutoDiscoverPc, 500));
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(triggerAutoDiscoverPc, 400); });
 
     function callNative(kind, args, timeoutMs = 8500) {
       return new Promise((resolve, reject) => {
