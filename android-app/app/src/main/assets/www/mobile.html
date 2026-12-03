@@ -2089,30 +2089,6 @@
       <span class="eyebrow">1. TEMA VISUAL (12 ESTILOS)</span>
       <div class="theme-grid" id="mThemeGrid"></div>
 
-      <span class="eyebrow">2. COLOR DE ACENTO (20 ESTILOS LIVE STAGE)</span>
-      <div class="m-swatch-row" id="mAccentSwatches">
-        <button type="button" class="btn btn-sm" data-macc="" style="height:26px;padding:0 9px;font-size:11px;">Auto</button>
-        <button type="button" class="m-swatch-dot" data-macc="#1a8cff" style="background:#1a8cff;color:#1a8cff"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#f59e0b" style="background:#f59e0b;color:#f59e0b"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#e11d48" style="background:#e11d48;color:#e11d48"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#3b82f6" style="background:#3b82f6;color:#3b82f6"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#38bdf8" style="background:#38bdf8;color:#38bdf8"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#f97316" style="background:#f97316;color:#f97316"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#10b981" style="background:#10b981;color:#10b981"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#06b6d4" style="background:#06b6d4;color:#06b6d4"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#6366f1" style="background:#6366f1;color:#6366f1"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#a855f7" style="background:#a855f7;color:#a855f7"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#67b7d1" style="background:#67b7d1;color:#67b7d1"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#d97706" style="background:#d97706;color:#d97706"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#ec4899" style="background:#ec4899;color:#ec4899"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#2dd4bf" style="background:#2dd4bf;color:#2dd4bf"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#eab308" style="background:#eab308;color:#eab308"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#c084fc" style="background:#c084fc;color:#c084fc"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#84cc16" style="background:#84cc16;color:#84cc16"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#fb7185" style="background:#fb7185;color:#fb7185"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#14b8a6" style="background:#14b8a6;color:#14b8a6"></button>
-        <button type="button" class="m-swatch-dot" data-macc="#94a3b8" style="background:#94a3b8;color:#94a3b8"></button>
-      </div>
       <div class="row" style="justify-content:space-between;padding:8px 11px;border-radius:13px;background:var(--bg);border:1px solid var(--s2);">
         <span style="font-size:12.5px;font-weight:700;">🌙 Modo oscuro</span>
         <button type="button" class="btn btn-sm btn-primary" id="mBtnDarkMode">ON</button>
@@ -2745,7 +2721,7 @@
       offlineLib: [],
       offPreset: null,
       offDirty: false,
-      prefs: { theme: "glyph-dark", pedalStyle: "color-dark", knobStyle: "glyph" },
+      prefs: { theme: "nux-quicktone", pedalStyle: "realistic", knobStyle: "glyph" },
       _pendingReqs: new Map(),
       _reqSeq: 1,
       remoteVer: null,
@@ -3656,7 +3632,7 @@
     /* ==================== UNIFIED PEDAL ART & 3 KNOB STYLES ==================== */
     function renderPedalArt(ef) {
       if (window.PedalArt && typeof window.PedalArt.render === "function") {
-        let mode = M.prefs.pedalStyle || "color-dark";
+        let mode = M.prefs.pedalStyle || "realistic";
         if ((M.prefs.theme === "glyph-light" || M.prefs.theme === "boutique-cream") && mode === "mono-dark") {
           mode = "mono-light";
         }
@@ -4861,7 +4837,7 @@
           const btn = $("mBtnDarkMode");
           if (btn) { btn.textContent = dark ? "ON" : "OFF"; btn.classList.toggle("btn-primary", !!dark); }
         };
-        applyAcc(localStorage.getItem(ACC_K) || "");
+        applyAcc("#d71921");
         applyGl(localStorage.getItem(GL_K) === "1");
         if ($("mBtnDarkMode")) {
           const isDk = M.prefs.theme !== "glyph-light";

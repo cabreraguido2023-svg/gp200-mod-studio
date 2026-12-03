@@ -43,10 +43,10 @@ const PANEL_META = {
 const DEFAULT_PANEL_ORDER = ["preset", "scenes", "chain", "inspector"];
 
 const DEFAULT_PREFS = {
-  theme: "glyph-dark",
-  accent: "",
+  theme: "nux-quicktone",
+  accent: "#d71921",
   knobStyle: "auto",
-  pedalStyle: "auto",
+  pedalStyle: "realistic",
   font: "doto",
   radius: "round",
   density: "normal",
