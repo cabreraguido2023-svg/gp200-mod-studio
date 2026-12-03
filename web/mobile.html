@@ -1487,13 +1487,13 @@
             <button class="p-nav" id="mNext">▶</button>
             <button class="p-save-mini" id="mQuickSaveLive" title="Guardar preset en GP-200"><svg class="m-ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
           </div>
-          <div class="scenes-row" id="mScenesRow">
-            <button class="sc-btn base" id="mScBase">BASE</button>
-            <button class="sc-btn" data-sc="0">A</button>
-            <button class="sc-btn" data-sc="1">B</button>
-            <button class="sc-btn" data-sc="2">C</button>
-            <button class="sc-btn" data-sc="3">D</button>
-            <button type="button" class="sc-btn" id="mStudioTapBtn" title="Tap Tempo" style="border-color:var(--accent);color:var(--fg);font-weight:800;min-width:68px;">TAP <span id="mStudioTapBpm">120</span></button>
+          <div class="scenes-row" id="mScenesRow" style="display:grid;grid-template-columns:repeat(5,1fr) 1.65fr;gap:6px;align-items:stretch;">
+            <button class="sc-btn base" id="mScBase" style="min-height:44px;">BASE</button>
+            <button class="sc-btn" data-sc="0" style="min-height:44px;">A</button>
+            <button class="sc-btn" data-sc="1" style="min-height:44px;">B</button>
+            <button class="sc-btn" data-sc="2" style="min-height:44px;">C</button>
+            <button class="sc-btn" data-sc="3" style="min-height:44px;">D</button>
+            <button type="button" class="sc-btn" id="mStudioTapBtn" title="Tap Tempo" style="min-height:44px;border-color:var(--accent);color:var(--fg);font-weight:800;font-size:12.5px;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:4px;">TAP <span id="mStudioTapBpm">120</span></button>
           </div>
         </div>
 
