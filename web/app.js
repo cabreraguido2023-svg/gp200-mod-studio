@@ -3506,9 +3506,9 @@ function startStopRemoteSyncLoop(active) {
     state.autoSyncTimer = setInterval(pollLiveHardwareOnce, 650);
   }
 
-  // Automatic USB plug-and-play connection watcher (connects immediately when GP-200 is plugged in)
+  // Automatic USB plug-and-play connection watcher (runs immediately on load + every 2.5s when disconnected)
   let _usbAutoBusy = false;
-  setInterval(async () => {
+  const tryUsbAutoConnect = async (silent = true) => {
     if (_usbAutoBusy || document.hidden || (state.device && state.device.connected && !state.device.offlineMode)) return;
     _usbAutoBusy = true;
     try {
@@ -3517,16 +3517,19 @@ function startStopRemoteSyncLoop(active) {
         const d = await res.json();
         if (d && d.connected && !d.offlineMode) {
           state.device = d;
+          if (!state.catalog) state.catalog = await api("/api/catalog").catch(() => null);
           rememberSnapshot(d);
           renderAll();
-          toast("✓ Valeton GP-200 conectada automáticamente", "ok");
+          if (!silent) toast("✓ Valeton GP-200 conectada automáticamente", "ok");
         }
       }
     } catch (_) {
     } finally {
       _usbAutoBusy = false;
     }
-  }, 2500);
+  };
+  setTimeout(() => tryUsbAutoConnect(true), 250);
+  setInterval(() => tryUsbAutoConnect(false), 2500);
 })();
 
 startStopRemoteSyncLoop(true);
