@@ -4151,3 +4151,25 @@ body.chain-dragging, body.chain-dragging * { cursor: grabbing !important; user-s
 }
 .pc-cmd-item:hover, .pc-cmd-item.selected { background: var(--s2); border-color: var(--s3); }
 .pc-cmd-cat { font-family: var(--font-mono); font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--s1); border: 1px solid var(--s3); color: var(--grey); }
+
+/* Definitive PC chain label sizing & unchanged selection colors */
+.block-tile .block-model-btn {
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+  min-height: 29px !important;
+  line-height: 1.2 !important;
+}
+.block-tile .block-fam-btn,
+.block-tile .block-fam {
+  padding: 4px 10px !important;
+  font-size: 10.5px !important;
+  min-height: 24px !important;
+}
+.block-tile.selected .block-model-btn,
+.block-tile.selected .block-fam,
+.block-tile.selected .block-fam-btn {
+  background: var(--s1) !important;
+  color: var(--fg) !important;
+  border-color: var(--s3) !important;
+  box-shadow: none !important;
+}
