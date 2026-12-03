@@ -517,123 +517,102 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: NAM A2 LITE & USER IRs ==================== -->
+    <!-- ==================== TAB 3: TONE3000 + CAPTURAS E IRs ==================== -->
     <section id="tab-nam" class="tab-panel">
       <div class="mode-pills" style="margin-bottom:14px;">
-        <button class="mode-pill active" data-namsec="nam-main"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg> NAM A2 Lite &amp; TONE3000 (32 Slots)</button>
-        <button class="mode-pill" data-namsec="ir-main"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="14" r="3.5"/><circle cx="12" cy="7" r="1"/></svg> User IRs · Cabinas .WAV (20 Slots)</button>
+        <button class="mode-pill active" data-namsec="nam-main">🔍 TONE3000</button>
+        <button class="mode-pill" data-namsec="ir-main">📂 Capturas e IRs</button>
       </div>
 
+      <!-- APARTADO 1: SOLO BARRA DE BÚSQUEDA TONE3000 + RESULTADOS -->
       <div class="nam-subsec active" id="namsec-nam-main">
-      <div class="grid-2">
-        <div class="glass-card">
-          <div class="card-head">
-            <div>
-              <h2>32 Slots NAM A2 Lite en tu GP-200</h2>
-              <div class="subtitle">Hacé clic en un slot libre para seleccionarlo como destino.</div>
-            </div>
-            <button class="btn btn-ghost btn-sm" id="btnRefreshNam">↻ Leer 32 slots</button>
-          </div>
-          <div class="nam-grid" id="namGrid"></div>
-        </div>
-
-        <div class="glass-card" style="display:flex;flex-direction:column;gap:12px;">
-          <div class="card-head" style="margin-bottom:0;">
-            <h2>Cargar Capturas e IRs</h2>
+        <div class="glass-card t3k-card-wrap">
+          <div class="card-head" style="margin-bottom:8px;">
+            <h2>TONE3000</h2>
             <div class="row-gap">
-              <button type="button" class="btn btn-primary" id="btnQuickLoadCapture">⬆ Cargar Captura (.nam)</button>
-              <button type="button" class="btn btn-accent" id="btnQuickLoadIr">⬆ Cargar IR (.wav)</button>
-              <input type="file" id="quickCaptureInput" accept=".nam,.json" class="hidden">
-              <input type="file" id="quickIrInput" accept=".wav,.ir" class="hidden">
+              <span class="scene-pill" id="t3kConnPill">SIN CONECTAR</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnToggleT3kAuth">🔑 Cuenta</button>
+              <button class="btn btn-ghost btn-sm hidden" id="btnT3kDisconnect">Desconectar</button>
             </div>
           </div>
-          <div class="hidden">
-            <select id="namSlotSelect"></select>
-            <input type="file" id="namFileInput" accept=".nam,.json">
-            <input type="text" id="namNameInput" maxlength="16">
-            <button id="btnUploadNam"></button>
-            <button id="btnSaveNamToLib"></button>
+
+          <div class="t3k-auth-bar hidden" id="t3kAuthBarWrap">
+            <input type="text" id="t3kKeyInput" placeholder="t3k_pub_..." style="flex:1;">
+            <button class="btn btn-ghost btn-sm" id="btnT3kSaveKey">Guardar Key</button>
+            <button class="btn btn-primary btn-sm" id="btnT3kConnect">Conectar</button>
+            <button class="btn btn-ghost btn-sm hidden" id="btnT3kSelectFlow"></button>
           </div>
-          <div class="status-box" id="namStatusBox">Elegí una captura .nam o un IR .wav, o buscá abajo en TONE3000.</div>
-        </div>
-      </div>
 
-      <!-- TONE3000 CLEAN SEARCH -->
-      <div class="glass-card t3k-card-wrap">
-        <div class="card-head" style="margin-bottom:8px;">
-          <h2>TONE3000</h2>
-          <div class="row-gap">
-            <span class="scene-pill" id="t3kConnPill">SIN CONECTAR</span>
-            <button type="button" class="btn btn-ghost btn-sm" id="btnToggleT3kAuth">🔑 Cuenta</button>
-            <button class="btn btn-ghost btn-sm hidden" id="btnT3kDisconnect">Desconectar</button>
+          <div class="t3k-search-bar">
+            <input type="text" id="t3kQuery" class="t3k-search-input" placeholder="Buscar ampli, pedal o cabina en TONE3000...">
+            <select id="t3kGear">
+              <option value="all">Todo</option>
+              <option value="amp">Amplis</option>
+              <option value="amp-cab">Amp + Cab</option>
+              <option value="pedal">Pedales</option>
+            </select>
+            <label class="inline-check">
+              <input type="checkbox" id="t3kOnlyLite">
+              <span>Solo NAM A2 Lite</span>
+            </label>
+            <div class="row-gap">
+              <button class="btn btn-primary btn-sm" id="btnT3kSearch">Buscar</button>
+              <button class="btn btn-ghost btn-sm t3k-feed-btn" data-mode="trending">Trending</button>
+              <button class="btn btn-ghost btn-sm t3k-feed-btn" data-mode="latest">Últimos</button>
+            </div>
           </div>
+
+          <div class="status-box" id="t3kStatusBox">Buscá cualquier ampli, pedal o IR en TONE3000 para guardarlo en tus listas.</div>
+          <div class="t3k-models-box hidden" id="t3kModelsBox"></div>
+          <div class="t3k-grid" id="t3kResults"></div>
         </div>
-
-        <div class="t3k-auth-bar hidden" id="t3kAuthBarWrap">
-          <input type="text" id="t3kKeyInput" placeholder="t3k_pub_..." style="flex:1;">
-          <button class="btn btn-ghost btn-sm" id="btnT3kSaveKey">Guardar Key</button>
-          <button class="btn btn-primary btn-sm" id="btnT3kConnect">Conectar</button>
-          <button class="btn btn-ghost btn-sm hidden" id="btnT3kSelectFlow"></button>
-        </div>
-
-        <div class="t3k-search-bar">
-          <input type="text" id="t3kQuery" class="t3k-search-input" placeholder="Buscar ampli, pedal o cabina en TONE3000...">
-          <select id="t3kGear">
-            <option value="all">Todo</option>
-            <option value="amp">Amplis</option>
-            <option value="amp-cab">Amp + Cab</option>
-            <option value="pedal">Pedales</option>
-          </select>
-          <label class="inline-check">
-            <input type="checkbox" id="t3kOnlyLite">
-            <span>Solo NAM A2 Lite</span>
-          </label>
-          <div class="row-gap">
-            <button class="btn btn-primary btn-sm" id="btnT3kSearch">Buscar</button>
-            <button class="btn btn-ghost btn-sm t3k-feed-btn" data-mode="trending">Trending</button>
-            <button class="btn btn-ghost btn-sm t3k-feed-btn" data-mode="latest">Últimos</button>
-          </div>
-        </div>
-
-        <div class="status-box" id="t3kStatusBox">Buscá cualquier ampli, pedal o IR en TONE3000.</div>
-
-        <div class="t3k-models-box hidden" id="t3kModelsBox"></div>
-        <div class="t3k-grid" id="t3kResults"></div>
-      </div>
-
-      <!-- LOCAL NAM LIBRARY (HIDDEN BY DEFAULT FOR CLEAN UI) -->
-      <div class="glass-card nam-lib-card hidden">
-        <span id="namLibDir"></span>
-        <input type="checkbox" id="namLibOnlyCompat">
-        <button id="btnRefreshNamLib"></button>
-        <div class="nam-lib-list" id="namLibList"></div>
-      </div>
       </div><!-- /namsec-nam-main -->
 
-      <!-- SUBSECTION: USER IRs (20 SLOTS + WAV CURVE) -->
+      <!-- APARTADO 2: LISTAS DE CAPTURAS E IRs -->
       <div class="nam-subsec" id="namsec-ir-main">
         <div class="grid-2">
-          <div class="glass-card">
-            <div class="card-head">
-              <div>
-                <h2>20 Slots User IR en tu GP-200</h2>
-                <div class="subtitle">Hacé clic en un slot (IR 01–IR 20) para subir, renombrar o limpiar una cabina .wav.</div>
+          <!-- LISTA DE CAPTURAS (.NAM) -->
+          <div class="glass-card" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card-head" style="margin-bottom:0;">
+              <h2>Capturas (.nam)</h2>
+              <div class="row-gap">
+                <button type="button" class="btn btn-primary btn-sm" id="btnQuickLoadCapture">⬆ Cargar .nam</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshNamLib">↻</button>
+                <input type="file" id="quickCaptureInput" accept=".nam,.json" class="hidden">
               </div>
-              <button class="btn btn-ghost btn-sm" id="btnRefreshIr">↻ Leer 20 IRs</button>
+            </div>
+            <div class="nam-lib-list" id="namLibList"></div>
+          </div>
+
+          <!-- LISTA DE IRs (.WAV) -->
+          <div class="glass-card" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card-head" style="margin-bottom:0;">
+              <h2>IRs · Cabinas (.wav)</h2>
+              <div class="row-gap">
+                <button type="button" class="btn btn-accent btn-sm" id="btnQuickLoadIr">⬆ Cargar .wav</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshIr">↻</button>
+                <input type="file" id="quickIrInput" accept=".wav,.ir" class="hidden">
+              </div>
             </div>
             <div class="nam-grid" id="irGrid"></div>
           </div>
+        </div>
 
-          <div class="glass-card">
-            <h2>Subir Cabina User IR (.WAV → 44.1 kHz / 1024 smp)</h2>
-            <p class="hint">Acepta mono o estéreo, PCM 16/24/32 o Float32 a cualquier frecuencia (resampleo automático a 44.1 kHz + copia en <code>~/Documentos/GP200/ir-library/</code>).</p>
-
-            <div class="form-stack">
-              <label class="field-mini">
-                <span>SLOT USER IR DESTINO (01–20)</span>
-                <select id="irSlotSelect"></select>
-              </label>
-              <label class="field-mini">
+        <!-- Legacy hidden controls preserved for zero-crash compatibility -->
+        <div class="hidden">
+          <div id="namGrid"></div>
+          <button id="btnRefreshNam"></button>
+          <select id="namSlotSelect"></select>
+          <input type="file" id="namFileInput" accept=".nam,.json">
+          <input type="text" id="namNameInput" maxlength="16">
+          <button id="btnUploadNam"></button>
+          <button id="btnSaveNamToLib"></button>
+          <div id="namStatusBox"></div>
+          <span id="namLibDir"></span>
+          <input type="checkbox" id="namLibOnlyCompat">
+          <select id="irSlotSelect"></select>
+        </div>
+      </div><!-- /namsec-ir-main -->
                 <span>ARCHIVO IMPULSO .WAV</span>
                 <input type="file" id="irFileInput" accept=".wav,audio/wav">
               </label>
