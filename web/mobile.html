@@ -2998,6 +2998,24 @@
     setTimeout(() => checkSilentCloudOta(), 3200);
     setInterval(() => checkSilentCloudOta(), 600000);
 
+    // Wire dedicated Updates (OTA) dock tab
+    function refreshUpdatesTabInfo() {
+      try {
+        const lv = HAS_ANDROID && window.GP200Android.getAppVersionInfo ? JSON.parse(window.GP200Android.getAppVersionInfo() || "{}") : {};
+        if ($("mUpdVerBig")) $("mUpdVerBig").textContent = `v${lv.versionName || "1.5.4"}`;
+        const ch = getOtaChannel();
+        if ($("mUpdChanPill")) $("mUpdChanPill").textContent = ch === "dev" ? "Canal: Desarrollador (dev)" : "Canal: Estable (main)";
+      } catch (_) {}
+    }
+    setTimeout(refreshUpdatesTabInfo, 500);
+    $("mUpdOtaGoBtn")?.addEventListener("click", async () => {
+      haptic();
+      refreshUpdatesTabInfo();
+      if ($("mUpdOtaStatus")) $("mUpdOtaStatus").textContent = "Consultando servidor OTA en la nube...";
+      await checkSilentCloudOta(true);
+      if ($("mUpdOtaStatus") && $("mOtaStatusText")?.textContent) $("mUpdOtaStatus").textContent = $("mOtaStatusText").textContent;
+    });
+
     async function loadBundledWorshipPackIfEmpty() {
       try {
         if (typeof SB === "undefined" || (SB.songs || []).length >= 50) return 0;
