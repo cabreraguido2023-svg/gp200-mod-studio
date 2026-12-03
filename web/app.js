@@ -709,6 +709,8 @@ function renderChain(p, dc) {
     const tile = document.createElement("div");
     tile.className = `block-tile fam-${ef.familyName}` + (ef.enabled ? "" : " off") + (state.selectedModule === modIdx ? " selected" : "");
     tile.draggable = false;
+    const skinGlow = window.PedalArt?.skinColor ? window.PedalArt.skinColor(ef) : (FAMILY_ACCENT[ef.familyName] || "#ef4444");
+    tile.style.setProperty("--mc", skinGlow);
 
     let branchHtml = "";
     if (dc && dc.enabled) {

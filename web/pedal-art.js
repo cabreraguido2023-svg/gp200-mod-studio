@@ -700,7 +700,73 @@ window.PedalArt = (() => {
     }
 
     if (ef.familyName === "CAB") {
-      return renderCab(ef, P);
+      const n = `${ef.algorithmName || ""} ${ef.realModel || ""}`.toLowerCase();
+      const cones = /4x12|4x10|1960|mesa|rect|green|v30|engl|diezel|bog|fried/.test(n) ? 4
+        : (/2x12|2x10|twin|ac30|jc|match|dc30|jazz/.test(n) ? 2 : 1);
+      const isOrange = /orange|orng|ppc/.test(n);
+      const isTweed  = /tweed|bassman|champ|59|t59|deluxe|twd/.test(n);
+      const isVox    = /vox|ac30|ac15|blue|top/.test(n);
+      const isMatch  = /match|dc30|ch30/.test(n);
+      const isFend   = /twin|black|princ|vibr|us |fend|super|dlx/.test(n);
+      const isMesa   = /mesa|rect|cali|boog|mark/.test(n);
+
+      const tolexTop = isOrange ? "#f97316" : (isTweed ? "#c59548" : (isVox ? "#3b2328" : (isMatch ? "#33313b" : "#2b2f3a")));
+      const tolexBot = isOrange ? "#9a3412" : (isTweed ? "#7c5823" : (isVox ? "#1b1012" : (isMatch ? "#15141a" : "#111319")));
+      const clothBg  = isOrange ? "#8c5b2b" : (isTweed ? "#6b4722" : (isVox ? "#3a2024" : (isFend ? "#374151" : (isMesa ? "#0d0f14" : "#16181f"))));
+      const piping   = isOrange ? "#18181b" : (isTweed ? "#fde68a" : (isVox ? "#d4af37" : (isFend ? "#e2e8f0" : (isMesa ? "#94a3b8" : "#f8fafc"))));
+      const badgeCol = isOrange ? "#18181b" : (isTweed ? "#fef3c7" : (isVox ? "#d4af37" : (isMatch ? "#f59e0b" : (isMesa ? "#e2e8f0" : "#facc15"))));
+      const badgeTxt = isOrange ? "ORANGE" : (isTweed ? "TWEED" : (isVox ? "VOX" : (isMatch ? "MATCH" : (isFend ? "TWIN" : (isMesa ? "MESA" : "MARSH")))));
+
+      const drawCone = (cx, cy, r) => `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#090a0e" opacity="0.72"/>
+        <circle cx="${cx}" cy="${cy}" r="${(r * 0.88).toFixed(1)}" fill="url(#${uid}cone)" stroke="rgba(255,255,255,0.12)" stroke-width="0.9"/>
+        <circle cx="${cx}" cy="${cy}" r="${(r * 0.62).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.8"/>
+        <circle cx="${cx}" cy="${cy}" r="${(r * 0.34).toFixed(1)}" fill="url(#${uid}cap)" stroke="rgba(0,0,0,0.65)" stroke-width="0.9"/>
+      `;
+      const conesSvg = cones === 4
+        ? [[42, 50], [78, 50], [42, 86], [78, 86]].map(([cx, cy]) => drawCone(cx, cy, 15.5)).join("")
+        : cones === 2
+        ? [[41, 68], [79, 68]].map(([cx, cy]) => drawCone(cx, cy, 17.5)).join("")
+        : drawCone(60, 68, 26.5);
+
+      const weaveSvg = isVox
+        ? `<path d="M22 36 L98 100 M22 56 L78 104 M42 32 L98 80 M98 36 L22 100 M78 32 L22 80 M98 56 L42 104" stroke="rgba(212,175,55,0.16)" stroke-width="1"/>`
+        : `<path d="M22 44 H98 M22 56 H98 M22 68 H98 M22 80 H98 M22 92 H98 M36 32 V104 M52 32 V104 M68 32 V104 M84 32 V104" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>`;
+
+      return `
+        <svg viewBox="0 0 120 140" class="minimal-pedal-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${uid}cab" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${tolexTop}"/><stop offset="100%" stop-color="${tolexBot}"/>
+            </linearGradient>
+            <radialGradient id="${uid}cone" cx="45%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#2c313d"/><stop offset="70%" stop-color="#14171f"/><stop offset="100%" stop-color="#07080c"/>
+            </radialGradient>
+            <radialGradient id="${uid}cap" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#4b5563"/><stop offset="100%" stop-color="#0b0d12"/>
+            </radialGradient>
+          </defs>
+          <!-- Top Leather/Chrome Carry Handle -->
+          <path d="M44 17 Q44 10 52 10 L68 10 Q76 10 76 17" fill="none" stroke="#18181b" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M44 17 Q44 10 52 10 L68 10 Q76 10 76 17" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+          <!-- 3D Beveled Cabinet Chassis -->
+          <rect x="11" y="18" width="98" height="106" rx="10" fill="url(#${uid}cab)" stroke="rgba(255,255,255,0.16)" stroke-width="1.4"/>
+          <!-- Metallic Corner Protectors -->
+          <path d="M11 28 V21 Q11 18 14 18 H21 M109 28 V21 Q109 18 106 18 H99 M11 114 V121 Q11 124 14 124 H21 M109 114 V121 Q109 124 106 124 H99" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+          <!-- Grille Cloth Frame + Piping Trim -->
+          <rect x="19" y="26" width="82" height="84" rx="5" fill="${clothBg}" stroke="${piping}" stroke-width="1.4" stroke-opacity="0.72"/>
+          ${weaveSvg}
+          ${conesSvg}
+          <!-- Authentic Brand Nameplate -->
+          <rect x="37" y="29" width="46" height="11" rx="2.5" fill="#0b0d12" stroke="${badgeCol}" stroke-width="0.9"/>
+          <text x="60" y="36.8" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="6.4" font-weight="900" fill="${badgeCol}" letter-spacing="1.1">${badgeTxt}</text>
+          <!-- Bottom Spec Strip (4x12 / 2x12 / 1x12) -->
+          <text x="60" y="119.5" text-anchor="middle" font-family="Space Mono, monospace" font-size="6.4" font-weight="800" fill="${isTweed ? "#fef3c7" : "#cbd5e1"}" opacity="0.88">${cones}×12 CAB</text>
+          <!-- Rubber Feet -->
+          <rect x="20" y="124" width="12" height="4" rx="1.5" fill="#090a0d"/>
+          <rect x="88" y="124" width="12" height="4" rx="1.5" fill="#090a0d"/>
+        </svg>
+      `;
     }
 
     if (ef.familyName === "WAH" || ef.familyName === "VOL") {
@@ -1500,5 +1566,14 @@ window.PedalArt = (() => {
     return renderRealistic(ef);
   }
 
-  return { render };
+  function skinColor(ef) {
+    if (!ef || ef.isNone) return "#64748b";
+    const spec = resolveRealHardwareSpec(ef);
+    const body = spec.body || spec.accent || "#ef4444";
+    // If the body is very dark (black/charcoal chassis), use the vibrant accent color so the glow is visible!
+    const darkSet = new Set(["#11131a", "#14161c", "#141821", "#151422", "#161a24", "#18181b", "#181a20", "#1e293b", "#1f1d24", "#24171a", "#291a1d", "#334155", "#3f3f46"]);
+    return darkSet.has(body.toLowerCase()) ? (spec.accent || "#ef4444") : body;
+  }
+
+  return { render, skinColor };
 })();
