@@ -5226,7 +5226,7 @@
         };
         const applyDk = (dark) => {
           M.prefs.theme = dark ? (M.prefs.theme === "glyph-light" ? "glyph-dark" : (M.prefs.theme || "glyph-dark")) : "glyph-light";
-          applyStylePrefs();
+          applyPrefs();
           const btn = $("mBtnDarkMode");
           if (btn) { btn.textContent = dark ? "ON" : "OFF"; btn.classList.toggle("btn-primary", !!dark); }
         };
