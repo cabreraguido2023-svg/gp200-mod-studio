@@ -2994,11 +2994,34 @@
       ? "livestage-labs/live-stage"
       : "livestage-labs/gp200-mod-studio";
 
-    // Automatic silent Cloud OTA update check (like Live Stage: zero taps required!)
+    // Automatic silent Cloud OTA update check (Owner uses "dev" branch, normal users stay on "main" stable)
+    const OTA_CHAN_KEY = "gp200_ota_channel_v1";
+    function getOtaChannel() {
+      try { return localStorage.getItem(OTA_CHAN_KEY) === "dev" ? "dev" : "main"; } catch (_) { return "main"; }
+    }
+    (function initOwnerChannelUnlock() {
+      let taps = 0, lastTap = 0;
+      const target = document.querySelector(".brand-title, .top-title, #mOtaVerLabel") || document.querySelector("header");
+      if (!target) return;
+      target.addEventListener("click", () => {
+        const now = Date.now();
+        taps = (now - lastTap < 1200) ? taps + 1 : 1;
+        lastTap = now;
+        if (taps >= 5) {
+          taps = 0;
+          const next = getOtaChannel() === "dev" ? "main" : "dev";
+          try { localStorage.setItem(OTA_CHAN_KEY, next); } catch (_) {}
+          toast(next === "dev" ? "⚡ Modo Creador activado (Canal DEV)" : "✓ Vuelto a Canal Estable (MAIN)");
+          if (next === "dev") setTimeout(() => checkSilentCloudOta(), 600);
+        }
+      });
+    })();
+
     async function checkSilentCloudOta() {
       if (!HAS_ANDROID || M.otaBusy || M.prefs.autoUpdate === false) return;
       try {
-        const verUrl = `https://raw.githubusercontent.com/${DEFAULT_CLOUD_OTA_REPO}/main/version.json?t=${Date.now()}`;
+        const branch = getOtaChannel();
+        const verUrl = `https://raw.githubusercontent.com/${DEFAULT_CLOUD_OTA_REPO}/${branch}/version.json?t=${Date.now()}`;
         const resp = await fetch(verUrl, { cache: "no-store" });
         if (!resp.ok) return;
         const rv = await resp.json();
