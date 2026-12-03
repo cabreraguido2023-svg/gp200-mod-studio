@@ -1572,6 +1572,13 @@
             </select>
             <select id="mT3kSlotSel" style="flex:1;" title="Slot NAM destino en GP-200"></select>
           </div>
+          <div class="row" style="justify-content:space-between;padding:6px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--s2);">
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;">
+              <input type="checkbox" id="mT3kOnlyLite">
+              <span>Solo NAM A2 Lite</span>
+            </label>
+            <span class="hint" style="font-size:10.5px;">Desactivado = todos</span>
+          </div>
           <div class="row">
             <button type="button" class="btn btn-sm t3k-feed" data-mode="trending" style="flex:1;">Trending</button>
             <button type="button" class="btn btn-sm t3k-feed" data-mode="latest" style="flex:1;">Últimos</button>
@@ -4473,7 +4480,8 @@
       $("mT3kModelsCard").classList.add("hidden");
       list.innerHTML = `<div class="card hint">Buscando en TONE3000 (NAM A2 Lite)...</div>`;
       try {
-        const res = await api(`/api/tone3000/browse?mode=${encodeURIComponent(mode)}&query=${encodeURIComponent(q)}&gear=${encodeURIComponent(gear)}&only_lite=1`);
+        const onlyLite = $("mT3kOnlyLite")?.checked ? "1" : "0";
+        const res = await api(`/api/tone3000/browse?mode=${encodeURIComponent(mode)}&query=${encodeURIComponent(q)}&gear=${encodeURIComponent(gear)}&only_lite=${onlyLite}`);
         const items = res.tones || res.data || [];
         list.innerHTML = "";
         if (!items.length) {
@@ -4504,25 +4512,30 @@
     async function openT3kToneModels(tone) {
       const box = $("mT3kModelsCard");
       box.classList.remove("hidden");
-      box.innerHTML = `<div class="hint">Cargando capturas A2 Lite de "${esc(tone.title || tone.name)}"...</div>`;
+      const onlyLite = $("mT3kOnlyLite")?.checked ? "1" : "0";
+      box.innerHTML = `<div class="hint">Cargando capturas de "${esc(tone.title || tone.name)}"...</div>`;
       try {
-        const res = await api(`/api/tone3000/models?tone_id=${encodeURIComponent(tone.id)}&only_lite=1`);
+        const res = await api(`/api/tone3000/models?tone_id=${encodeURIComponent(tone.id)}&only_lite=${onlyLite}`);
         const models = res.models || [];
         box.innerHTML = `<div class="row" style="justify-content:space-between;"><strong>${esc(tone.title || tone.name)}</strong><button type="button" class="btn btn-sm" id="mCloseT3kMod">✕</button></div>`;
         $("mCloseT3kMod").addEventListener("click", () => box.classList.add("hidden"));
         if (!models.length) {
-          box.innerHTML += `<div class="hint">Este tono no tiene capturas WaveNet A2 Lite (48 kHz) compatibles con GP-200.</div>`;
+          box.innerHTML += `<div class="hint">Sin modelos publicados para este filtro. Probá desactivar "Solo NAM A2 Lite".</div>`;
           return;
         }
         models.forEach((mod) => {
           const row = document.createElement("div");
           row.className = "off-item";
-          const fn = (mod.name || tone.title || "capture").replace(/[^A-Za-z0-9 _.-]/g, "_").slice(0, 28) + ".nam";
+          const isIr = !!mod.isIr;
+          const isA2Lite = !!mod.likelyA2Lite;
+          const ext = isIr ? ".wav" : ".nam";
+          const fn = (mod.name || tone.title || "capture").replace(/[^A-Za-z0-9 _.-]/g, "_").slice(0, 28) + ext;
+          const badgeTxt = isIr ? "CAB / IR" : (isA2Lite ? "NAM A2 LITE" : (mod.size || "NAM → SnapTone"));
           row.innerHTML = `
             <div class="off-item-top">
               <div>
                 <div class="off-item-name">${esc(mod.name || fn)}</div>
-                <div class="off-item-meta">${esc(mod.size || "A2 Lite")}</div>
+                <div class="off-item-meta">${esc(badgeTxt)}</div>
               </div>
               <div class="row" style="gap:4px;">
                 <button type="button" class="btn btn-sm" data-act="dl">⬇ PC</button>
@@ -4530,30 +4543,103 @@
               </div>
             </div>
           `;
-          const url = mod.model_url || mod.download_url || mod.url;
+          const url = mod.modelUrl || mod.model_url || mod.download_url || mod.url;
           row.querySelector('[data-act="dl"]').addEventListener("click", async () => {
             try {
               const r = await api("/api/tone3000/download", { method: "POST", body: { modelUrl: url, filename: fn, toneTitle: tone.title || "" }, timeout: 20000 });
               toast(`Guardado en PC: ${r.filename}`);
             } catch (e) { toast(e.message, true); }
           });
-          row.querySelector('[data-act="flash"]').addEventListener("click", async () => {
-            const slot = Number($("mT3kSlotSel").value || 0);
-            const shortName = sanitizeName(mod.name || tone.title || "NAM").slice(0, 16);
-            toast(`Descargando y subiendo a NAM ${String(slot + 1).padStart(2, "0")}...`);
-            try {
-              const r = await api("/api/tone3000/download", { method: "POST", body: { modelUrl: url, filename: fn, toneTitle: tone.title || "" }, timeout: 20000 });
-              await api("/api/nam/library/upload-to-device", { method: "POST", body: { filename: r.filename, slot, name: shortName }, timeout: 30000 });
-              haptic();
-              toast(`✓ Subido '${shortName}' a NAM ${String(slot + 1).padStart(2, "0")}!`);
-              initT3kSlots();
-            } catch (e) { toast(e.message, true); }
+          row.querySelector('[data-act="flash"]').addEventListener("click", () => {
+            openMobileSmartUploadDest({
+              title: mod.name || tone.title || fn,
+              isIr,
+              isA2Lite,
+              gear: mod.gear || tone.gear || "",
+              onSelect: async (targetBlock, slot) => {
+                const shortName = sanitizeName(mod.name || tone.title || "NAM").slice(0, 16);
+                const tLbl = targetBlock === "ir" ? `IR ${String(slot + 1).padStart(2, "0")}` : (targetBlock === "nam" ? `NAM ${String(slot + 1).padStart(2, "0")}` : `SnapTone (${targetBlock.toUpperCase()} #${slot + 1})`);
+                toast(`Descargando y cargando en ${tLbl}...`);
+                try {
+                  const r = await api("/api/tone3000/download", { method: "POST", body: { modelUrl: url, filename: fn, toneTitle: tone.title || "", targetBlock, slot }, timeout: 20000 });
+                  if (targetBlock === "nam") {
+                    await api("/api/nam/library/upload-to-device", { method: "POST", body: { filename: r.filename, slot, name: shortName }, timeout: 30000 });
+                  }
+                  haptic();
+                  toast(`✓ Listo '${shortName}' en ${tLbl}!`);
+                  initT3kSlots();
+                } catch (e) { toast(e.message, true); }
+              },
+            });
           });
           box.appendChild(row);
         });
       } catch (err) {
         box.innerHTML = `<div class="hint">Error: ${esc(err.message)}</div>`;
       }
+    }
+
+    function openMobileSmartUploadDest({ title, isIr, isA2Lite, gear, onSelect }) {
+      document.getElementById("mSmartDestSheet")?.remove();
+      const bd = document.createElement("div");
+      bd.id = "mSmartDestSheet";
+      bd.className = "select-sheet-backdrop";
+      bd.style.zIndex = "135";
+      const choices = [];
+      if (isIr) {
+        choices.push({ id: "ir", title: "Bloque CAB · Slots IR (01–20)", desc: "Captura de cabina / IR: solo se permite en el apartado de IRs.", slots: 20, prefix: "IR" });
+      } else {
+        if (isA2Lite) choices.push({ id: "nam", title: "Bloque NAM (Slots 01–32)", desc: "Compatible nativo NAM A2 Lite 48kHz.", slots: 32, prefix: "NAM" });
+        const isPedal = /pedal|od|dist|fuzz|drive/i.test(`${gear} ${title}`);
+        choices.push({
+          id: isPedal ? "dst" : "amp",
+          title: isPedal ? "Bloque DST · SnapTone (1–5)" : "Bloque AMP · SnapTone (1–5)",
+          desc: isA2Lite ? "Conversión automática a SnapTone." : "El bloque NAM solo acepta NAM A2 Lite. Se convierte automáticamente a SnapTone.",
+          slots: 5, prefix: "SnapTone",
+        });
+      }
+      let selCh = choices[0];
+      bd.innerHTML = `
+        <div class="select-sheet" style="gap:10px;">
+          <div class="row" style="justify-content:space-between;">
+            <span class="eyebrow">¿EN QUÉ BLOQUE CARGAR?</span>
+            <button type="button" class="btn btn-sm" id="mCloseSmartDest">✕</button>
+          </div>
+          <strong style="font-size:14px;">${esc(title)}</strong>
+          <div id="mSmartDestList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div class="row" style="justify-content:space-between;gap:8px;">
+            <select id="mSmartDestSlot" style="flex:1;"></select>
+            <button type="button" class="btn btn-primary" id="mConfirmSmartDest">⬇ Cargar</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(bd);
+      const listEl = bd.querySelector("#mSmartDestList");
+      const slotSel = bd.querySelector("#mSmartDestSlot");
+      const fillSlots = (ch) => { slotSel.innerHTML = Array.from({ length: ch.slots }, (_, i) => `<option value="${i}">${ch.prefix} ${String(i + 1).padStart(2, "0")}</option>`).join(""); };
+      const draw = () => {
+        listEl.innerHTML = "";
+        choices.forEach((ch) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          const act = selCh.id === ch.id;
+          b.className = "select-opt" + (act ? " active" : "");
+          b.style.cssText = "flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:12px;";
+          b.innerHTML = `<strong style="font-size:13px;">${esc(ch.title)}</strong><span class="hint" style="font-size:11px;">${esc(ch.desc)}</span>`;
+          b.addEventListener("click", () => { selCh = ch; fillSlots(ch); draw(); });
+          listEl.appendChild(b);
+        });
+      };
+      fillSlots(selCh);
+      draw();
+      bd.querySelector("#mCloseSmartDest").addEventListener("click", () => bd.remove());
+      bd.addEventListener("click", (e) => { if (e.target === bd) bd.remove(); });
+      bd.querySelector("#mConfirmSmartDest").addEventListener("click", () => {
+        const slot = Number(slotSel.value) || 0;
+        const tid = selCh.id;
+        bd.remove();
+        if (onSelect) onSelect(tid, slot);
+      });
     }
 
     /* ==================== OFFLINE LIBRARY ==================== */
