@@ -8,13 +8,14 @@
 
 ## Capturas de pantalla
 
-### Live Studio PC (Linux y Windows)
-![Live Studio PC](docs/screenshots/live-studio-pc.jpg)
+### Live Studio PC — Cobalto Nocturno & Pergamino Vintage
+![Live Studio PC Cobalto Nocturno](docs/screenshots/live-studio-pc.jpg)
+![Live Studio PC Pergamino Vintage](docs/screenshots/live-studio-pc-vintage.jpg)
 
 ### Live Studio Android (Control remoto Wi-Fi / Hotspot, USB-OTG y Modo Offline)
 <p align="center">
-  <img src="docs/screenshots/live-studio-android.jpg" alt="Live Studio Android Oscuro" width="280" />
-  <img src="docs/screenshots/live-studio-android-light.jpg" alt="Live Studio Android Claro" width="280" />
+  <img src="docs/screenshots/live-studio-android.jpg" alt="Live Studio Android Cobalto Nocturno" width="280" />
+  <img src="docs/screenshots/live-studio-android-light.jpg" alt="Live Studio Android Pergamino Vintage" width="280" />
 </p>
 
 ---
