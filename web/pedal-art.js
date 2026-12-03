@@ -672,27 +672,110 @@ window.PedalArt = (() => {
     }
 
     if (ef.familyName === "AMP") {
-      const id = resolveAmp(ef.algorithmName, P);
+      const n = `${ef.algorithmName || ""}`.toLowerCase();
+      let a = {
+        badge: plate.slice(0, 9), tolexTop: "#2b2f3a", tolexBot: "#0c0e14",
+        grille: "#11141c", panelTop: "#334155", panelBot: "#1a1d24",
+        accent: "#f87171", jewel: "#ef4444", knobCol: "#111318", ptrCol: "#ffffff",
+        pattern: "mesh", eq5: false, leds4: false,
+      };
+      if (/tweedy|bellman/.test(n))
+        a = { ...a, badge: /bell/.test(n) ? "BASSMAN" : "TWEED", tolexTop: "#c8964b", tolexBot: "#7c5620", grille: "#6b4722", panelTop: "#e2e8f0", panelBot: "#94a3b8", accent: "#fde047", knobCol: "#18181b", pattern: "tweed" };
+      else if (/silver twin/.test(n))
+        a = { ...a, badge: "SILVER", tolexTop: "#252932", tolexBot: "#0e1015", grille: "#334155", panelTop: "#e2e8f0", panelBot: "#cbd5e1", accent: "#38bdf8", jewel: "#38bdf8", pattern: "silver" };
+      else if (/dark twin|dark dlx|dark vib/.test(n))
+        a = { ...a, badge: /dlx/.test(n) ? "DELUXE" : (/vib/.test(n) ? "VIBRO" : "TWIN"), tolexTop: "#22252e", tolexBot: "#0b0d12", grille: "#2c3340", panelTop: "#18181b", panelBot: "#09090b", accent: "#38bdf8", pattern: "silver" };
+      else if (/supdual/.test(n))
+        a = { ...a, badge: "SUPRO", tolexTop: "#1e3a5f", tolexBot: "#0f1e36", grille: "#d6ccb8", panelTop: "#1e293b", panelBot: "#0f172a", accent: "#fbbf24", pattern: "tweed" };
+      else if (/foxy/.test(n))
+        a = { ...a, badge: /15/.test(n) ? "AC15" : (/bass/.test(n) ? "VOX B" : "AC30"), tolexTop: "#3b2328", tolexBot: "#180d10", grille: "#4a232a", panelTop: "#7f1d1d", panelBot: "#450a0a", accent: "#fca5a5", knobCol: "#fef3c7", ptrCol: "#18181b", pattern: "diamond" };
+      else if (/j-120/.test(n))
+        a = { ...a, badge: "JC-120", tolexTop: "#1f242d", tolexBot: "#0b0d12", grille: "#141820", panelTop: "#cbd5e1", panelBot: "#64748b", accent: "#38bdf8", jewel: "#38bdf8", pattern: "silver" };
+      else if (/match/.test(n))
+        a = { ...a, badge: "DC-30", tolexTop: "#2e2b33", tolexBot: "#121016", grille: "#38322c", panelTop: "#d6c7a9", panelBot: "#9e8d6d", accent: "#f59e0b", jewel: "#f59e0b", knobCol: "#18181b", pattern: "diamond" };
+      else if (/l-star/.test(n))
+        a = { ...a, badge: "L-STAR", tolexTop: "#1d3557", tolexBot: "#0d1b2a", grille: "#bfa67a", panelTop: "#e2e8f0", panelBot: "#94a3b8", accent: "#60a5fa", jewel: "#3b82f6", pattern: "tweed" };
+      else if (/bogsv/.test(n))
+        a = { ...a, badge: "SHIVA", tolexTop: "#262421", tolexBot: "#0f0e0d", grille: "#c2b296", panelTop: "#1f1d1b", panelBot: "#0c0b0a", accent: "#fbbf24", knobCol: "#f8fafc", ptrCol: "#111", pattern: "tweed" };
+      else if (/bog blue/.test(n))
+        a = { ...a, badge: "XTC BL", tolexTop: "#232733", tolexBot: "#0c0e14", grille: "#181c26", panelTop: "#1e3a8a", panelBot: "#0f172a", accent: "#60a5fa", jewel: "#3b82f6", knobCol: "#f8fafc", ptrCol: "#111", pattern: "mesh" };
+      else if (/bog red/.test(n))
+        a = { ...a, badge: "XTC RD", tolexTop: "#2d1b20", tolexBot: "#0f090b", grille: "#1f1215", panelTop: "#7f1d1d", panelBot: "#3b0a0a", accent: "#f87171", jewel: "#ef4444", knobCol: "#f8fafc", ptrCol: "#111", pattern: "mesh" };
+      else if (/z38/.test(n))
+        a = { ...a, badge: "MAZ 38", tolexTop: "#6b1d2f", tolexBot: "#300a13", grille: "#a8987e", panelTop: "#18181b", panelBot: "#09090b", accent: "#fda4af", knobCol: "#f8fafc", ptrCol: "#111", pattern: "tweed" };
+      else if (/knights/.test(n))
+        a = { ...a, badge: "HIWATT", tolexTop: "#1e222b", tolexBot: "#090b0f", grille: "#202530", panelTop: "#1e3a5f", panelBot: "#0f1e36", accent: "#93c5fd", pattern: "mesh" };
+      else if (/bad-kt/.test(n))
+        a = { ...a, badge: "BADCAT", tolexTop: "#1c1c21", tolexBot: "#09090b", grille: "#15151a", panelTop: "#18181b", panelBot: "#09090b", accent: "#facc15", jewel: "#facc15", pattern: "mesh" };
+      else if (/solo100/.test(n))
+        a = { ...a, badge: "SLO100", tolexTop: "#581c87", tolexBot: "#2e1065", grille: "#1a1026", panelTop: "#cbd5e1", panelBot: "#64748b", accent: "#d8b4fe", jewel: "#a855f7", knobCol: "#ffffff", ptrCol: "#111", pattern: "mesh" };
+      else if (/^uk /.test(n))
+        a = { ...a, badge: plate.slice(0, 8), tolexTop: "#1f2229", tolexBot: "#0a0c10", grille: "#14161c", panelTop: "#e6be53", panelBot: "#9e7a22", accent: "#facc15", knobCol: "#18181b", ptrCol: "#facc15", pattern: "mesh" };
+      else if (/flagman/.test(n))
+        a = { ...a, badge: "BE-100", tolexTop: "#1a1c22", tolexBot: "#090a0d", grille: "#121318", panelTop: "#27272a", panelBot: "#18181b", accent: "#f59e0b", knobCol: "#f8fafc", ptrCol: "#111", pattern: "mesh" };
+      else if (/mess2c|mess4/.test(n))
+        a = { ...a, badge: /2c/.test(n) ? "MK IIC+" : "MARK IV", tolexTop: "#1c1e24", tolexBot: "#090a0d", grille: "#14161b", panelTop: "#27272a", panelBot: "#09090b", accent: "#38bdf8", eq5: true, pattern: "mesh" };
+      else if (/mess dual|mess bass/.test(n))
+        a = { ...a, badge: /bass/.test(n) ? "M-BASS" : "RECTO", tolexTop: "#22242b", tolexBot: "#0b0c10", grille: "#3f4450", panelTop: "#71717a", panelBot: "#27272a", accent: "#ef4444", knobCol: "#d4d4d8", ptrCol: "#111", pattern: "treadplate" };
+      else if (/juice/.test(n))
+        a = { ...a, badge: "ORANGE", tolexTop: "#f97316", tolexBot: "#9a3412", grille: "#7c4d21", panelTop: "#f8fafc", panelBot: "#cbd5e1", accent: "#fb923c", knobCol: "#18181b", pattern: "tweed" };
+      else if (/ev 51/.test(n))
+        a = { ...a, badge: "5150", tolexTop: "#f1f5f9", tolexBot: "#94a3b8", grille: "#0f172a", panelTop: "#18181b", panelBot: "#09090b", accent: "#38bdf8", jewel: "#38bdf8", knobCol: "#ffffff", ptrCol: "#111", pattern: "stripes" };
+      else if (/eagle|power ld/.test(n))
+        a = { ...a, badge: /power/.test(n) ? "PWRBL" : "ENGL", tolexTop: "#181a20", tolexBot: "#07080b", grille: "#2a0d10", panelTop: "#27272a", panelBot: "#09090b", accent: "#ef4444", jewel: "#ef4444", pattern: "bars" };
+      else if (/dizz/.test(n))
+        a = { ...a, badge: "VH4", tolexTop: "#181a20", tolexBot: "#07080b", grille: "#14161c", panelTop: "#cbd5e1", panelBot: "#64748b", accent: "#38bdf8", jewel: "#38bdf8", leds4: true, pattern: "mesh" };
+      else if (/classic bass/.test(n))
+        a = { ...a, badge: "SVT", tolexTop: "#1c2029", tolexBot: "#090b10", grille: "#2b3648", panelTop: "#1e293b", panelBot: "#0f172a", accent: "#60a5fa", jewel: "#38bdf8", pattern: "diamond" };
+      else if (/mini bass/.test(n))
+        a = { ...a, badge: "MK-BASS", tolexTop: "#18181b", tolexBot: "#09090b", grille: "#111", panelTop: "#eab308", panelBot: "#a16207", accent: "#facc15", jewel: "#facc15", pattern: "mesh" };
+      else if (/bass pre/.test(n))
+        a = { ...a, badge: "B7K", tolexTop: "#27272a", tolexBot: "#09090b", grille: "#18181b", panelTop: "#3f3f46", panelBot: "#18181b", accent: "#38bdf8", jewel: "#38bdf8", pattern: "mesh" };
+      else if (/ac pre/.test(n))
+        a = { ...a, badge: "AC-PRE", tolexTop: "#7c4a21", tolexBot: "#3b1f0b", grille: "#4a2c14", panelTop: "#d4af37", panelBot: "#856218", accent: "#fde047", pattern: "tweed" };
+
+      const patSvg = a.pattern === "diamond"
+        ? `<path d="M16 32 L104 68 M16 52 L74 70 M46 26 L104 52 M104 32 L16 68 M74 26 L16 52 M104 52 L46 70" stroke="rgba(255,255,255,0.13)" stroke-width="1"/>`
+        : a.pattern === "treadplate"
+        ? `<path d="M18 32 L28 42 M38 32 L48 42 M58 32 L68 42 M78 32 L88 42 M28 52 L38 62 M48 52 L58 62 M68 52 L78 62 M88 52 L98 62" stroke="rgba(255,255,255,0.22)" stroke-width="2.2" stroke-linecap="round"/>`
+        : a.pattern === "stripes"
+        ? `<path d="M14 34 H106 M14 44 H106 M14 54 H106 M14 64 H106" stroke="#f8fafc" stroke-opacity="0.32" stroke-width="2.4"/>`
+        : a.pattern === "bars"
+        ? `<path d="M14 33 H106 M14 43 H106 M14 53 H106 M14 63 H106" stroke="#94a3b8" stroke-width="2.8"/><rect x="16" y="28" width="88" height="40" fill="#ef4444" opacity="${ef.enabled ? 0.18 : 0.03}"/>`
+        : `<path d="M16 34 H104 M16 42 H104 M16 50 H104 M16 58 H104 M16 66 H104" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1.4"/>`;
+
       const k3 = normParam(ef, 3, 0.5);
+      const drawAmpKnob = (cx, cy, norm) => {
+        const deg = -135 + norm * 270;
+        const rad = ((deg - 90) * Math.PI) / 180;
+        const x2 = cx + 4.8 * Math.cos(rad), y2 = cy + 4.8 * Math.sin(rad);
+        return `<circle cx="${cx}" cy="${cy}" r="6.4" fill="${a.knobCol}" stroke="rgba(255,255,255,0.35)" stroke-width="1.1"/><line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${a.ptrCol}" stroke-width="1.7" stroke-linecap="round"/>`;
+      };
+      const extraPanel = a.eq5
+        ? [82, 87, 92, 97, 102].map((x, i) => `<line x1="${x}" y1="81" x2="${x}" y2="103" stroke="#52525b" stroke-width="1.4"/><rect x="${x - 1.6}" y="${86 + (i % 2) * 7}" width="3.2" height="3.5" fill="${a.accent}"/>`).join("")
+        : a.leds4
+        ? [36, 52, 68, 84].map((x, i) => `<circle cx="${x}" cy="80" r="2.2" fill="${i === 2 && ef.enabled ? "#38bdf8" : "#1e293b"}"/>`).join("")
+        : "";
+
       return `
         <svg viewBox="0 0 120 140" class="minimal-pedal-svg" aria-hidden="true">
           <defs>
-            <linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3a3f4c"/><stop offset="15%" stop-color="${id.cab}"/><stop offset="100%" stop-color="#080a0e"/></linearGradient>
-            <linearGradient id="${uid}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${id.panel}"/><stop offset="100%" stop-color="#1a1d24"/></linearGradient>
+            <linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${a.tolexTop}"/><stop offset="100%" stop-color="${a.tolexBot}"/></linearGradient>
+            <linearGradient id="${uid}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${a.panelTop}"/><stop offset="100%" stop-color="${a.panelBot}"/></linearGradient>
           </defs>
           <path d="M40 20 C40 12, 80 12, 80 20" fill="none" stroke="#525a6b" stroke-width="4" stroke-linecap="round"/>
-          <rect x="6" y="20" width="108" height="96" rx="10" fill="url(#${uid}c)" stroke="#64748b" stroke-width="1.5"/>
-          <rect x="12" y="26" width="96" height="44" rx="5" fill="${id.grill}" stroke="#000" stroke-width="1.5"/>
-          <path d="M16 34 H104 M16 42 H104 M16 50 H104 M16 58 H104 M16 66 H104" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5"/>
-          <rect x="24" y="40" width="72" height="17" rx="3" fill="#0d0f14" stroke="${id.accent}" stroke-width="1.2"/>
-          <text x="60" y="51.5" text-anchor="middle" font-family="Space Mono, monospace" font-size="6.8" font-weight="700" fill="${id.accent}">${plate}</text>
+          <rect x="6" y="20" width="108" height="96" rx="10" fill="url(#${uid}c)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+          <rect x="12" y="26" width="96" height="44" rx="5" fill="${a.grille}" stroke="#000" stroke-width="1.5"/>
+          ${patSvg}
+          <rect x="24" y="40" width="72" height="17" rx="3" fill="#0d0f14" stroke="${a.accent}" stroke-width="1.2"/>
+          <text x="60" y="51.5" text-anchor="middle" font-family="Space Mono, monospace" font-size="7.2" font-weight="800" fill="${a.accent}">${a.badge}</text>
           <rect x="12" y="75" width="96" height="34" rx="4" fill="url(#${uid}p)" stroke="#000" stroke-width="1.2"/>
-          <circle cx="22" cy="92" r="5" fill="${ef.enabled ? "#ef4444" : "#3a1a1a"}" stroke="#cbd5e1" stroke-width="1.2"/>
-          ${ef.enabled ? `<circle cx="22" cy="92" r="8.5" fill="#ef4444" opacity="0.3"/>` : ""}
-          ${miniKnob(39, 92, 6.8, k0, P, "#ffffff", true)}
-          ${miniKnob(56, 92, 6.8, k1, P, "#ffffff", true)}
-          ${miniKnob(73, 92, 6.8, k2, P, "#ffffff", true)}
-          ${miniKnob(90, 92, 6.8, k3, P, "#ffffff", true)}
+          <circle cx="21" cy="92" r="4.5" fill="${ef.enabled ? a.jewel : "#3a1a1a"}" stroke="#cbd5e1" stroke-width="1.1"/>
+          ${ef.enabled ? `<circle cx="21" cy="92" r="8" fill="${a.jewel}" opacity="0.32"/>` : ""}
+          ${drawAmpKnob(38, 92, k0)}
+          ${drawAmpKnob(55, 92, k1)}
+          ${drawAmpKnob(72, 92, k2)}
+          ${a.eq5 ? extraPanel : `${drawAmpKnob(89, 92, k3)}${extraPanel}`}
           <rect x="18" y="116" width="14" height="5" rx="2" fill="#0f1218"/>
           <rect x="88" y="116" width="14" height="5" rx="2" fill="#0f1218"/>
         </svg>
@@ -700,44 +783,99 @@ window.PedalArt = (() => {
     }
 
     if (ef.familyName === "CAB") {
-      const n = `${ef.algorithmName || ""} ${ef.realModel || ""}`.toLowerCase();
-      const cones = /4x12|4x10|1960|mesa|rect|green|v30|engl|diezel|bog|fried/.test(n) ? 4
-        : (/2x12|2x10|twin|ac30|jc|match|dc30|jazz/.test(n) ? 2 : 1);
-      const isOrange = /orange|orng|ppc/.test(n);
-      const isTweed  = /tweed|bassman|champ|59|t59|deluxe|twd/.test(n);
-      const isVox    = /vox|ac30|ac15|blue|top/.test(n);
-      const isMatch  = /match|dc30|ch30/.test(n);
-      const isFend   = /twin|black|princ|vibr|us |fend|super|dlx/.test(n);
-      const isMesa   = /mesa|rect|cali|boog|mark/.test(n);
+      const n = `${ef.algorithmName || ""}`.toLowerCase();
+      // Special: Acoustic guitar IRs
+      if (/^ac$|^ac dream|^om$|^jumbo|^bird|^ga$|^classic ac|^mandolin/.test(n)) {
+        return `
+          <svg viewBox="0 0 120 140" class="minimal-pedal-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="${uid}wd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d9a05b"/><stop offset="100%" stop-color="#8c5319"/></linearGradient>
+            </defs>
+            <rect x="12" y="14" width="96" height="112" rx="14" fill="url(#${uid}wd)" stroke="#fde68a" stroke-opacity="0.4" stroke-width="1.6"/>
+            <circle cx="60" cy="64" r="28" fill="#1c1108" stroke="#fef3c7" stroke-width="2.2"/>
+            <circle cx="60" cy="64" r="32" fill="none" stroke="#78350f" stroke-width="1.8" stroke-dasharray="3 2"/>
+            ${[48, 53, 58, 63, 68, 73].map((x) => `<line x1="${x}" y1="16" x2="${x}" y2="124" stroke="#fef3c7" stroke-opacity="0.45" stroke-width="0.8"/>`).join("")}
+            <rect x="28" y="102" width="64" height="14" rx="4" fill="#1c1108" stroke="#f59e0b" stroke-width="1"/>
+            <text x="60" y="111.5" text-anchor="middle" font-family="Space Mono, monospace" font-size="6.8" font-weight="800" fill="#fef3c7">${plate.slice(0, 9)}</text>
+          </svg>
+        `;
+      }
+      // Special: Custom IR slots
+      if (/^ir \d+/.test(n)) {
+        return `
+          <svg viewBox="0 0 120 140" class="minimal-pedal-svg" aria-hidden="true">
+            <rect x="12" y="16" width="96" height="108" rx="11" fill="#0d131f" stroke="${ef.enabled ? "#38bdf8" : "#334155"}" stroke-width="1.8"/>
+            <rect x="20" y="26" width="80" height="54" rx="6" fill="#050810" stroke="#1e3a5f" stroke-width="1.2"/>
+            <path d="M24 53 L34 53 L39 34 L45 70 L51 42 L57 62 L63 48 L70 57 L78 53 L96 53" fill="none" stroke="${ef.enabled ? "#38bdf8" : "#475569"}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="60" y="96" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="900" fill="#38bdf8" letter-spacing="1">CUSTOM IR</text>
+            <text x="60" y="111" text-anchor="middle" font-family="Space Mono, monospace" font-size="6.4" font-weight="700" fill="#cbd5e1">${plate.slice(0, 11)}</text>
+          </svg>
+        `;
+      }
 
-      const tolexTop = isOrange ? "#f97316" : (isTweed ? "#c59548" : (isVox ? "#3b2328" : (isMatch ? "#33313b" : "#2b2f3a")));
-      const tolexBot = isOrange ? "#9a3412" : (isTweed ? "#7c5823" : (isVox ? "#1b1012" : (isMatch ? "#15141a" : "#111319")));
-      const clothBg  = isOrange ? "#8c5b2b" : (isTweed ? "#6b4722" : (isVox ? "#3a2024" : (isFend ? "#374151" : (isMesa ? "#0d0f14" : "#16181f"))));
-      const piping   = isOrange ? "#18181b" : (isTweed ? "#fde68a" : (isVox ? "#d4af37" : (isFend ? "#e2e8f0" : (isMesa ? "#94a3b8" : "#f8fafc"))));
-      const badgeCol = isOrange ? "#18181b" : (isTweed ? "#fef3c7" : (isVox ? "#d4af37" : (isMatch ? "#f59e0b" : (isMesa ? "#e2e8f0" : "#facc15"))));
-      const badgeTxt = isOrange ? "ORANGE" : (isTweed ? "TWEED" : (isVox ? "VOX" : (isMatch ? "MATCH" : (isFend ? "TWIN" : (isMesa ? "MESA" : "MARSH")))));
+      let c = { cones: 4, tolexTop: "#2b2f3a", tolexBot: "#111319", cloth: "#16181f", piping: "#f8fafc", badgeCol: "#facc15", badgeTxt: plate.slice(0, 7), pattern: "mesh", silverCap: false };
+      if (/juice/.test(n))
+        c = { cones: 4, tolexTop: "#f97316", tolexBot: "#9a3412", cloth: "#8c5b2b", piping: "#18181b", badgeCol: "#18181b", badgeTxt: "ORANGE", pattern: "tweed" };
+      else if (/twd|bellman|matt twd/.test(n))
+        c = { cones: /bell/.test(n) ? 4 : (/sup/.test(n) ? 2 : 1), tolexTop: "#c59548", tolexBot: "#7c5823", cloth: "#6b4722", piping: "#fde68a", badgeCol: "#fef3c7", badgeTxt: /bell/.test(n) ? "4×10" : "TWEED", pattern: "tweed" };
+      else if (/foxy/.test(n))
+        c = { cones: /2/.test(n) ? 2 : 1, tolexTop: "#3b2328", tolexBot: "#180d10", cloth: "#4a232a", piping: "#d4af37", badgeCol: "#d4af37", badgeTxt: "VOX", pattern: "diamond" };
+      else if (/j-120/.test(n))
+        c = { cones: 2, tolexTop: "#22262f", tolexBot: "#0c0e13", cloth: "#181c24", piping: "#cbd5e1", badgeCol: "#38bdf8", badgeTxt: "JC-120", pattern: "mesh", silverCap: true };
+      else if (/^ev$|ev /.test(n))
+        c = { cones: 4, tolexTop: "#f1f5f9", tolexBot: "#94a3b8", cloth: "#111318", piping: "#0f172a", badgeCol: "#38bdf8", badgeTxt: "5150", pattern: "stripes" };
+      else if (/eagle/.test(n))
+        c = { cones: 4, tolexTop: "#1a1c22", tolexBot: "#07080b", cloth: "#1e0c0f", piping: "#94a3b8", badgeCol: "#ef4444", badgeTxt: "ENGL", pattern: "bars" };
+      else if (/solo/.test(n))
+        c = { cones: 4, tolexTop: "#581c87", tolexBot: "#2e1065", cloth: "#14101c", piping: "#d8b4fe", badgeCol: "#e9d5ff", badgeTxt: "SOLDANO", pattern: "mesh" };
+      else if (/dizz/.test(n))
+        c = { cones: 4, tolexTop: "#1a1d24", tolexBot: "#08090c", cloth: "#14171f", piping: "#cbd5e1", badgeCol: "#38bdf8", badgeTxt: "DIEZEL", pattern: "mesh" };
+      else if (/freed/.test(n))
+        c = { cones: 4, tolexTop: "#1d1f26", tolexBot: "#0a0b0f", cloth: "#17181d", piping: "#eab308", badgeCol: "#facc15", badgeTxt: "FRIEDMN", pattern: "mesh" };
+      else if (/bog/.test(n))
+        c = { cones: /sv/.test(n) ? 2 : 4, tolexTop: "#272420", tolexBot: "#0e0d0b", cloth: "#8a7a60", piping: "#f8fafc", badgeCol: "#fbbf24", badgeTxt: "BOGNER", pattern: "tweed" };
+      else if (/match|matt/.test(n))
+        c = { cones: 2, tolexTop: "#33313b", tolexBot: "#15141a", cloth: "#2c2824", piping: "#f59e0b", badgeCol: "#f59e0b", badgeTxt: "MATCH", pattern: "diamond" };
+      else if (/bad-kt/.test(n))
+        c = { cones: 2, tolexTop: "#1c1c21", tolexBot: "#09090b", cloth: "#16161b", piping: "#facc15", badgeCol: "#facc15", badgeTxt: "BADCAT", pattern: "mesh" };
+      else if (/mess|d star/.test(n))
+        c = { cones: /star/.test(n) ? 2 : 4, tolexTop: /star/.test(n) ? "#1d3557" : "#1c1e24", tolexBot: "#090a0d", cloth: /star/.test(n) ? "#8c7654" : "#111318", piping: "#94a3b8", badgeCol: "#e2e8f0", badgeTxt: /star/.test(n) ? "L-STAR" : "MESA", pattern: "mesh" };
+      else if (/dark /.test(n))
+        c = { cones: /lux/.test(n) ? 1 : (/cs/.test(n) ? 4 : 2), tolexTop: "#22262e", tolexBot: "#0b0d12", cloth: "#374151", piping: "#e2e8f0", badgeCol: "#e2e8f0", badgeTxt: "FENDER", pattern: "silver" };
+      else if (/ampg|us bass|workman|f-top/.test(n))
+        c = { cones: 4, tolexTop: "#1c2029", tolexBot: "#090b10", cloth: "#283347", piping: "#60a5fa", badgeCol: "#60a5fa", badgeTxt: "AMPEG", pattern: "diamond" };
+      else if (/dumb/.test(n))
+        c = { cones: 2, tolexTop: "#9a7b56", tolexBot: "#57422a", cloth: "#3d2f20", piping: "#fde68a", badgeCol: "#fef3c7", badgeTxt: "DUMBLE", pattern: "tweed" };
+      else if (/h-way/.test(n))
+        c = { cones: 4, tolexTop: "#1f232c", tolexBot: "#0a0c10", cloth: "#1d2433", piping: "#f8fafc", badgeCol: "#93c5fd", badgeTxt: "HIWATT", pattern: "mesh" };
+      else if (/sup/.test(n))
+        c = { cones: 1, tolexTop: "#1e3a5f", tolexBot: "#0f1e36", cloth: "#bfb5a2", piping: "#fbbf24", badgeCol: "#fbbf24", badgeTxt: "SUPRO", pattern: "tweed" };
+      else if (/^uk /.test(n))
+        c = { cones: /g12|td/.test(n) ? 2 : 4, tolexTop: "#22252e", tolexBot: "#0c0e13", cloth: "#16181f", piping: "#f8fafc", badgeCol: "#facc15", badgeTxt: "MARSH", pattern: "mesh" };
 
       const drawCone = (cx, cy, r) => `
         <circle cx="${cx}" cy="${cy}" r="${r}" fill="#090a0e" opacity="0.72"/>
         <circle cx="${cx}" cy="${cy}" r="${(r * 0.88).toFixed(1)}" fill="url(#${uid}cone)" stroke="rgba(255,255,255,0.12)" stroke-width="0.9"/>
         <circle cx="${cx}" cy="${cy}" r="${(r * 0.62).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.8"/>
-        <circle cx="${cx}" cy="${cy}" r="${(r * 0.34).toFixed(1)}" fill="url(#${uid}cap)" stroke="rgba(0,0,0,0.65)" stroke-width="0.9"/>
+        <circle cx="${cx}" cy="${cy}" r="${(r * 0.36).toFixed(1)}" fill="${c.silverCap ? "#e2e8f0" : `url(#${uid}cap)`}" stroke="rgba(0,0,0,0.65)" stroke-width="0.9"/>
       `;
-      const conesSvg = cones === 4
+      const conesSvg = c.cones === 4
         ? [[42, 50], [78, 50], [42, 86], [78, 86]].map(([cx, cy]) => drawCone(cx, cy, 15.5)).join("")
-        : cones === 2
+        : c.cones === 2
         ? [[41, 68], [79, 68]].map(([cx, cy]) => drawCone(cx, cy, 17.5)).join("")
         : drawCone(60, 68, 26.5);
 
-      const weaveSvg = isVox
-        ? `<path d="M22 36 L98 100 M22 56 L78 104 M42 32 L98 80 M98 36 L22 100 M78 32 L22 80 M98 56 L42 104" stroke="rgba(212,175,55,0.16)" stroke-width="1"/>`
-        : `<path d="M22 44 H98 M22 56 H98 M22 68 H98 M22 80 H98 M22 92 H98 M36 32 V104 M52 32 V104 M68 32 V104 M84 32 V104" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>`;
+      const weaveSvg = c.pattern === "diamond"
+        ? `<path d="M22 36 L98 100 M22 56 L78 104 M42 32 L98 80 M98 36 L22 100 M78 32 L22 80 M98 56 L42 104" stroke="rgba(212,175,55,0.18)" stroke-width="1"/>`
+        : c.pattern === "bars"
+        ? `<path d="M21 44 H99 M21 56 H99 M21 68 H99 M21 80 H99 M21 92 H99" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="2.2"/>`
+        : `<path d="M22 44 H98 M22 56 H98 M22 68 H98 M22 80 H98 M22 92 H98 M36 32 V104 M52 32 V104 M68 32 V104 M84 32 V104" stroke="rgba(255,255,255,0.07)" stroke-width="0.8"/>`;
 
       return `
         <svg viewBox="0 0 120 140" class="minimal-pedal-svg" aria-hidden="true">
           <defs>
             <linearGradient id="${uid}cab" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${tolexTop}"/><stop offset="100%" stop-color="${tolexBot}"/>
+              <stop offset="0%" stop-color="${c.tolexTop}"/><stop offset="100%" stop-color="${c.tolexBot}"/>
             </linearGradient>
             <radialGradient id="${uid}cone" cx="45%" cy="40%" r="60%">
               <stop offset="0%" stop-color="#2c313d"/><stop offset="70%" stop-color="#14171f"/><stop offset="100%" stop-color="#07080c"/>
@@ -746,23 +884,16 @@ window.PedalArt = (() => {
               <stop offset="0%" stop-color="#4b5563"/><stop offset="100%" stop-color="#0b0d12"/>
             </radialGradient>
           </defs>
-          <!-- Top Leather/Chrome Carry Handle -->
           <path d="M44 17 Q44 10 52 10 L68 10 Q76 10 76 17" fill="none" stroke="#18181b" stroke-width="4.5" stroke-linecap="round"/>
           <path d="M44 17 Q44 10 52 10 L68 10 Q76 10 76 17" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
-          <!-- 3D Beveled Cabinet Chassis -->
           <rect x="11" y="18" width="98" height="106" rx="10" fill="url(#${uid}cab)" stroke="rgba(255,255,255,0.16)" stroke-width="1.4"/>
-          <!-- Metallic Corner Protectors -->
           <path d="M11 28 V21 Q11 18 14 18 H21 M109 28 V21 Q109 18 106 18 H99 M11 114 V121 Q11 124 14 124 H21 M109 114 V121 Q109 124 106 124 H99" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
-          <!-- Grille Cloth Frame + Piping Trim -->
-          <rect x="19" y="26" width="82" height="84" rx="5" fill="${clothBg}" stroke="${piping}" stroke-width="1.4" stroke-opacity="0.72"/>
+          <rect x="19" y="26" width="82" height="84" rx="5" fill="${c.cloth}" stroke="${c.piping}" stroke-width="1.4" stroke-opacity="0.72"/>
           ${weaveSvg}
           ${conesSvg}
-          <!-- Authentic Brand Nameplate -->
-          <rect x="37" y="29" width="46" height="11" rx="2.5" fill="#0b0d12" stroke="${badgeCol}" stroke-width="0.9"/>
-          <text x="60" y="36.8" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="6.4" font-weight="900" fill="${badgeCol}" letter-spacing="1.1">${badgeTxt}</text>
-          <!-- Bottom Spec Strip (4x12 / 2x12 / 1x12) -->
-          <text x="60" y="119.5" text-anchor="middle" font-family="Space Mono, monospace" font-size="6.4" font-weight="800" fill="${isTweed ? "#fef3c7" : "#cbd5e1"}" opacity="0.88">${cones}×12 CAB</text>
-          <!-- Rubber Feet -->
+          <rect x="35" y="29" width="50" height="11" rx="2.5" fill="#0b0d12" stroke="${c.badgeCol}" stroke-width="0.9"/>
+          <text x="60" y="36.8" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="6.4" font-weight="900" fill="${c.badgeCol}" letter-spacing="1">${c.badgeTxt}</text>
+          <text x="60" y="119.5" text-anchor="middle" font-family="Space Mono, monospace" font-size="6.4" font-weight="800" fill="#cbd5e1" opacity="0.9">${c.cones}×12 · ${plate.slice(0, 7)}</text>
           <rect x="20" y="124" width="12" height="4" rx="1.5" fill="#090a0d"/>
           <rect x="88" y="124" width="12" height="4" rx="1.5" fill="#090a0d"/>
         </svg>
@@ -893,36 +1024,170 @@ window.PedalArt = (() => {
       `;
     }
 
-    const bodyCol = ef.familyName === "DST" ? resolveDst(ef.algorithmName, P).face : col;
+    // Model-unique 3D Realistic Stompbox / EQ / Mod / Delay / Reverb / Pre / NR
+    const sp = resolveCatalogStompSpec(ef);
+    const on = !!ef.enabled;
+    const draw3dKnob = (k) => {
+      const val = normParam(ef, k.p, 0.5);
+      const deg = -135 + val * 270;
+      const rad = ((deg - 90) * Math.PI) / 180;
+      const x2 = k.x + (k.r - 1.5) * Math.cos(rad);
+      const y2 = k.y + (k.r - 1.5) * Math.sin(rad);
+      const kf = sp.knobCol || "#14161d";
+      const ptr = sp.ptrCol || "#f8fafc";
+      return `
+        <circle cx="${k.x}" cy="${k.y + 1.2}" r="${k.r + 1.1}" fill="rgba(0,0,0,0.48)"/>
+        <circle cx="${k.x}" cy="${k.y}" r="${k.r}" fill="${kf}" stroke="rgba(255,255,255,0.34)" stroke-width="1.15"/>
+        <line x1="${k.x}" y1="${k.y}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${ptr}" stroke-width="1.7" stroke-linecap="round"/>
+      `;
+    };
+    const draw3dToggle = (t) => `
+      <circle cx="${t.x}" cy="${t.y}" r="3.4" fill="#94a3b8" stroke="#1e293b" stroke-width="1"/>
+      <line x1="${t.x}" y1="${t.y}" x2="${t.x}" y2="${on ? t.y - 4.4 : t.y + 4.4}" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+    `;
+    const draw3dFoot = () => {
+      if (sp.foot === "boss") {
+        return `
+          <rect x="23" y="88" width="74" height="34" rx="6" fill="#12141a" stroke="rgba(255,255,255,0.22)" stroke-width="1.3"/>
+          <line x1="29" y1="95" x2="91" y2="95" stroke="#334155" stroke-width="1.4"/>
+          <line x1="29" y1="101" x2="91" y2="101" stroke="#334155" stroke-width="1.2"/>
+          <circle cx="60" cy="116" r="3" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+        `;
+      }
+      if (sp.foot === "ts") {
+        return `
+          <rect x="33" y="92" width="54" height="28" rx="4" fill="#101318" stroke="rgba(255,255,255,0.24)" stroke-width="1.2"/>
+          <line x1="39" y1="101" x2="81" y2="101" stroke="#334155" stroke-width="1.4"/>
+          <line x1="39" y1="109" x2="81" y2="109" stroke="#334155" stroke-width="1.4"/>
+        `;
+      }
+      if (sp.foot === "dual") {
+        return `
+          <circle cx="38" cy="106" r="9.5" fill="#475569" stroke="#cbd5e1" stroke-width="1.2"/><circle cx="38" cy="106" r="6" fill="url(#${uid}sw)"/><circle cx="38" cy="106" r="2.6" fill="#fff"/>
+          <circle cx="82" cy="106" r="9.5" fill="#475569" stroke="#cbd5e1" stroke-width="1.2"/><circle cx="82" cy="106" r="6" fill="url(#${uid}sw)"/><circle cx="82" cy="106" r="2.6" fill="#fff"/>
+        `;
+      }
+      return `
+        <circle cx="60" cy="104" r="12" fill="#475569" stroke="#cbd5e1" stroke-width="1.4"/>
+        <circle cx="60" cy="104" r="8.6" fill="url(#${uid}sw)"/>
+        <circle cx="60" cy="104" r="4" fill="#e2e8f0"/>
+      `;
+    };
+    const fadersSvg = sp.faders
+      ? `<rect x="23" y="29" width="74" height="50" rx="5" fill="#0b0d12" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>` +
+        Array.from({ length: sp.faders }, (_, i) => {
+          const x = 30 + i * (60 / (sp.faders - 1));
+          const v = normParam(ef, i, 0.5);
+          const y = 72 - v * 34;
+          return `<line x1="${x.toFixed(1)}" y1="35" x2="${x.toFixed(1)}" y2="73" stroke="#334155" stroke-width="2" stroke-linecap="round"/><rect x="${(x - 3.2).toFixed(1)}" y="${(y - 2.6).toFixed(1)}" width="6.4" height="5.2" rx="1.4" fill="${on ? sp.accent : "#64748b"}" stroke="#000" stroke-width="0.7"/>`;
+        }).join("")
+      : "";
+
     return `
       <svg viewBox="0 0 120 140" class="minimal-pedal-svg" aria-hidden="true">
         <defs>
-          <linearGradient id="${uid}b" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${bodyCol}"/>
-            <stop offset="100%" stop-color="#0c0e14"/>
+          <linearGradient id="${uid}b" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${sp.top}"/>
+            <stop offset="100%" stop-color="${sp.bot}"/>
           </linearGradient>
           <radialGradient id="${uid}sw" cx="40%" cy="35%" r="60%">
             <stop offset="0%" stop-color="#f8fafc"/><stop offset="60%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/>
           </radialGradient>
         </defs>
-        <rect x="11" y="50" width="7" height="18" rx="2" fill="#64748b"/>
-        <rect x="102" y="50" width="7" height="18" rx="2" fill="#64748b"/>
+        <rect x="11" y="48" width="7" height="18" rx="2" fill="#64748b"/>
+        <rect x="102" y="48" width="7" height="18" rx="2" fill="#64748b"/>
         <rect x="17" y="10" width="86" height="118" rx="14" fill="url(#${uid}b)" stroke="rgba(255,255,255,0.28)" stroke-width="1.6"/>
-        <rect x="21" y="14" width="78" height="110" rx="11" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="1.2"/>
-        <circle cx="26" cy="20" r="2" fill="#cbd5e1" opacity="0.65"/><circle cx="94" cy="20" r="2" fill="#cbd5e1" opacity="0.65"/>
-        <circle cx="26" cy="118" r="2" fill="#cbd5e1" opacity="0.65"/><circle cx="94" cy="118" r="2" fill="#cbd5e1" opacity="0.65"/>
-        <circle cx="60" cy="22" r="4" fill="${ef.enabled ? "#ef4444" : "#1f2937"}" stroke="#e2e8f0" stroke-width="1.2"/>
-        ${ef.enabled ? `<circle cx="60" cy="22" r="8" fill="#ef4444" opacity="0.35"/>` : ""}
-        ${miniKnob(36, 42, 8.2, k0, P, "#f8fafc", true)}
-        ${miniKnob(60, 42, 8.2, k1, P, "#f8fafc", true)}
-        ${miniKnob(84, 42, 8.2, k2, P, "#f8fafc", true)}
-        <rect x="24" y="62" width="72" height="18" rx="4" fill="rgba(0,0,0,0.55)" stroke="rgba(255,255,255,0.2)"/>
-        <text x="60" y="73.8" text-anchor="middle" font-family="Space Mono, monospace" font-size="6.6" font-weight="700" fill="#ffffff" letter-spacing="0.4">${plate}</text>
-        <circle cx="60" cy="102" r="13" fill="#475569" stroke="#cbd5e1" stroke-width="1.4"/>
-        <circle cx="60" cy="102" r="9.5" fill="url(#${uid}sw)"/>
-        <circle cx="60" cy="102" r="4.5" fill="#e2e8f0"/>
+        <rect x="21" y="14" width="78" height="110" rx="11" fill="none" stroke="rgba(0,0,0,0.42)" stroke-width="1.2"/>
+        <circle cx="26" cy="20" r="1.9" fill="#cbd5e1" opacity="0.65"/><circle cx="94" cy="20" r="1.9" fill="#cbd5e1" opacity="0.65"/>
+        <circle cx="26" cy="118" r="1.9" fill="#cbd5e1" opacity="0.65"/><circle cx="94" cy="118" r="1.9" fill="#cbd5e1" opacity="0.65"/>
+        ${sp.oled
+          ? `<rect x="33" y="16" width="54" height="13" rx="3" fill="#06080d" stroke="${sp.accent}" stroke-width="1"/><text x="60" y="25" text-anchor="middle" font-family="Space Mono, monospace" font-size="6.4" font-weight="800" fill="${on ? sp.accent : "#64748b"}">${sp.badge}</text>`
+          : `<circle cx="60" cy="20" r="3.8" fill="${on ? (sp.ledCol || "#ef4444") : "#1f2937"}" stroke="#e2e8f0" stroke-width="1.1"/>${on ? `<circle cx="60" cy="20" r="7.5" fill="${sp.ledCol || "#ef4444"}" opacity="0.34"/>` : ""}`}
+        ${fadersSvg}
+        ${(sp.knobs || []).map(draw3dKnob).join("")}
+        ${(sp.toggles || []).map(draw3dToggle).join("")}
+        ${sp.faders ? "" : `<rect x="24" y="69" width="72" height="15" rx="4" fill="rgba(0,0,0,0.52)" stroke="rgba(255,255,255,0.22)"/><text x="60" y="79" text-anchor="middle" font-family="Space Mono, monospace" font-size="6.4" font-weight="800" fill="#ffffff" letter-spacing="0.4">${sp.badge}</text>`}
+        ${draw3dFoot()}
       </svg>
     `;
+  }
+
+  function resolveCatalogStompSpec(ef) {
+    const fam = ef.familyName || "DST";
+    const n = `${ef.algorithmName || ""}`.toLowerCase();
+    const plate = _shortPlate(ef.algorithmName || fam, 9);
+    const k1 = [{ x: 60, y: 45, r: 10.5, p: 0 }];
+    const k2 = [{ x: 40, y: 44, r: 8.2, p: 0 }, { x: 80, y: 44, r: 8.2, p: 1 }];
+    const k3 = [{ x: 35, y: 43, r: 7.4, p: 0 }, { x: 60, y: 43, r: 7.4, p: 1 }, { x: 85, y: 43, r: 7.4, p: 2 }];
+    const kTri = [{ x: 36, y: 39, r: 7.4, p: 0 }, { x: 84, y: 39, r: 7.4, p: 1 }, { x: 60, y: 54, r: 7.4, p: 2 }];
+    const k4 = [{ x: 37, y: 37, r: 6.4, p: 0 }, { x: 83, y: 37, r: 6.4, p: 1 }, { x: 37, y: 55, r: 6.4, p: 2 }, { x: 83, y: 55, r: 6.4, p: 3 }];
+    const k5 = [{ x: 32, y: 40, r: 5.5, p: 0 }, { x: 60, y: 40, r: 5.5, p: 1 }, { x: 88, y: 40, r: 5.5, p: 2 }, { x: 43, y: 57, r: 5.5, p: 3 }, { x: 77, y: 57, r: 5.5, p: 4 }];
+
+    if (fam === "EQ") {
+      if (/eq 2|mess/.test(n)) return { top: "#27272a", bot: "#09090b", accent: "#ef4444", badge: plate, faders: 6, foot: "stomp" };
+      if (/hyper/.test(n)) return { top: "#b59449", bot: "#5c4418", accent: "#fde047", badge: "PARA EQ", knobs: k4, toggles: [{ x: 60, y: 46 }], foot: "stomp" };
+      return { top: "#e2e8f0", bot: "#94a3b8", accent: "#38bdf8", badge: plate, faders: 6, foot: "boss" };
+    }
+    if (fam === "NR") {
+      if (/gate 2/.test(n)) return { top: "#94a3b8", bot: "#334155", accent: "#38bdf8", badge: "DECIMAT", knobs: k1, toggles: [{ x: 82, y: 34 }], foot: "stomp" };
+      if (/gate 3/.test(n)) return { top: "#cbd5e1", bot: "#475569", accent: "#22c55e", badge: "NS-2", knobs: k3, foot: "boss" };
+      if (/swell/.test(n)) return { top: "#0f766e", bot: "#134e4a", accent: "#5eead4", badge: "SWELL", knobs: k2, foot: "stomp" };
+      return { top: "#1e3a5f", bot: "#0c192c", accent: "#38bdf8", badge: "GATE 1", knobs: k2, toggles: [{ x: 60, y: 58 }], foot: "stomp" };
+    }
+    if (fam === "DST" || (fam === "PRE" && /od|boost|penesas|blues|super/.test(n))) {
+      if (/green od|od 9|scream/.test(n)) return { top: "#22c55e", bot: "#14532d", accent: "#4ade80", badge: /9/.test(n) ? "TS-9" : "TS-808", knobs: kTri, foot: "ts" };
+      if (/penesas/.test(n)) return { top: "#d4af37", bot: "#7c5c1f", accent: "#fde047", knobCol: "#5c1620", badge: "KLON", knobs: k3, foot: "stomp" };
+      if (/yellow|super od|bass od/.test(n)) return { top: "#facc15", bot: "#a16207", accent: "#fef08a", badge: /bass/.test(n) ? "ODB-3" : "SD-1", knobs: kTri, foot: "boss" };
+      if (/blues od/.test(n)) return { top: "#2563eb", bot: "#1e3a8a", accent: "#93c5fd", badge: "BD-2", knobs: kTri, foot: "boss" };
+      if (/force/.test(n)) return { top: "#f1f5f9", bot: "#94a3b8", accent: "#0f172a", badge: "OCD", knobs: kTri, toggles: [{ x: 60, y: 34 }], foot: "stomp" };
+      if (/taichi/.test(n)) return { top: "#1f2937", bot: "#090a0f", accent: "#fde68a", knobCol: "#f8fafc", ptrCol: "#111", badge: "ZEN DRV", knobs: k4, foot: "stomp" };
+      if (/timmy/.test(n)) return { top: "#0284c7", bot: "#0c4a6e", accent: "#7dd3fc", badge: "TIMMY", knobs: k4, toggles: [{ x: 60, y: 46 }], foot: "stomp" };
+      if (/precise/.test(n)) return { top: "#18181b", bot: "#09090b", accent: "#38bdf8", badge: "PRECISE", knobs: k4, toggles: [{ x: 60, y: 46 }], foot: "stomp" };
+      if (/lazaro/.test(n)) return { top: "#71717a", bot: "#27272a", accent: "#ef4444", badge: "BIG MUFF", knobs: k3, toggles: [{ x: 60, y: 58 }], foot: "stomp" };
+      if (/red haze/.test(n)) return { top: "#dc2626", bot: "#7f1d1d", accent: "#fca5a5", badge: "FUZZ FC", knobs: k2, foot: "stomp" };
+      if (/sora/.test(n)) return { top: "#a16207", bot: "#422006", accent: "#fde047", badge: "BENDER", knobs: k2, toggles: [{ x: 60, y: 58 }], foot: "stomp" };
+      if (/plustortion/.test(n)) return { top: "#eab308", bot: "#854d0e", accent: "#fef08a", badge: "DIST+", knobs: k2, foot: "stomp" };
+      if (/sm dist|flex od/.test(n)) return { top: "#f97316", bot: "#9a3412", accent: "#fdba74", badge: /flex/.test(n) ? "BB PRE" : "DS-1", knobs: kTri, foot: /flex/.test(n) ? "stomp" : "boss" };
+      if (/darktale/.test(n)) return { top: "#27272a", bot: "#09090b", accent: "#f8fafc", badge: "RAT", knobs: k3, toggles: [{ x: 60, y: 58 }], foot: "stomp" };
+      if (/revolt/.test(n)) return { top: "#7e22ce", bot: "#3b0764", accent: "#d8b4fe", badge: "REVV G3", knobs: k4, toggles: [{ x: 60, y: 46 }], foot: "stomp" };
+      if (/flagman/.test(n)) return { top: "#1c1917", bot: "#09090b", accent: "#facc15", knobCol: "#d4af37", ptrCol: "#111", badge: "BE-OD", knobs: k4, foot: "stomp" };
+      if (/la charger/.test(n)) return { top: "#b91c1c", bot: "#450a0a", accent: "#fca5a5", badge: "CRUNCH", knobs: k3, foot: "stomp" };
+      if (/black bass|bass hammer/.test(n)) return { top: "#1f2937", bot: "#09090b", accent: "#eab308", badge: /hammer/.test(n) ? "SANSAMP" : "DARKGLS", knobs: k4, toggles: [{ x: 60, y: 46 }], foot: "stomp" };
+      if (/boost|fat bb/.test(n)) return { top: "#e2e8f0", bot: "#64748b", accent: "#f59e0b", badge: plate, knobs: k1, toggles: [{ x: 82, y: 34 }], foot: "stomp" };
+      return { top: "#c2410c", bot: "#431407", accent: "#fb923c", badge: plate, knobs: kTri, foot: "stomp" };
+    }
+    if (fam === "PRE") {
+      if (/comp4/.test(n)) return { top: "#94a3b8", bot: "#334155", accent: "#38bdf8", badge: "KEELEY", knobs: k4, foot: "stomp" };
+      if (/comp/.test(n)) return { top: "#dc2626", bot: "#7f1d1d", accent: "#fca5a5", badge: "DYNA CMP", knobs: k2, foot: "stomp" };
+      if (/octa|pitch|p-bend|hammy|harmony/.test(n)) return { top: "#be123c", bot: "#4c0519", accent: "#fda4af", badge: plate, knobs: k3, toggles: [{ x: 60, y: 58 }], foot: "stomp" };
+      if (/ac sim|ac ref/.test(n)) return { top: "#b45309", bot: "#451a03", accent: "#fde68a", badge: "AC SIM", knobs: k3, foot: "boss" };
+      if (/wah|step/.test(n)) return { top: "#7c3aed", bot: "#3b0764", accent: "#d8b4fe", badge: plate, knobs: k3, foot: "stomp" };
+      return { top: "#2563eb", bot: "#172554", accent: "#93c5fd", badge: plate, knobs: k2, foot: "stomp" };
+    }
+    if (fam === "MOD") {
+      if (/phase/.test(n)) return { top: "#ea580c", bot: "#7c2d12", accent: "#fed7aa", badge: "PHASE90", knobs: k1, toggles: [{ x: 84, y: 34 }], foot: "stomp" };
+      if (/chorus/.test(n)) return { top: "#0284c7", bot: "#0c4a6e", accent: "#7dd3fc", badge: plate, knobs: k2, toggles: [{ x: 60, y: 56 }], foot: "boss" };
+      if (/jet/.test(n)) return { top: "#7e22ce", bot: "#3b0764", accent: "#e9d5ff", badge: "FLANGER", knobs: k4, foot: "stomp" };
+      if (/roto/.test(n)) return { top: "#0f766e", bot: "#134e4a", accent: "#5eead4", badge: "ROTARY", knobs: k3, toggles: [{ x: 60, y: 58 }], foot: "dual" };
+      if (/vibe/.test(n)) return { top: "#1e1b4b", bot: "#09081a", accent: "#818cf8", badge: "UNIVIBE", knobs: k3, toggles: [{ x: 60, y: 58 }], foot: "stomp" };
+      if (/trem/.test(n)) return { top: "#059669", bot: "#064e3b", accent: "#6ee7b7", badge: "TREMOLO", knobs: k3, foot: "boss" };
+      if (/bit|ring/.test(n)) return { top: "#db2777", bot: "#500724", accent: "#f9a8d4", badge: "BITCRSH", knobs: k3, foot: "stomp" };
+      return { top: "#0891b2", bot: "#164e63", accent: "#67e8f9", badge: plate, knobs: k3, foot: "stomp" };
+    }
+    if (fam === "DLY") {
+      if (/tape|m-echo/.test(n)) return { top: "#15803d", bot: "#052e16", accent: "#86efac", badge: "RE-201", knobs: k4, toggles: [{ x: 60, y: 46 }], foot: "dual" };
+      if (/analog|bbd|sweet/.test(n)) return { top: "#164e63", bot: "#083344", accent: "#67e8f9", badge: "CARBON", knobs: k3, toggles: [{ x: 60, y: 58 }], foot: "stomp" };
+      if (/digital|dual|ping|ice|ambience|999/.test(n)) return { top: "#1e3a8a", bot: "#0f172a", accent: "#60a5fa", badge: plate, knobs: k5, oled: true, foot: "dual" };
+      if (/vintage|lofi|broken|rev/.test(n)) return { top: "#4c1d95", bot: "#1e1b4b", accent: "#c4b5fd", badge: plate, knobs: k4, oled: true, foot: "dual" };
+      return { top: "#e2e8f0", bot: "#64748b", accent: "#38bdf8", badge: "DD-3", knobs: k4, foot: "boss" };
+    }
+    if (fam === "RVB") {
+      if (/shimmer|n-star|deepsea|sweet space|church|arena/.test(n)) return { top: "#1d4ed8", bot: "#172554", accent: "#93c5fd", badge: plate, knobs: k5, oled: true, foot: "dual" };
+      if (/spring/.test(n)) return { top: "#cbd5e1", bot: "#64748b", accent: "#2563eb", badge: "SPRING", knobs: k2, toggles: [{ x: 60, y: 58 }], foot: "stomp" };
+      if (/plate|studio/.test(n)) return { top: "#475569", bot: "#1e293b", accent: "#38bdf8", badge: plate, knobs: k4, foot: "stomp" };
+      return { top: "#0f766e", bot: "#134e4a", accent: "#5eead4", badge: plate, knobs: k4, foot: "boss" };
+    }
+    return { top: col, bot: "#0c0e14", accent: "#f8fafc", badge: plate, knobs: k3, foot: "stomp" };
   }
 
   /* ---- NEW STYLE 1: VALETON GP-200 HARDWARE LCD BLOCKS (100% Authentic Stock Colors & Shapes) ---- */
@@ -1568,11 +1833,33 @@ window.PedalArt = (() => {
 
   function skinColor(ef) {
     if (!ef || ef.isNone) return "#64748b";
-    const spec = resolveRealHardwareSpec(ef);
-    const body = spec.body || spec.accent || "#ef4444";
-    // If the body is very dark (black/charcoal chassis), use the vibrant accent color so the glow is visible!
-    const darkSet = new Set(["#11131a", "#14161c", "#141821", "#151422", "#161a24", "#18181b", "#181a20", "#1e293b", "#1f1d24", "#24171a", "#291a1d", "#334155", "#3f3f46"]);
-    return darkSet.has(body.toLowerCase()) ? (spec.accent || "#ef4444") : body;
+    const fam = ef.familyName || "DST";
+    const n = `${ef.algorithmName || ""}`.toLowerCase();
+    if (fam === "NAM") return "#8b5cf6";
+    if (fam === "WAH") return "#a855f7";
+    if (fam === "VOL") return "#94a3b8";
+    if (fam === "AMP") {
+      if (/juice/.test(n)) return "#f97316";
+      if (/tweedy|bellman/.test(n)) return "#c8964b";
+      if (/foxy/.test(n)) return "#991b1b";
+      if (/solo100/.test(n)) return "#a855f7";
+      if (/^uk |flagman|match|bad-kt|mini bass/.test(n)) return "#facc15";
+      if (/ev 51|dizz|j-120|dark |silver|l-star|bog blue|classic bass|bass pre/.test(n)) return "#38bdf8";
+      if (/z38|bog red|eagle|power ld|mess dual/.test(n)) return "#ef4444";
+      return "#f59e0b";
+    }
+    if (fam === "CAB") {
+      if (/juice/.test(n)) return "#f97316";
+      if (/twd|bellman|dumb|^ac|om|jumbo|bird|ga|mandolin/.test(n)) return "#d9a05b";
+      if (/foxy/.test(n)) return "#b91c1c";
+      if (/solo/.test(n)) return "#a855f7";
+      if (/^ir |j-120|ev|dizz|ampg|h-way|dark /.test(n)) return "#38bdf8";
+      if (/eagle/.test(n)) return "#ef4444";
+      return "#f59e0b";
+    }
+    const sp = resolveCatalogStompSpec(ef);
+    const darkSet = new Set(["#18181b", "#1c1917", "#1f2937", "#27272a", "#1e1b4b", "#09090b", "#1e3a5f"]);
+    return darkSet.has((sp.top || "").toLowerCase()) ? (sp.accent || "#ef4444") : (sp.top || sp.accent || "#ef4444");
   }
 
   return { render, skinColor };
