@@ -18,5 +18,6 @@ android-app/build/
 android-app/app/build/
 android-app/local.properties
 
-# Local reference dumps
-refs/
+# Local reference dumps (keep refs/data/ catalog JSONs required at runtime)
+refs/*
+!refs/data/
