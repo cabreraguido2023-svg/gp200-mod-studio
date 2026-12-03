@@ -823,14 +823,16 @@ function renderChain(p, dc) {
       };
 
       const updateTarget = (cx) => {
-        let newIdx = 0;
+        let finalIdx = 0;
         for (let i = 0; i < tilesSnap.length; i++) {
+          if (i === pos) continue;
           const tRect = tilesSnap[i].rect;
           const midX = tRect.left + tRect.width / 2;
-          if (cx > midX) newIdx = i + 1;
+          if (cx > midX) finalIdx++;
         }
-        let finalIdx = newIdx > pos ? newIdx - 1 : newIdx;
         finalIdx = Math.max(0, Math.min(order.length - 1, finalIdx));
+        if (finalIdx === targetIdx && tilesSnap._applied) return;
+        tilesSnap._applied = true;
         targetIdx = finalIdx;
 
         tilesSnap.forEach(({ el, idx }) => {
@@ -850,6 +852,7 @@ function renderChain(p, dc) {
 
       const startDrag = (ev) => {
         active = true;
+        state.isDraggingBlock = true;
         document.body.classList.add("chain-dragging");
         tilesSnap = Array.from(strip.querySelectorAll(".block-tile")).map((el, idx) => ({
           el,
@@ -883,6 +886,7 @@ function renderChain(p, dc) {
       };
 
       const cleanup = () => {
+        state.isDraggingBlock = false;
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
         window.removeEventListener("pointercancel", onCancel);
@@ -3019,7 +3023,7 @@ async function triggerTapTempo() {
 
 let _pollHwInFlight = false;
 async function pollLiveHardwareOnce() {
-  if (_pollHwInFlight || !state.autoSync || document.hidden || state.isDraggingKnob || state.device?.offlineMode) return;
+  if (_pollHwInFlight || !state.autoSync || document.hidden || state.isDraggingKnob || state.isDraggingBlock || state.device?.offlineMode) return;
   if (
     !$("patchModal").classList.contains("hidden") ||
     !$("appearanceModal").classList.contains("hidden") ||
@@ -3396,7 +3400,7 @@ function startStopRemoteSyncLoop(active) {
   clearInterval(state.remoteSyncTimer);
   // Always keep lightweight /api/sync/version polling alive so mobile edits reflect immediately on PC (even in offline/demo mode)
   state.remoteSyncTimer = setInterval(async () => {
-    if (_remoteSyncInFlight || document.hidden || state.isDraggingKnob) return;
+    if (_remoteSyncInFlight || document.hidden || state.isDraggingKnob || state.isDraggingBlock) return;
     const tag = document.activeElement?.tagName;
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
     _remoteSyncInFlight = true;
