@@ -28,6 +28,60 @@
       -webkit-backdrop-filter: blur(20px) saturate(165%);
       border-color: rgba(255, 255, 255, 0.14) !important;
     }
+    body.glass-mode[data-theme="glyph-light"] .card,
+    body.glass-mode[data-theme="glyph-light"] .hdr,
+    body.glass-mode[data-theme="glyph-light"] .bnav,
+    body.glass-mode[data-theme="glyph-light"] .sheet,
+    body.glass-mode[data-theme="glyph-light"] .kcell,
+    body.glass-mode[data-theme="boutique-cream"] .card,
+    body.glass-mode[data-theme="boutique-cream"] .hdr,
+    body.glass-mode[data-theme="boutique-cream"] .bnav,
+    body.glass-mode[data-theme="boutique-cream"] .sheet,
+    body.glass-mode[data-theme="boutique-cream"] .kcell {
+      background: color-mix(in srgb, var(--s1) 78%, transparent) !important;
+      border-color: color-mix(in srgb, var(--s3) 75%, rgba(255, 255, 255, 0.65)) !important;
+    }
+    .scene-mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--r-pill);
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      border: 1px solid var(--s2);
+    }
+    .sm-btn {
+      min-height: 32px;
+      border: 0;
+      border-radius: var(--r-pill);
+      background: transparent;
+      color: var(--grey);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.16s var(--glide), color 0.16s var(--glide), box-shadow 0.16s var(--glide);
+    }
+    .sm-btn.active {
+      background: var(--fg);
+      color: var(--ink);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    }
+    .sm-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.5;
+    }
+    .sm-btn.active .sm-dot { opacity: 1; background: var(--accent, var(--ok)); }
+    .scenes-row.scenes-off .sc-btn:not(#mStudioTapBtn) { opacity: 0.52; }
     .m-swatch-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .m-swatch-dot {
       width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2);
@@ -1487,6 +1541,10 @@
             <button class="p-nav" id="mNext">▶</button>
             <button class="p-save-mini" id="mQuickSaveLive" title="Guardar preset en GP-200"><svg class="m-ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
           </div>
+          <div class="scene-mode-bar" id="mSceneModeBar" role="group" aria-label="Modo Preset o Modo Escenas">
+            <button type="button" class="sm-btn active" id="mBtnModePreset"><span class="sm-dot"></span>Modo Preset</button>
+            <button type="button" class="sm-btn" id="mBtnModeScenes"><span class="sm-dot"></span>Modo Escenas</button>
+          </div>
           <div class="scenes-row" id="mScenesRow" style="display:grid;grid-template-columns:repeat(5,1fr) 1.65fr;gap:6px;align-items:stretch;">
             <button class="sc-btn base" id="mScBase" style="min-height:44px;">BASE</button>
             <button class="sc-btn" data-sc="0" style="min-height:44px;">A</button>
@@ -2234,11 +2292,6 @@
         <button type="button" class="btn btn-sm btn-primary" data-lang="es" style="flex:1;">Español</button>
         <button type="button" class="btn btn-sm" data-lang="en" style="flex:1;">English</button>
         <button type="button" class="btn btn-sm" data-lang="pt" style="flex:1;">Português</button>
-      </div>
-
-      <div class="row" style="justify-content:space-between;padding:8px 11px;border-radius:13px;background:var(--bg);border:1px solid var(--s2);">
-        <span style="font-size:12.5px;font-weight:700;">✨ Estilo Glass atmosférico</span>
-        <button type="button" class="btn btn-sm" id="mBtnGlassMode">OFF</button>
       </div>
 
       <span class="eyebrow" id="mPedalStyleLbl">2. ESTILO DE PEDALES EN LA CADENA</span>
@@ -3943,6 +3996,7 @@
       $("mLivePresetCard").classList.toggle("hidden", off);
       $("mOfflinePresetCard").classList.toggle("hidden", !off);
       $("mScenesRow").classList.toggle("hidden", M.transport === "usb");
+      $("mSceneModeBar")?.classList.toggle("hidden", M.transport === "usb");
       $("mHwIoCard").style.opacity = pc ? "1" : "0.45";
       $("mHwIoCard").style.pointerEvents = pc ? "auto" : "none";
       $("mDrumOffHint").classList.toggle("hidden", pc);
@@ -3960,9 +4014,13 @@
         $("mPos").textContent = M.dev?.offlineMode ? "OFF" : (p.position || "01-A");
         $("mName").textContent = p.name || "—";
         const sc = M.dev?.scenes || {};
-        $("mScBase").classList.toggle("active", sc.enabled && sc.activeScene === "BASE");
+        const scOn = !!sc.enabled;
+        $("mBtnModeScenes")?.classList.toggle("active", scOn);
+        $("mBtnModePreset")?.classList.toggle("active", !scOn);
+        $("mScenesRow")?.classList.toggle("scenes-off", !scOn);
+        $("mScBase").classList.toggle("active", scOn && sc.activeScene === "BASE");
         document.querySelectorAll(".sc-btn[data-sc]").forEach((b) => {
-          b.classList.toggle("active", sc.enabled && sc.activeScene === Number(b.dataset.sc));
+          b.classList.toggle("active", scOn && sc.activeScene === Number(b.dataset.sc));
         });
       } else {
         if (document.activeElement !== $("mOffNameInput")) $("mOffNameInput").value = p.name || "";
@@ -5167,26 +5225,8 @@
           _syncInFlight = false;
         }
       };
-      // Live Stage 20 Accent Colors + Atmospheric Glass Mode in Live Studio Android
-      (() => {
-        const ACC_K = "gp200_mob_accent_v1", GL_K = "gp200_mob_glass_v1";
-        const applyAcc = (c) => {
-          if (c) document.documentElement.style.setProperty("--accent", c);
-          else document.documentElement.style.removeProperty("--accent");
-          document.querySelectorAll("#mAccentSwatches [data-macc]").forEach((b) => b.classList.toggle("active", b.dataset.macc === (c || "")));
-          try { localStorage.setItem(ACC_K, c || ""); } catch (_) {}
-        };
-        const applyGl = (on) => {
-          document.body.classList.toggle("glass-mode", !!on);
-          const btn = $("mBtnGlassMode");
-          if (btn) { btn.textContent = on ? "✨ ON" : "OFF"; btn.classList.toggle("btn-primary", !!on); }
-          try { localStorage.setItem(GL_K, on ? "1" : "0"); } catch (_) {}
-        };
-        applyAcc("#d71921");
-        applyGl(localStorage.getItem(GL_K) === "1");
-        document.querySelectorAll("#mAccentSwatches [data-macc]").forEach((b) => b.addEventListener("click", () => { haptic(); applyAcc(b.dataset.macc); }));
-        $("mBtnGlassMode")?.addEventListener("click", () => { haptic(); applyGl(!document.body.classList.contains("glass-mode")); });
-      })();
+      // Always-On Atmospheric Glass Mode in Live Studio Android
+      document.body.classList.add("glass-mode");
 
       setInterval(syncFromPcOnce, 350);
       document.addEventListener("visibilitychange", () => { if (!document.hidden) syncFromPcOnce(); });
@@ -5371,6 +5411,14 @@
       haptic();
       try { M.dev = await api("/api/preset/save", { method: "POST", body: { slot: p.index, name: p.name } }); toast("Guardado en GP-200"); } catch (e) { toast(e.message, true); }
     });
+    $("mBtnModePreset")?.addEventListener("click", async () => {
+      haptic();
+      try { M.dev = await api("/api/scenes/action", { method: "POST", body: { action: "off" } }); renderChainAndHeader(); renderKnobDeck(); toast("Modo Preset"); } catch (e) { toast(e.message, true); }
+    });
+    $("mBtnModeScenes")?.addEventListener("click", async () => {
+      haptic();
+      try { M.dev = await api("/api/scenes/action", { method: "POST", body: { action: "on" } }); renderChainAndHeader(); renderKnobDeck(); toast("Modo Escenas activado"); } catch (e) { toast(e.message, true); }
+    });
     $("mScBase").addEventListener("click", async () => {
       haptic();
       try { M.dev = await api("/api/scenes/action", { method: "POST", body: { action: "base" } }); renderChainAndHeader(); renderKnobDeck(); toast("BASE"); } catch (e) { toast(e.message, true); }
@@ -5467,27 +5515,88 @@
     (function initMobileI18n() {
       const LKEY = "gp200_lang_v1";
       const DICT = {
-        es: { studio: "Studio", t3k: "TONE3000", global: "Global", offline: "Offline", themes: "1. TEMA VISUAL (20 ESTILOS)", lang: "IDIOMA (ES / EN / PT)", pstyle: "2. ESTILO DE PEDALES EN LA CADENA", kstyle: "3. ESTILO DE PERILLAS" },
-        en: { studio: "Studio", t3k: "TONE3000", global: "Global", offline: "Offline", themes: "1. VISUAL THEME (20 STYLES)", lang: "LANGUAGE (ES / EN / PT)", pstyle: "2. PEDAL CHAIN STYLE", kstyle: "3. KNOB STYLE" },
-        pt: { studio: "Estúdio", t3k: "TONE3000", global: "Global", offline: "Offline", themes: "1. TEMA VISUAL (20 ESTILOS)", lang: "IDIOMA (ES / EN / PT)", pstyle: "2. ESTILO DOS PEDAIS NA CADEIA", kstyle: "3. ESTILO DOS KNOBS" },
+        es: {
+          studio: "Studio", t3k: "TONE3000", global: "Global", offline: "Offline", updates: "OTA",
+          modePreset: "Modo Preset", modeScenes: "Modo Escenas",
+          styleEy: "PERSONALIZACIÓN UNIFICADA", styleTitle: "Temas, Pedales y Perillas",
+          themes: "1. TEMA VISUAL (20 ESTILOS)", lang: "IDIOMA (ES / EN / PT)",
+          pstyle: "2. ESTILO DE PEDALES EN LA CADENA", kstyle: "3. ESTILO DE PERILLAS",
+          kLed: "Anillo LED", kHw: "Hardware", kClassic: "Clásico",
+          presetSearch: "Buscar preset (01-A o nombre)...",
+          t3kSearch: "Buscar amplis, pedales, IRs en TONE3000...",
+          otaTitle: "Actualización de Live Studio",
+          otaBtn: "Buscar e instalar actualización",
+          offNew: "+ Nuevo preset",
+          offImport: "Importar .prst",
+        },
+        en: {
+          studio: "Studio", t3k: "TONE3000", global: "Global", offline: "Offline", updates: "OTA",
+          modePreset: "Preset Mode", modeScenes: "Scene Mode",
+          styleEy: "UNIFIED PERSONALIZATION", styleTitle: "Themes, Pedals & Knobs",
+          themes: "1. VISUAL THEME (20 STYLES)", lang: "LANGUAGE (ES / EN / PT)",
+          pstyle: "2. PEDAL CHAIN STYLE", kstyle: "3. KNOB STYLE",
+          kLed: "LED Ring", kHw: "Hardware", kClassic: "Classic",
+          presetSearch: "Search preset (01-A or name)...",
+          t3kSearch: "Search amps, pedals, IRs on TONE3000...",
+          otaTitle: "Live Studio Update",
+          otaBtn: "Check & install update",
+          offNew: "+ New preset",
+          offImport: "Import .prst",
+        },
+        pt: {
+          studio: "Estúdio", t3k: "TONE3000", global: "Global", offline: "Offline", updates: "OTA",
+          modePreset: "Modo Preset", modeScenes: "Modo Cenas",
+          styleEy: "PERSONALIZAÇÃO UNIFICADA", styleTitle: "Temas, Pedais e Knobs",
+          themes: "1. TEMA VISUAL (20 ESTILOS)", lang: "IDIOMA (ES / EN / PT)",
+          pstyle: "2. ESTILO DOS PEDAIS NA CADEIA", kstyle: "3. ESTILO DOS KNOBS",
+          kLed: "Anel LED", kHw: "Hardware", kClassic: "Clássico",
+          presetSearch: "Buscar preset (01-A ou nome)...",
+          t3kSearch: "Buscar amps, pedais, IRs no TONE3000...",
+          otaTitle: "Atualização do Live Studio",
+          otaBtn: "Buscar e instalar atualização",
+          offNew: "+ Novo preset",
+          offImport: "Importar .prst",
+        },
       };
       const applyLang = (code) => {
         const c = DICT[code] ? code : "es";
         const d = DICT[c];
+        window.__MOB_LANG__ = c;
         document.documentElement.lang = c;
         try { localStorage.setItem(LKEY, c); } catch (_) {}
         document.querySelectorAll("#mLangRow button[data-lang]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.lang === c));
+        const stSheet = $("mStyleOverlay")?.querySelector(".sheet");
+        if (stSheet) {
+          const ey = stSheet.querySelector(".row .eyebrow");
+          const ti = stSheet.querySelector(".row strong");
+          if (ey) ey.textContent = d.styleEy;
+          if (ti) ti.textContent = d.styleTitle;
+        }
         if ($("mThemeLbl")) $("mThemeLbl").textContent = d.themes;
         if ($("mLangLbl")) $("mLangLbl").textContent = d.lang;
         if ($("mPedalStyleLbl")) $("mPedalStyleLbl").textContent = d.pstyle;
         if ($("mKnobStyleLbl")) $("mKnobStyleLbl").textContent = d.kstyle;
-        document.querySelectorAll(".bnav-btn[data-tab], .os-bnav-btn[data-tab]").forEach((b) => {
-          const sp = b.querySelector("span:last-child");
+        const kLed = document.querySelector('#mKnobStyleRow [data-kstyle="glyph"]');
+        const kHw = document.querySelector('#mKnobStyleRow [data-kstyle="hw"]');
+        const kCl = document.querySelector('#mKnobStyleRow [data-kstyle="classic"]');
+        if (kLed) kLed.textContent = d.kLed;
+        if (kHw) kHw.textContent = d.kHw;
+        if (kCl) kCl.textContent = d.kClassic;
+        if ($("mBtnModePreset")) $("mBtnModePreset").innerHTML = `<span class="sm-dot"></span>${d.modePreset}`;
+        if ($("mBtnModeScenes")) $("mBtnModeScenes").innerHTML = `<span class="sm-dot"></span>${d.modeScenes}`;
+        if ($("mPresetSearch")) $("mPresetSearch").placeholder = d.presetSearch;
+        if ($("mT3kQuery")) $("mT3kQuery").placeholder = d.t3kSearch;
+        if ($("mBtnCheckOtaApk")) $("mBtnCheckOtaApk").textContent = d.otaBtn;
+        if ($("mBtnNewOffline")) $("mBtnNewOffline").textContent = d.offNew;
+        if ($("mBtnImportPrst")) $("mBtnImportPrst").textContent = d.offImport;
+        document.querySelectorAll(".bnav button[data-pg]").forEach((b) => {
+          const sp = b.querySelector("span:not(.nav-badge)");
           if (!sp) return;
-          if (b.dataset.tab === "studio") sp.textContent = d.studio;
-          else if (b.dataset.tab === "tone3000") sp.textContent = d.t3k;
-          else if (b.dataset.tab === "global") sp.textContent = d.global;
-          else if (b.dataset.tab === "offline") sp.textContent = d.offline;
+          if (b.dataset.pg === "studio") sp.textContent = d.studio;
+          else if (b.dataset.pg === "t3k") sp.textContent = d.t3k;
+          else if (b.dataset.pg === "io") sp.textContent = d.global;
+          else if (b.dataset.pg === "offline") sp.textContent = d.offline;
+          else if (b.dataset.pg === "updates") sp.textContent = d.updates;
         });
       };
       applyLang(localStorage.getItem(LKEY) || "es");

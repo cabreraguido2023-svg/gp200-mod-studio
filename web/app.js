@@ -1231,20 +1231,95 @@ function renderParams(ef, accentColor) {
   }
 
   visible.forEach((pd) => {
-    const curVal = ef.parameters[pd.slot] ?? pd.default;
+    const curVal = Number(ef.parameters[pd.slot] ?? pd.default);
     if (pd.menus && pd.menus.length > 0) {
+      const isToggle = pd.menus.length === 2;
+      const activeOpt = pd.menus.find((m) => Number(m.value) === curVal) || pd.menus[0];
+      const isOn = isToggle && activeOpt && Number(activeOpt.value) === Number(pd.menus[1].value);
+
       const box = document.createElement("div");
-      box.className = "menu-cell";
-      box.innerHTML = `<div class="knob-label">${pd.name}</div><select></select>`;
-      const sel = box.querySelector("select");
-      pd.menus.forEach((m) => {
-        const o = document.createElement("option");
-        o.value = m.value;
-        o.textContent = m.name;
-        sel.appendChild(o);
+      box.className = "kcell-menu" + (isOn ? " is-on" : "");
+      box.style.setProperty("--menu-accent", accentColor || "var(--fg)");
+      box.title = isToggle
+        ? `${pd.name}: clic para alternar (${pd.menus[0].name} / ${pd.menus[1].name})`
+        : `${pd.name}: clic para elegir opción o usá la rueda`;
+      box.innerHTML = `
+        <div class="kcell-menu-dial">
+          ${isToggle
+            ? `<span class="kcell-menu-led"></span><span>${escHtml(activeOpt?.name || "—")}</span>`
+            : `<span class="kcell-menu-caret">▾</span>`}
+        </div>
+        <div class="kcell-val">${escHtml(activeOpt?.name || "—")}</div>
+        <div class="knob-label">${escHtml(pd.name)}</div>
+      `;
+
+      const applyMenuVal = (nv) => {
+        const opt = pd.menus.find((m) => Number(m.value) === Number(nv)) || pd.menus[0];
+        const onNow = isToggle && opt && Number(opt.value) === Number(pd.menus[1].value);
+        ef.parameters[pd.slot] = Number(opt.value);
+        box.classList.toggle("is-on", onNow);
+        const valEl = box.querySelector(".kcell-val");
+        if (valEl) valEl.textContent = opt?.name || "—";
+        if (isToggle) {
+          const sp = box.querySelector(".kcell-menu-dial span:last-child");
+          if (sp) sp.textContent = opt?.name || "—";
+        }
+        if (window.PedalArt) {
+          $("inspSvgWrap").innerHTML = window.PedalArt.render(ef, pedalArtMode());
+        }
+        sendParamDebounced(ef.module, pd.slot, Number(opt.value), true);
+      };
+
+      box.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        document.querySelectorAll(".pc-menu-popover").forEach((p) => p.remove());
+        if (isToggle) {
+          const curNow = Number(ef.parameters[pd.slot] ?? pd.default);
+          const nextOpt = curNow === Number(pd.menus[0].value) ? pd.menus[1] : pd.menus[0];
+          applyMenuVal(nextOpt.value);
+          return;
+        }
+        const pop = document.createElement("div");
+        pop.className = "pc-menu-popover";
+        pop.style.setProperty("--menu-accent", accentColor || "var(--fg)");
+        const curNow = Number(ef.parameters[pd.slot] ?? pd.default);
+        pd.menus.forEach((m) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pc-menu-opt" + (Number(m.value) === curNow ? " active" : "");
+          b.innerHTML = `<span>${escHtml(m.name)}</span>${Number(m.value) === curNow ? "<span>●</span>" : ""}`;
+          b.addEventListener("click", (e2) => {
+            e2.stopPropagation();
+            applyMenuVal(m.value);
+            pop.remove();
+          });
+          pop.appendChild(b);
+        });
+        document.body.appendChild(pop);
+        const r = box.getBoundingClientRect();
+        const pw = pop.offsetWidth || 180;
+        const ph = pop.offsetHeight || 200;
+        const left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left + r.width / 2 - pw / 2));
+        const top = (r.bottom + ph + 8 < window.innerHeight) ? (r.bottom + 6) : Math.max(8, r.top - ph - 6);
+        pop.style.left = `${left}px`;
+        pop.style.top = `${top}px`;
+        const dismiss = (e3) => {
+          if (!pop.contains(e3.target)) {
+            pop.remove();
+            document.removeEventListener("pointerdown", dismiss, true);
+          }
+        };
+        setTimeout(() => document.addEventListener("pointerdown", dismiss, true), 0);
       });
-      sel.value = curVal;
-      sel.addEventListener("change", () => sendParamDebounced(ef.module, pd.slot, Number(sel.value), true));
+
+      box.addEventListener("wheel", (ev) => {
+        ev.preventDefault();
+        const curNow = Number(ef.parameters[pd.slot] ?? pd.default);
+        const idx = Math.max(0, pd.menus.findIndex((m) => Number(m.value) === curNow));
+        const nextIdx = Math.max(0, Math.min(pd.menus.length - 1, idx + (ev.deltaY < 0 ? 1 : -1)));
+        if (nextIdx !== idx) applyMenuVal(pd.menus[nextIdx].value);
+      }, { passive: false });
+
       grid.appendChild(box);
     } else {
       const step = pd.step > 0 ? pd.step : (pd.max - pd.min <= 10 ? 0.1 : 1);
@@ -3284,7 +3359,7 @@ function renderAppearanceStudio() {
       card.className = "theme-card" + (pr.theme === t.id ? " active" : "");
       card.innerHTML = `
         <span class="theme-card-dot" style="background:${t.bg};box-shadow:inset 0 0 0 4px ${t.red};"></span>
-        <span>${t.name}</span>
+        <span class="theme-card-label">${t.name}</span>
       `;
       card.addEventListener("click", () => {
         state.prefs.theme = t.id;
@@ -3629,43 +3704,96 @@ function startStopRemoteSyncLoop(active) {
     }
   }, 650);
 }
-// Live Stage Unified Personalization (Atmospheric Glass Mode + Always-On Hardware Auto-Sync)
+// Live Stage Unified Personalization (Always-On Atmospheric Glass Mode + 3-Language i18n)
 (function initPcLiveStagePersonalization() {
-  const GL_KEY = "gp200_glass_mode_v1";
-  const applyGlass = (on) => {
-    document.body.classList.toggle("glass-mode", !!on);
-    const btn = document.getElementById("btnPcGlassMode");
-    if (btn) { btn.textContent = on ? "✨ ON" : "OFF"; btn.classList.toggle("btn-primary", !!on); }
-    try { localStorage.setItem(GL_KEY, on ? "1" : "0"); } catch (_) {}
-  };
-  applyGlass(localStorage.getItem(GL_KEY) === "1");
-  document.getElementById("btnPcGlassMode")?.addEventListener("click", () => applyGlass(!document.body.classList.contains("glass-mode")));
+  document.body.classList.add("glass-mode");
 
-  // 3-Language i18n (Español / English / Português)
+  // 3-Language i18n (Español / English / Português) — Full UI Coverage
   const LANG_KEY = "gp200_lang_v1";
   const PC_I18N = {
     es: {
       editor: "Editor", global: "Global", nam: "NAM", library: "Librería", firmware: "FW",
-      save: "Guardar", export: "Exportar", import: "Importar", appearance: "Apariencia",
-      copy: "Copiar", paste: "Pegar", tap: "TAP", chain: "CADENA DE SEÑAL",
-      langLbl: "IDIOMA (ES / EN / PT)",
+      save: "Guardar", saveGp: "Guardar en GP-200", connect: "Conectar", reconnect: "Reconectar",
+      copy: "Copiar", paste: "Pegar", gearInfo: "Ficha", tap: "TAP",
+      nameLbl: "NOMBRE", scenesLbl: "ESCENAS", chainLbl: "CADENA DE SEÑAL",
+      gearTitle: "FICHA TÉCNICA · EMULACIÓN", toneLbl: "SONORIDAD", usageLbl: "USO IDEAL", tipLbl: "TIP PRÁCTICO",
+      appearTitle: "Personalización", appearSub: "Elegí tema, idioma, pedales y perillas — todo se aplica en vivo.",
+      resetBtn: "↺ Restablecer", themeLbl: "TEMA VISUAL", themeBadge: "20 ESTILOS · GLASS",
+      langLbl: "IDIOMA", pedalLbl: "ESTILO DE PEDALES", knobLbl: "ESTILO DE PERILLAS (KNOBS)",
+      kLed: "Anillo LED", kHw: "Hardware", kClassic: "Clásico",
+      activeBtn: "● ACTIVO", bypassBtn: "○ BYPASS",
+      phrases: {
+        "CADENA DE SEÑAL": "CADENA DE SEÑAL",
+        "ESCENAS": "ESCENAS",
+        "NOMBRE": "NOMBRE",
+        "Capturas e IRs": "Capturas e IRs",
+        "Solo NAM A2 Lite": "Solo NAM A2 Lite",
+        "Buscar": "Buscar",
+        "Ajustes Globales": "Ajustes Globales",
+        "Librería Offline": "Librería Offline",
+      },
     },
     en: {
       editor: "Editor", global: "Global", nam: "NAM", library: "Library", firmware: "FW",
-      save: "Save", export: "Export", import: "Import", appearance: "Appearance",
-      copy: "Copy", paste: "Paste", tap: "TAP", chain: "SIGNAL CHAIN",
-      langLbl: "LANGUAGE (ES / EN / PT)",
+      save: "Save", saveGp: "Save to GP-200", connect: "Connect", reconnect: "Reconnect",
+      copy: "Copy", paste: "Paste", gearInfo: "Info", tap: "TAP",
+      nameLbl: "NAME", scenesLbl: "SCENES", chainLbl: "SIGNAL CHAIN",
+      gearTitle: "TECH SHEET · EMULATION", toneLbl: "TONE CHARACTER", usageLbl: "IDEAL USE", tipLbl: "PRO TIP",
+      appearTitle: "Personalization", appearSub: "Pick theme, language, pedals & knobs — changes apply live.",
+      resetBtn: "↺ Reset", themeLbl: "VISUAL THEME", themeBadge: "20 STYLES · GLASS",
+      langLbl: "LANGUAGE", pedalLbl: "PEDAL STYLE", knobLbl: "KNOB STYLE",
+      kLed: "LED Ring", kHw: "Hardware", kClassic: "Classic",
+      activeBtn: "● ACTIVE", bypassBtn: "○ BYPASS",
+      phrases: {
+        "CADENA DE SEÑAL": "SIGNAL CHAIN",
+        "ESCENAS": "SCENES",
+        "NOMBRE": "NAME",
+        "Capturas e IRs": "Captures & IRs",
+        "Solo NAM A2 Lite": "NAM A2 Lite Only",
+        "Buscar": "Search",
+        "Ajustes Globales": "Global Settings",
+        "Librería Offline": "Offline Library",
+      },
     },
     pt: {
       editor: "Editor", global: "Global", nam: "NAM", library: "Biblioteca", firmware: "FW",
-      save: "Salvar", export: "Exportar", import: "Importar", appearance: "Aparência",
-      copy: "Copiar", paste: "Colar", tap: "TAP", chain: "CADEIA DE SINAL",
-      langLbl: "IDIOMA (ES / EN / PT)",
+      save: "Salvar", saveGp: "Salvar na GP-200", connect: "Conectar", reconnect: "Reconectar",
+      copy: "Copiar", paste: "Colar", gearInfo: "Ficha", tap: "TAP",
+      nameLbl: "NOME", scenesLbl: "CENAS", chainLbl: "CADEIA DE SINAL",
+      gearTitle: "FICHA TÉCNICA · EMULAÇÃO", toneLbl: "SONORIDADE", usageLbl: "USO IDEAL", tipLbl: "DICA PRÁTICA",
+      appearTitle: "Personalização", appearSub: "Escolha tema, idioma, pedais e knobs — tudo aplica ao vivo.",
+      resetBtn: "↺ Redefinir", themeLbl: "TEMA VISUAL", themeBadge: "20 ESTILOS · GLASS",
+      langLbl: "IDIOMA", pedalLbl: "ESTILO DOS PEDAIS", knobLbl: "ESTILO DOS KNOBS",
+      kLed: "Anel LED", kHw: "Hardware", kClassic: "Clássico",
+      activeBtn: "● ATIVO", bypassBtn: "○ BYPASS",
+      phrases: {
+        "CADENA DE SEÑAL": "CADEIA DE SINAL",
+        "ESCENAS": "CENAS",
+        "NOMBRE": "NOME",
+        "Capturas e IRs": "Capturas e IRs",
+        "Solo NAM A2 Lite": "Apenas NAM A2 Lite",
+        "Buscar": "Buscar",
+        "Ajustes Globales": "Ajustes Globais",
+        "Librería Offline": "Biblioteca Offline",
+      },
     },
+  };
+  const _setBtnLabel = (id, text) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const svg = el.querySelector("svg");
+    if (svg) {
+      el.innerHTML = "";
+      el.appendChild(svg);
+      el.appendChild(document.createTextNode(" " + text));
+    } else {
+      el.textContent = text;
+    }
   };
   const applyPcLang = (lang) => {
     const code = PC_I18N[lang] ? lang : "es";
     const t = PC_I18N[code];
+    window.__PC_LANG__ = code;
     document.documentElement.lang = code;
     try { localStorage.setItem(LANG_KEY, code); } catch (_) {}
     document.querySelectorAll("#pcLangRow .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === code));
@@ -3677,6 +3805,62 @@ function startStopRemoteSyncLoop(active) {
     const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     setTxt("pcLangLbl", t.langLbl);
     setTxt("btnTapTempo", t.tap);
+    _setBtnLabel("btnSavePreset", t.saveGp);
+    _setBtnLabel("btnCopyBlock", t.copy);
+    _setBtnLabel("btnPasteBlock", t.paste);
+    _setBtnLabel("btnToggleGearInfo", t.gearInfo + (state.prefs.showGearInfo ? " ▴" : " ▾"));
+    const reconBtn = document.getElementById("btnReconnect");
+    if (reconBtn) reconBtn.textContent = state.device?.connected ? t.reconnect : t.connect;
+
+    // Editor eyebrows & Gear Info labels
+    const scenesEy = document.querySelector(".scenes-left .eyebrow");
+    if (scenesEy) scenesEy.textContent = t.scenesLbl;
+    const chainEy = document.querySelector('[data-panel="chain"] .eyebrow');
+    if (chainEy) chainEy.textContent = t.chainLbl;
+    const nameLbl = document.querySelector('label[for="presetNameInput"], .preset-field-name .eyebrow, .preset-field-name label');
+    if (nameLbl) nameLbl.textContent = t.nameLbl;
+    const giHead = document.querySelector("#gearInfoCard .gear-info-title-row .eyebrow");
+    if (giHead) giHead.textContent = t.gearTitle;
+    const giLbls = document.querySelectorAll("#gearInfoCard .gear-info-label");
+    if (giLbls[0]) giLbls[0].textContent = t.toneLbl;
+    if (giLbls[1]) giLbls[1].textContent = t.usageLbl;
+    if (giLbls[2]) giLbls[2].textContent = t.tipLbl;
+
+    // Appearance modal
+    const apModal = document.querySelector("#appearanceModal .appear-modal");
+    if (apModal) {
+      const h2 = apModal.querySelector(".appear-head h2");
+      const sub = apModal.querySelector(".appear-head .subtitle");
+      if (h2) h2.textContent = t.appearTitle;
+      if (sub) sub.textContent = t.appearSub;
+      setTxt("btnResetAppearance", t.resetBtn);
+      const secEy = apModal.querySelectorAll(".appear-section > .appear-sec-head .eyebrow, .appear-section > .eyebrow");
+      if (secEy[0]) secEy[0].textContent = t.themeLbl;
+      const badge = apModal.querySelector(".appear-sec-badge");
+      if (badge) badge.textContent = t.themeBadge;
+      const pedalEy = apModal.querySelector("#pedalStyleRow")?.previousElementSibling;
+      if (pedalEy) pedalEy.textContent = t.pedalLbl;
+      const knobEy = apModal.querySelector("#knobStyleRow")?.previousElementSibling;
+      if (knobEy) knobEy.textContent = t.knobLbl;
+      const kLed = apModal.querySelector('#knobStyleRow [data-knob="glyph"] span');
+      const kHw = apModal.querySelector('#knobStyleRow [data-knob="hw"] span');
+      const kCl = apModal.querySelector('#knobStyleRow [data-knob="classic"] span');
+      if (kLed) kLed.textContent = t.kLed;
+      if (kHw) kHw.textContent = t.kHw;
+      if (kCl) kCl.textContent = t.kClassic;
+    }
+
+    // Generic phrase sweep for eyebrows & section titles across Global / NAM / Library
+    const reverseMap = {};
+    Object.values(PC_I18N).forEach((dict) => {
+      Object.entries(dict.phrases).forEach(([k, val]) => { reverseMap[val] = k; });
+    });
+    document.querySelectorAll(".eyebrow, .mode-pill, .tab-sub-btn, h2, h3").forEach((el) => {
+      if (el.children.length > 0) return;
+      const raw = (el.textContent || "").trim();
+      const canon = reverseMap[raw];
+      if (canon && t.phrases[canon]) el.textContent = t.phrases[canon];
+    });
   };
   applyPcLang(localStorage.getItem(LANG_KEY) || "es");
   document.querySelectorAll("#pcLangRow .seg-btn").forEach((b) => b.addEventListener("click", () => applyPcLang(b.dataset.lang)));
@@ -4361,10 +4545,7 @@ function wireEvents() {
   $("btnCloseAppearance").addEventListener("click", () => $("appearanceModal").classList.add("hidden"));
   $("btnResetAppearance").addEventListener("click", () => {
     state.prefs = { ...DEFAULT_PREFS, panelOrder: [...DEFAULT_PANEL_ORDER], fsColors: [...DEFAULT_PREFS.fsColors] };
-    document.body.classList.remove("glass-mode");
-    try { localStorage.setItem("gp200_glass_mode_v1", "0"); } catch (_) {}
-    const gBtn = document.getElementById("btnPcGlassMode");
-    if (gBtn) { gBtn.textContent = "OFF"; gBtn.classList.remove("btn-primary"); }
+    document.body.classList.add("glass-mode");
     applyPrefs(true);
     renderAppearanceStudio();
     toast("Apariencia restablecida a fábrica", "ok");

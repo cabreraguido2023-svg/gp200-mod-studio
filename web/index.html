@@ -1047,40 +1047,41 @@
 
   <!-- MODAL: APPEARANCE & UI CUSTOMIZER STUDIO -->
   <div class="modal-backdrop hidden" id="appearanceModal">
-    <div class="modal glass-card" style="max-width:640px;">
-      <div class="card-head">
-        <div>
-          <span class="eyebrow">PERSONALIZACIÓN UNIFICADA</span>
-          <h2>Temas, Pedales y Perillas</h2>
+    <div class="modal glass-card appear-modal">
+      <div class="appear-head">
+        <div class="appear-head-left">
+          <div class="appear-head-ico" aria-hidden="true">
+            <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="15" cy="14" r="1"/></svg>
+          </div>
+          <div>
+            <h2>Personalización</h2>
+            <div class="subtitle">Elegí tema, idioma, pedales y perillas — todo se aplica en vivo.</div>
+          </div>
         </div>
         <div class="row-gap">
-          <button class="btn btn-ghost btn-sm" id="btnResetAppearance">↺ Restablecer</button>
-          <button class="btn btn-ghost btn-sm" id="btnCloseAppearance">✕</button>
+          <button class="btn btn-ghost btn-sm" id="btnResetAppearance" title="Volver a los valores por defecto">↺ Restablecer</button>
+          <button class="btn btn-ghost btn-sm" id="btnCloseAppearance" aria-label="Cerrar">✕</button>
         </div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:12px;">
-        <div class="appear-section">
-          <span class="eyebrow">1. TEMA VISUAL (20 ESTILOS)</span>
-          <div class="theme-cards-grid" id="themeCardsGrid"></div>
+      <div class="appear-section">
+        <div class="appear-sec-head">
+          <span class="eyebrow">TEMA VISUAL</span>
+          <span class="appear-sec-badge">20 ESTILOS · GLASS</span>
         </div>
+        <div class="theme-cards-grid" id="themeCardsGrid"></div>
+      </div>
 
+      <div class="appear-grid-2">
         <div class="appear-section">
-          <span class="eyebrow" id="pcLangLbl">IDIOMA / LANGUAGE / IDIOMA</span>
+          <span class="eyebrow" id="pcLangLbl">IDIOMA</span>
           <div class="seg-row" id="pcLangRow">
             <button type="button" class="seg-btn active" data-lang="es">Español</button>
             <button type="button" class="seg-btn" data-lang="en">English</button>
             <button type="button" class="seg-btn" data-lang="pt">Português</button>
           </div>
-        </div>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--s2);">
-          <span style="font-size:13px;font-weight:700;">✨ Estilo Glass atmosférico</span>
-          <button type="button" class="btn btn-sm" id="btnPcGlassMode">OFF</button>
-        </div>
-
-        <div class="appear-section">
-          <span class="eyebrow">2. ESTILO DE PEDALES EN LA CADENA</span>
+          <span class="eyebrow" style="margin-top:6px;">ESTILO DE PEDALES</span>
           <div class="seg-row" id="pedalStyleRow">
             <button type="button" class="seg-btn" data-pedal="realistic">Stompbox 3D</button>
             <button type="button" class="seg-btn" data-pedal="gp200-hw">GP-200 Stock</button>
@@ -1088,11 +1089,32 @@
         </div>
 
         <div class="appear-section">
-          <span class="eyebrow">3. ESTILO DE PERILLAS</span>
-          <div class="seg-row" id="knobStyleRow">
-            <button type="button" class="seg-btn" data-knob="glyph">Anillo LED</button>
-            <button type="button" class="seg-btn" data-knob="hw">Hardware</button>
-            <button type="button" class="seg-btn" data-knob="classic">Clásico</button>
+          <span class="eyebrow">ESTILO DE PERILLAS (KNOBS)</span>
+          <div class="appear-knob-grid" id="knobStyleRow">
+            <button type="button" class="appear-knob-opt seg-btn" data-knob="glyph">
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <circle cx="9" cy="25" r="2" fill="currentColor"/><circle cx="7" cy="18" r="2" fill="currentColor"/><circle cx="10" cy="11" r="2" fill="currentColor"/><circle cx="18" cy="8" r="2" fill="currentColor"/><circle cx="26" cy="11" r="2" fill="currentColor"/><circle cx="29" cy="18" r="1.7" fill="currentColor" opacity="0.3"/><circle cx="27" cy="25" r="1.7" fill="currentColor" opacity="0.3"/>
+                <text x="18" y="22" text-anchor="middle" font-size="8.5" font-weight="800" fill="currentColor">64</text>
+              </svg>
+              <span>Anillo LED</span>
+            </button>
+            <button type="button" class="appear-knob-opt seg-btn" data-knob="hw">
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <path d="M9 26 A12 12 0 1 1 27 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity="0.28"/>
+                <path d="M9 26 A12 12 0 1 1 26 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="18" cy="18" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <line x1="18" y1="18" x2="22.5" y2="13.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+              <span>Hardware</span>
+            </button>
+            <button type="button" class="appear-knob-opt seg-btn" data-knob="classic">
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <circle cx="18" cy="18" r="10.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                <circle cx="18" cy="18" r="7" fill="none" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+                <line x1="18" y1="14" x2="18" y2="8.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" transform="rotate(35 18 18)"/>
+              </svg>
+              <span>Clásico</span>
+            </button>
           </div>
         </div>
       </div>
