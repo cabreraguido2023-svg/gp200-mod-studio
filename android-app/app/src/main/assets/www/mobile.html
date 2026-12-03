@@ -3001,18 +3001,22 @@
     }
     (function initOwnerChannelUnlock() {
       let taps = 0, lastTap = 0;
-      const target = document.querySelector(".brand-title, .top-title, #mOtaVerLabel") || document.querySelector("header");
+      const target = document.querySelector(".hdr-brand");
       if (!target) return;
+      target.style.cursor = "pointer";
       target.addEventListener("click", () => {
         const now = Date.now();
-        taps = (now - lastTap < 1200) ? taps + 1 : 1;
+        taps = (now - lastTap < 1500) ? taps + 1 : 1;
         lastTap = now;
-        if (taps >= 5) {
+        if (taps === 5) toast("Faltan 2 toques para Modo Desarrollador...");
+        else if (taps === 6) toast("Falta 1 toque para Modo Desarrollador...");
+        else if (taps >= 7) {
           taps = 0;
           const next = getOtaChannel() === "dev" ? "main" : "dev";
           try { localStorage.setItem(OTA_CHAN_KEY, next); } catch (_) {}
-          toast(next === "dev" ? "⚡ Modo Creador activado (Canal DEV)" : "✓ Vuelto a Canal Estable (MAIN)");
-          if (next === "dev") setTimeout(() => checkSilentCloudOta(), 600);
+          haptic();
+          toast(next === "dev" ? "⚡ Modo Desarrollador activado (Canal DEV)" : "✓ Modo Desarrollador desactivado (Canal Estable)");
+          if (next === "dev") setTimeout(() => checkSilentCloudOta(), 500);
         }
       });
     })();
