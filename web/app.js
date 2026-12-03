@@ -3465,6 +3465,24 @@ function startStopRemoteSyncLoop(active) {
     }
   }, 400);
 }
+// Atmospheric Glass Mode (synced with Live Stage personalization)
+(function initPcGlassMode() {
+  const KEY = "gp200_glass_mode_v1";
+  const apply = (on) => {
+    document.body.classList.toggle("glass-mode", !!on);
+    const btn = document.getElementById("btnPcGlassMode");
+    if (btn) {
+      btn.textContent = on ? "✨ ON" : "OFF";
+      btn.classList.toggle("btn-primary", !!on);
+    }
+    try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (_) {}
+  };
+  apply(localStorage.getItem(KEY) === "1");
+  document.getElementById("btnPcGlassMode")?.addEventListener("click", () => {
+    apply(!document.body.classList.contains("glass-mode"));
+  });
+})();
+
 startStopRemoteSyncLoop(true);
 
 /* ==================== LIBRARY & FIRMWARE ==================== */

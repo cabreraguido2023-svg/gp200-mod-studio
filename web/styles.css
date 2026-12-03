@@ -1915,6 +1915,26 @@ body[data-theme="boutique-cream"] .block-tile { background: #f8f3e8; }
 body[data-theme="boutique-cream"] .block-tile.selected { background: #ffffff; }
 body[data-theme="boutique-cream"] .modal-backdrop { background: rgba(241, 234, 220, 0.78); }
 
+/* ==================== ATMOSPHERIC GLASS MODE (MATCHING LIVE STAGE) ==================== */
+body.glass-mode {
+  background:
+    radial-gradient(circle at 12% 6%, color-mix(in srgb, var(--accent, var(--red)) 22%, transparent) 0%, transparent 44%),
+    radial-gradient(circle at 88% 22%, color-mix(in srgb, var(--red) 16%, transparent) 0%, transparent 46%),
+    radial-gradient(circle at 50% 96%, color-mix(in srgb, var(--accent, var(--red)) 15%, transparent) 0%, transparent 48%),
+    var(--bg) !important;
+}
+body.glass-mode .glass-card,
+body.glass-mode .card,
+body.glass-mode .topbar,
+body.glass-mode .knob-cell,
+body.glass-mode .pedal-showcase {
+  background: color-mix(in srgb, var(--s1) 66%, transparent) !important;
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
 /* ==================== DYNAMIC CUSTOMIZATION OVERRIDES ==================== */
 body[data-radius="sharp"] { --r-card: 8px; --r-inner: 6px; --r-pill: 6px; }
 body[data-radius="medium"] { --r-card: 16px; --r-inner: 11px; --r-pill: 12px; }
