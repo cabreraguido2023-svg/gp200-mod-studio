@@ -4494,19 +4494,37 @@
           card.className = "off-item";
           card.innerHTML = `
             <div class="off-item-top">
-              <div>
+              <div style="min-width:0;flex:1;">
                 <div class="off-item-name">${esc(t.title || t.name || "Tone")}</div>
                 <div class="off-item-meta">${esc(t.gear || "NAM")} · ${esc(t.user?.username || t.creator || "")} · ${t.models_count || t.modelsCount || ""} modelos</div>
+                ${t.description ? `<div class="hint t3k-desc" style="margin-top:4px;font-size:11px;line-height:1.35;">${esc(t.description)}</div>` : ""}
               </div>
-              <button type="button" class="btn btn-primary btn-sm">Ver NAM</button>
+              <button type="button" class="btn btn-primary btn-sm">Ver</button>
             </div>
           `;
+          const dEl = card.querySelector(".t3k-desc");
+          if (dEl && t.description) autoTranslateMobileT3k(dEl, t.description);
           card.querySelector("button").addEventListener("click", () => openT3kToneModels(t));
           list.appendChild(card);
         });
       } catch (err) {
         list.innerHTML = `<div class="card hint">Error TONE3000: ${esc(err.message)}</div>`;
       }
+    }
+
+    const _mT3kTransCache = new Map();
+    async function autoTranslateMobileT3k(el, text) {
+      const lang = (localStorage.getItem("gp200_lang_v1") || "es").toLowerCase();
+      if (!el || !text || lang === "en") return;
+      const key = `${lang}:${text}`;
+      if (_mT3kTransCache.has(key)) { el.textContent = _mT3kTransCache.get(key); return; }
+      try {
+        const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(lang)}&dt=t&q=${encodeURIComponent(text)}`);
+        if (!r.ok) return;
+        const data = await r.json();
+        const tr = Array.isArray(data?.[0]) ? data[0].map((p) => p?.[0] || "").join("") : "";
+        if (tr && tr.trim()) { _mT3kTransCache.set(key, tr.trim()); el.textContent = tr.trim(); }
+      } catch (_) {}
     }
 
     async function openT3kToneModels(tone) {
