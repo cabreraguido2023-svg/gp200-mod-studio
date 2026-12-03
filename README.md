@@ -40,9 +40,9 @@ curl -fsSL https://raw.githubusercontent.com/livestage-labs/gp200-mod-studio/mai
 O descargá y ejecutá [installers/install_linux.sh](installers/install_linux.sh). Crea el acceso directo **Live Studio** en tu menú de aplicaciones y el comando `live-studio`.
 
 ### Windows 10 / 11
-1. Descargá [installers/install_windows.bat](installers/install_windows.bat) (o desde [livestage-labs.github.io](https://livestage-labs.github.io/)).
-2. Hacé doble clic: instala Live Studio en `%LOCALAPPDATA%\LiveStudio` y crea el acceso directo **Live Studio** en tu Escritorio.
-3. Requiere Python 3 (sin instalar paquetes adicionales; usa `winmm.dll` nativo de Windows).
+1. Descargá **`Live-Studio-Windows-Setup.exe`** desde **[livestage-labs.github.io](https://livestage-labs.github.io/)**.
+2. Ejecutá el instalador: instala Live Studio (autocontenido, **no requiere instalar Python ni drivers**), crea acceso directo en el Escritorio y Menú Inicio, e incluye desinstalador oficial en Windows.
+3. Usa `winmm.dll` nativo de Windows para detectar automáticamente tu Valeton GP-200 por USB.
 
 ### Android
 Descargá `Live-Studio-Android.apk` desde el portal oficial **[livestage-labs.github.io](https://livestage-labs.github.io/)**.
