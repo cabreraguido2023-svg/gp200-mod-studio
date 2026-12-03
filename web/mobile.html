@@ -1454,6 +1454,7 @@
             <button class="sc-btn" data-sc="1">B</button>
             <button class="sc-btn" data-sc="2">C</button>
             <button class="sc-btn" data-sc="3">D</button>
+            <button type="button" class="sc-btn" id="mStudioTapBtn" title="Tap Tempo" style="border-color:var(--accent);color:var(--fg);font-weight:800;min-width:68px;">TAP <span id="mStudioTapBpm">120</span></button>
           </div>
         </div>
 
@@ -2167,8 +2168,15 @@
         <button class="btn btn-sm" id="mCloseStyle">✕</button>
       </div>
 
-      <span class="eyebrow">1. TEMA VISUAL (12 ESTILOS)</span>
+      <span class="eyebrow" id="mThemeLbl">1. TEMA VISUAL (20 ESTILOS)</span>
       <div class="theme-grid" id="mThemeGrid"></div>
+
+      <span class="eyebrow" id="mLangLbl">IDIOMA / LANGUAGE / IDIOMA</span>
+      <div class="row" id="mLangRow" style="gap:6px;">
+        <button type="button" class="btn btn-sm btn-primary" data-lang="es" style="flex:1;">Español</button>
+        <button type="button" class="btn btn-sm" data-lang="en" style="flex:1;">English</button>
+        <button type="button" class="btn btn-sm" data-lang="pt" style="flex:1;">Português</button>
+      </div>
 
       <div class="row" style="justify-content:space-between;padding:8px 11px;border-radius:13px;background:var(--bg);border:1px solid var(--s2);">
         <span style="font-size:12.5px;font-weight:700;">🌙 Modo oscuro</span>
@@ -3921,7 +3929,11 @@
         if (!ef) return null;
         const sel = M.selMod === modIdx;
         const card = document.createElement("div");
+        const skinGlow = (window.PedalArt && typeof window.PedalArt.skinColor === "function")
+          ? window.PedalArt.skinColor(ef)
+          : (FAM_COLORS[ef.familyName] || "#ef4444");
         card.className = `mblock fam-${ef.familyName} ${ef.enabled ? "on" : "off"}${sel ? " selected" : ""}`;
+        card.style.setProperty("--mc", skinGlow);
         card.dataset.modIdx = String(modIdx);
         card.dataset.chainPos = String(chainPos);
         card.innerHTML = `
@@ -3950,7 +3962,7 @@
           const startX = e.clientX;
           const startY = e.clientY;
           const rect = card.getBoundingClientRect();
-          const accentCol = FAM_COLORS[ef.familyName] || "#ef4444";
+          const accentCol = skinGlow;
 
           let active = false;
           let holdTimer = 0;
@@ -4134,9 +4146,12 @@
       if (!ef) return;
       hydrateEffect(ef);
 
+      const skinGlow = (window.PedalArt && typeof window.PedalArt.skinColor === "function")
+        ? window.PedalArt.skinColor(ef)
+        : (FAM_COLORS[ef.familyName] || "var(--accent)");
       const accent = (M.prefs.theme === "glyph-dark" || M.prefs.theme === "glyph-light")
         ? "var(--fg)"
-        : (FAM_COLORS[ef.familyName] || "var(--accent)");
+        : skinGlow;
       $("mKnobDeck").style.setProperty("--deck-accent", accent);
       $("mDeckBypass").textContent = ef.enabled ? "● ON" : "○ OFF";
       $("mDeckBypass").className = "deck-bypass" + (ef.enabled ? " on" : "");
@@ -4149,12 +4164,14 @@
 
       const fam = M.cat.families.find((f) => f.id === ef.family);
       const aSel = $("mAlgoSel");
-      const famKey = String(ef.family);
-      if (aSel.dataset.famKey !== famKey) {
-        aSel.innerHTML = (fam?.algorithms || []).map((a) => `<option value="${a.ordinal}">${esc(a.name)}</option>`).join("");
-        aSel.dataset.famKey = famKey;
+      const algos = fam?.algorithms || [];
+      const algoSig = `${ef.family}:${algos.map((a) => a.name).join("|")}`;
+      if (aSel.dataset.algoSig !== algoSig) {
+        aSel.innerHTML = algos.map((a) => `<option value="${a.ordinal}">${esc(a.name)}</option>`).join("");
+        aSel.dataset.algoSig = algoSig;
       }
       if (aSel.value !== String(ef.ordinal)) aSel.value = String(ef.ordinal);
+      if ($("mStudioTapBpm") && p.tempo) $("mStudioTapBpm").textContent = Math.round(p.tempo);
 
       const mainEl = document.querySelector(".main");
       const savedScroll = mainEl ? mainEl.scrollTop : 0;
@@ -5285,18 +5302,54 @@
     $("mBtnT3kWeb").addEventListener("click", () => openExternal("https://www.tone3000.com/search?architecture=2&sizes=lite"));
 
     /* IO / TAP / SAVE */
-    $("mTapBtn").addEventListener("click", async () => {
+    async function handleMobileTapTempo() {
       haptic();
+      const sBtn = $("mStudioTapBtn");
+      if (sBtn) { sBtn.classList.add("active"); clearTimeout(sBtn._fl); sBtn._fl = setTimeout(() => sBtn.classList.remove("active"), 150); }
       const now = performance.now();
       if (M.taps.length && now - M.taps[M.taps.length - 1] > 2000) M.taps = [];
       M.taps.push(now); if (M.taps.length > 5) M.taps.shift();
       if (M.taps.length < 2) return;
       let sum = 0; for (let i = 1; i < M.taps.length; i++) sum += M.taps[i] - M.taps[i - 1];
       const bpm = Math.max(40, Math.min(250, Math.round(60000 / (sum / (M.taps.length - 1)))));
-      $("mBpmVal").textContent = bpm;
+      if ($("mBpmVal")) $("mBpmVal").textContent = bpm;
+      if ($("mStudioTapBpm")) $("mStudioTapBpm").textContent = bpm;
       if (isOffline()) { if (M.offPreset) { M.offPreset.tempo = bpm; M.offDirty = true; } return; }
       try { M.dev = await api("/api/preset/general", { method: "POST", body: { tempo: bpm } }); } catch (e) { toast(e.message, true); }
-    });
+    }
+    $("mTapBtn")?.addEventListener("click", handleMobileTapTempo);
+    $("mStudioTapBtn")?.addEventListener("click", handleMobileTapTempo);
+
+    /* 3-Language i18n (Español / English / Português) */
+    (function initMobileI18n() {
+      const LKEY = "gp200_lang_v1";
+      const DICT = {
+        es: { studio: "Studio", t3k: "TONE3000", global: "Global", offline: "Offline", themes: "1. TEMA VISUAL (20 ESTILOS)", lang: "IDIOMA (ES / EN / PT)", pstyle: "2. ESTILO DE PEDALES EN LA CADENA", kstyle: "3. ESTILO DE PERILLAS" },
+        en: { studio: "Studio", t3k: "TONE3000", global: "Global", offline: "Offline", themes: "1. VISUAL THEME (20 STYLES)", lang: "LANGUAGE (ES / EN / PT)", pstyle: "2. PEDAL CHAIN STYLE", kstyle: "3. KNOB STYLE" },
+        pt: { studio: "Estúdio", t3k: "TONE3000", global: "Global", offline: "Offline", themes: "1. TEMA VISUAL (20 ESTILOS)", lang: "IDIOMA (ES / EN / PT)", pstyle: "2. ESTILO DOS PEDAIS NA CADEIA", kstyle: "3. ESTILO DOS KNOBS" },
+      };
+      const applyLang = (code) => {
+        const c = DICT[code] ? code : "es";
+        const d = DICT[c];
+        document.documentElement.lang = c;
+        try { localStorage.setItem(LKEY, c); } catch (_) {}
+        document.querySelectorAll("#mLangRow button[data-lang]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.lang === c));
+        if ($("mThemeLbl")) $("mThemeLbl").textContent = d.themes;
+        if ($("mLangLbl")) $("mLangLbl").textContent = d.lang;
+        if ($("mPedalStyleLbl")) $("mPedalStyleLbl").textContent = d.pstyle;
+        if ($("mKnobStyleLbl")) $("mKnobStyleLbl").textContent = d.kstyle;
+        document.querySelectorAll(".bnav-btn[data-tab], .os-bnav-btn[data-tab]").forEach((b) => {
+          const sp = b.querySelector("span:last-child");
+          if (!sp) return;
+          if (b.dataset.tab === "studio") sp.textContent = d.studio;
+          else if (b.dataset.tab === "tone3000") sp.textContent = d.t3k;
+          else if (b.dataset.tab === "global") sp.textContent = d.global;
+          else if (b.dataset.tab === "offline") sp.textContent = d.offline;
+        });
+      };
+      applyLang(localStorage.getItem(LKEY) || "es");
+      document.querySelectorAll("#mLangRow button[data-lang]").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+    })();
     $("mSaveBtn").addEventListener("click", async () => {
       if (isOffline()) { saveCurrentOfflinePreset(true); return; }
       const p = M.dev?.preset; if (!p) return;

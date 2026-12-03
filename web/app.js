@@ -3446,6 +3446,46 @@ function startStopRemoteSyncLoop(active) {
   document.getElementById("btnPcGlassMode")?.addEventListener("click", () => applyGlass(!document.body.classList.contains("glass-mode")));
   document.getElementById("btnPcDarkMode")?.addEventListener("click", () => applyDark(document.body.dataset.theme === "glyph-light"));
 
+  // 3-Language i18n (Español / English / Português)
+  const LANG_KEY = "gp200_lang_v1";
+  const PC_I18N = {
+    es: {
+      editor: "Editor", global: "Global", nam: "NAM", library: "Librería", firmware: "FW",
+      save: "Guardar", export: "Exportar", import: "Importar", appearance: "Apariencia",
+      copy: "Copiar", paste: "Pegar", tap: "TAP", chain: "CADENA DE SEÑAL",
+      langLbl: "IDIOMA (ES / EN / PT)",
+    },
+    en: {
+      editor: "Editor", global: "Global", nam: "NAM", library: "Library", firmware: "FW",
+      save: "Save", export: "Export", import: "Import", appearance: "Appearance",
+      copy: "Copy", paste: "Paste", tap: "TAP", chain: "SIGNAL CHAIN",
+      langLbl: "LANGUAGE (ES / EN / PT)",
+    },
+    pt: {
+      editor: "Editor", global: "Global", nam: "NAM", library: "Biblioteca", firmware: "FW",
+      save: "Salvar", export: "Exportar", import: "Importar", appearance: "Aparência",
+      copy: "Copiar", paste: "Colar", tap: "TAP", chain: "CADEIA DE SINAL",
+      langLbl: "IDIOMA (ES / EN / PT)",
+    },
+  };
+  const applyPcLang = (lang) => {
+    const code = PC_I18N[lang] ? lang : "es";
+    const t = PC_I18N[code];
+    document.documentElement.lang = code;
+    try { localStorage.setItem(LANG_KEY, code); } catch (_) {}
+    document.querySelectorAll("#pcLangRow .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === code));
+    const mapTab = { editor: t.editor, global: t.global, nam: t.nam, library: t.library, firmware: t.firmware };
+    document.querySelectorAll(".topbar .tab[data-tab]").forEach((btn) => {
+      const sp = btn.querySelector("span");
+      if (sp && mapTab[btn.dataset.tab]) sp.textContent = mapTab[btn.dataset.tab];
+    });
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt("pcLangLbl", t.langLbl);
+    setTxt("btnTapTempo", t.tap);
+  };
+  applyPcLang(localStorage.getItem(LANG_KEY) || "es");
+  document.querySelectorAll("#pcLangRow .seg-btn").forEach((b) => b.addEventListener("click", () => applyPcLang(b.dataset.lang)));
+
   // Keep physical GP-200 hardware auto-sync active by default all the time
   if (!state.autoSyncTimer) {
     state.autoSync = true;
@@ -4332,6 +4372,11 @@ function wireEvents() {
     if (!document.querySelector("#tab-editor.active")) return;
 
     if (e.code === "Space") {
+      e.preventDefault();
+      triggerTapTempo();
+      const tb = $("btnTapTempo");
+      if (tb) { tb.classList.add("btn-primary"); clearTimeout(tb._fl); tb._fl = setTimeout(() => tb.classList.remove("btn-primary"), 160); }
+    } else if (e.key.toLowerCase() === "b") {
       e.preventDefault();
       toggleSelectedBypass();
     } else if (e.key.toLowerCase() === "t") {

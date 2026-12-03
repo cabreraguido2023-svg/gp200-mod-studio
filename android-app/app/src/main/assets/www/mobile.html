@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Live Studio</title>
   <link rel="manifest" href="/manifest.json">
-  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <style>
     /* LIVE STAGE ATMOSPHERIC GLASS MODE */
     body.glass-mode .app {
@@ -955,6 +955,87 @@
     }
 
     /* CHROMATIC PRECISION TUNER OVERLAY */
+    /* 8 EXTRA LIVE STAGE THEMES (20 TOTAL) + TACTILE GLOBAL CUBES + FINGER-FRIENDLY UI */
+    body[data-theme="bosque-profundo"] { --bg: #08120e; --s1: #0e1d17; --s2: #152b22; --s3: #1f3d31; --accent: #34d399; }
+    body[data-theme="atardecer-coral"] { --bg: #160c0e; --s1: #221316; --s2: #311c20; --s3: #47282e; --accent: #fb7185; }
+    body[data-theme="medianoche-oro"]  { --bg: #0c0c10; --s1: #15151c; --s2: #20202b; --s3: #303040; --accent: #facc15; }
+    body[data-theme="menta-electrica"] { --bg: #071314; --s1: #0d1f21; --s2: #142e31; --s3: #1f4449; --accent: #2dd4bf; }
+    body[data-theme="rubi-nocturno"]   { --bg: #14080c; --s1: #210e14; --s2: #30151d; --s3: #47202b; --accent: #f43f5e; }
+    body[data-theme="oceano-abismo"]   { --bg: #070e18; --s1: #0d1828; --s2: #14243b; --s3: #1e3556; --accent: #38bdf8; }
+    body[data-theme="lavanda-suave"]   { --bg: #110d1a; --s1: #1a1428; --s2: #261d3a; --s3: #372a54; --accent: #c084fc; }
+    body[data-theme="grafito-puro"]    { --bg: #0b0c0e; --s1: #14161a; --s2: #1f2228; --s3: #2e323b; --accent: #94a3b8; }
+
+    .btn, .conn-tab, .icon-btn, select { min-height: 42px; }
+    .m-toggle-cubes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .m-toggle-cube {
+      appearance: none;
+      border: 1px solid var(--s3);
+      background: var(--s1);
+      color: var(--fg);
+      border-radius: 14px;
+      padding: 14px 12px;
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform .12s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .m-toggle-cube:active { transform: scale(0.96); }
+    .m-toggle-cube.is-on {
+      border-color: var(--accent, var(--red));
+      background: color-mix(in srgb, var(--accent, var(--red)) 14%, var(--s1));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--accent, var(--red)) 22%, transparent);
+    }
+    .m-toggle-cube .mtc-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .m-toggle-cube .mtc-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--s3);
+      flex-shrink: 0;
+    }
+    .m-toggle-cube.is-on .mtc-dot {
+      background: var(--accent, var(--red));
+      box-shadow: 0 0 8px var(--accent, var(--red));
+    }
+    .m-toggle-cube .mtc-val {
+      font-family: ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--s2);
+      color: var(--grey);
+    }
+    .m-toggle-cube.is-on .mtc-val {
+      background: var(--accent, var(--red));
+      color: #ffffff;
+    }
+    .m-toggle-cube .mtc-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--fg);
+    }
+
     .tuner-overlay {
       position: fixed; inset: 0; z-index: 98; background: var(--bg); color: var(--fg);
       display: flex; flex-direction: column;
@@ -1328,7 +1409,7 @@
   <div class="app">
     <header class="hdr">
       <div class="hdr-brand">
-        <img src="icon.svg" alt="Live Studio" id="mLogoImg">
+        <img src="/icon.svg" alt="Live Studio" id="mLogoImg">
         <span>LIVE STUDIO</span>
       </div>
       <div class="hdr-right">
@@ -1336,7 +1417,7 @@
           <span class="dot"></span>
           <span id="mConnText">OFFLINE</span>
         </button>
-        <button type="button" class="icon-btn" id="mBtnTuner" title="Afinador Cromático de Precisión"><svg class="m-ico" viewBox="0 0 24 24"><path d="M9 3v7a3 3 0 0 0 6 0V3"/><line x1="12" y1="13" x2="12" y2="21"/><line x1="9.5" y1="21" x2="14.5" y2="21"/></svg></button>
+        <button type="button" class="icon-btn hidden" id="mBtnTuner" style="display:none !important;" aria-hidden="true"></button>
         <button type="button" class="icon-btn" id="mBtnStyle" title="Temas, Pedales y Perillas"><svg class="m-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="15" cy="14" r="1"/></svg></button>
         <span class="dsp-pill" id="mDsp">DSP —</span>
       </div>
@@ -1373,6 +1454,7 @@
             <button class="sc-btn" data-sc="1">B</button>
             <button class="sc-btn" data-sc="2">C</button>
             <button class="sc-btn" data-sc="3">D</button>
+            <button type="button" class="sc-btn" id="mStudioTapBtn" title="Tap Tempo" style="border-color:var(--accent);color:var(--fg);font-weight:800;min-width:68px;">TAP <span id="mStudioTapBpm">120</span></button>
           </div>
         </div>
 
@@ -2086,8 +2168,15 @@
         <button class="btn btn-sm" id="mCloseStyle">✕</button>
       </div>
 
-      <span class="eyebrow">1. TEMA VISUAL (12 ESTILOS)</span>
+      <span class="eyebrow" id="mThemeLbl">1. TEMA VISUAL (20 ESTILOS)</span>
       <div class="theme-grid" id="mThemeGrid"></div>
+
+      <span class="eyebrow" id="mLangLbl">IDIOMA / LANGUAGE / IDIOMA</span>
+      <div class="row" id="mLangRow" style="gap:6px;">
+        <button type="button" class="btn btn-sm btn-primary" data-lang="es" style="flex:1;">Español</button>
+        <button type="button" class="btn btn-sm" data-lang="en" style="flex:1;">English</button>
+        <button type="button" class="btn btn-sm" data-lang="pt" style="flex:1;">Português</button>
+      </div>
 
       <div class="row" style="justify-content:space-between;padding:8px 11px;border-radius:13px;background:var(--bg);border:1px solid var(--s2);">
         <span style="font-size:12.5px;font-weight:700;">🌙 Modo oscuro</span>
@@ -2100,16 +2189,8 @@
 
       <span class="eyebrow" id="mPedalStyleLbl">2. ESTILO DE PEDALES EN LA CADENA</span>
       <div class="row" id="mPedalStyleRow" style="flex-wrap:wrap;gap:6px;">
-        <button type="button" class="btn btn-sm" data-pstyle="gp200-hw">GP-200 HW</button>
-        <button type="button" class="btn btn-sm" data-pstyle="mono-dark">Glyph Dark</button>
-        <button type="button" class="btn btn-sm" data-pstyle="color-dark">Color Dark</button>
         <button type="button" class="btn btn-sm" data-pstyle="realistic">Stompbox 3D</button>
-        <button type="button" class="btn btn-sm" data-pstyle="rack-19">Rack 19"</button>
-        <button type="button" class="btn btn-sm" data-pstyle="neon-wire">Neón Wire</button>
-        <button type="button" class="btn btn-sm" data-pstyle="boutique-wood">Boutique</button>
-        <button type="button" class="btn btn-sm" data-pstyle="helix-flat">Helix Flat</button>
-        <button type="button" class="btn btn-sm" data-pstyle="blueprint">Blueprint</button>
-        <button type="button" class="btn btn-sm" data-pstyle="mono-light">Light</button>
+        <button type="button" class="btn btn-sm" data-pstyle="gp200-hw">GP-200 Stock</button>
       </div>
 
       <span class="eyebrow" id="mKnobStyleLbl">3. ESTILO DE PERILLAS</span>
@@ -2631,9 +2712,9 @@
 
   <!-- Baked-in catalog, unified pedal SVG art & smartChord/CifraClub Songbook engine -->
   <script src="catalog.js" onerror="void 0"></script>
-  <script src="pedal-art.js" onerror="void 0"></script>
-  <script src="songbook.js" onerror="void 0"></script>
-  <script src="cloud-sync.js" onerror="void 0"></script>
+  <script src="/pedal-art.js" onerror="void 0"></script>
+  <script src="/songbook.js" onerror="void 0"></script>
+  <script src="/cloud-sync.js" onerror="void 0"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const M_ICONS = {
@@ -2683,18 +2764,26 @@
     const IS_EMBEDDED_RIG = Boolean(window.__GP200_EMBEDDED_RIG__);
 
     const THEMES = [
+      { id: "nux-quicktone", name: "Consola Esmeralda", c: "#0e1116", dot: "#10b981" },
       { id: "studio-amber", name: "Fuego de Altar", c: "#100c08", dot: "#f59e0b" },
       { id: "glyph-dark", name: "Obsidiana Carmesí", c: "#111111", dot: "#d71921" },
       { id: "glyph-color", name: "Cobalto Nocturno", c: "#121212", dot: "#2563eb" },
       { id: "glyph-light", name: "Partitura Día", c: "#e9e9e9", dot: "#111111" },
       { id: "gp200-hw", name: "Escenario Polar", c: "#0b0d12", dot: "#38bdf8" },
       { id: "line6-helix", name: "Brasas del Vivo", c: "#111215", dot: "#f97316" },
-      { id: "nux-quicktone", name: "Consola Esmeralda", c: "#0e1116", dot: "#10b981" },
       { id: "neural-qc", name: "Horizonte Neón", c: "#0a0c10", dot: "#00d4ff" },
       { id: "boss-bts", name: "Acústica Índigo", c: "#131417", dot: "#3b82f6" },
       { id: "cyber-neon", name: "Atmósfera Violeta", c: "#070512", dot: "#ec4899" },
       { id: "nord-frost", name: "Bruma Nórdica", c: "#1d222b", dot: "#88c0d0" },
       { id: "boutique-cream", name: "Pergamino Vintage", c: "#ece5d8", dot: "#c2410c" },
+      { id: "bosque-profundo", name: "Bosque Profundo", c: "#08120e", dot: "#34d399" },
+      { id: "atardecer-coral", name: "Atardecer Coral", c: "#160c0e", dot: "#fb7185" },
+      { id: "medianoche-oro", name: "Medianoche Oro", c: "#0c0c10", dot: "#facc15" },
+      { id: "menta-electrica", name: "Menta Eléctrica", c: "#071314", dot: "#2dd4bf" },
+      { id: "rubi-nocturno", name: "Rubí Nocturno", c: "#14080c", dot: "#f43f5e" },
+      { id: "oceano-abismo", name: "Océano Abismo", c: "#070e18", dot: "#38bdf8" },
+      { id: "lavanda-suave", name: "Lavanda Suave", c: "#110d1a", dot: "#c084fc" },
+      { id: "grafito-puro", name: "Grafito Puro", c: "#0b0c0e", dot: "#94a3b8" },
     ];
 
     const FAM_COLORS = {
@@ -2850,6 +2939,27 @@
     const DEFAULT_CLOUD_OTA_REPO = IS_LIVE_STAGE_APP
       ? "livestage-labs/live-stage"
       : "livestage-labs/gp200-mod-studio";
+
+    // Automatic silent Cloud OTA update check (like Live Stage: zero taps required!)
+    async function checkSilentCloudOta() {
+      if (!HAS_ANDROID || M.otaBusy || M.prefs.autoUpdate === false) return;
+      try {
+        const verUrl = `https://raw.githubusercontent.com/${DEFAULT_CLOUD_OTA_REPO}/main/version.json?t=${Date.now()}`;
+        const resp = await fetch(verUrl, { cache: "no-store" });
+        if (!resp.ok) return;
+        const rv = await resp.json();
+        const lv = JSON.parse(window.GP200Android.getAppVersionInfo() || "{}");
+        const curUi = lv.uiHash || window.__BUNDLED_UI_HASH__ || "";
+        if (rv.uiHash && curUi && rv.uiHash !== curUi && M.otaFailedHash !== rv.uiHash) {
+          if (typeof window.GP200Android.otaDownloadCloudUi === "function") {
+            M.otaBusy = true;
+            window.GP200Android.otaDownloadCloudUi(DEFAULT_CLOUD_OTA_REPO, rv.uiHash);
+          }
+        }
+      } catch (_) {}
+    }
+    setTimeout(() => checkSilentCloudOta(), 3200);
+    setInterval(() => checkSilentCloudOta(), 600000);
 
     async function loadBundledWorshipPackIfEmpty() {
       try {
@@ -3394,37 +3504,77 @@
       await connectCurrentTransport(false);
     };
 
+    let _autoPcConnBusy = false;
     window.__onPcDiscovered = function (jsonStr) {
       try {
         const list = JSON.parse(jsonStr || "[]");
         const box = $("mDiscoveredList");
-        box.classList.remove("hidden");
-        box.innerHTML = "";
+        if (box) {
+          box.classList.remove("hidden");
+          box.innerHTML = "";
+        }
         if (!list.length) {
-          box.innerHTML = `<div class="hint">No se detectó PC automáticamente. Verificá que estés en el mismo Wi-Fi o ingresá la IP abajo.</div>`;
+          if (box) box.innerHTML = `<div class="hint">No se detectó PC automáticamente. Verificá que estés en el mismo Wi-Fi o Hotspot.</div>`;
           return;
         }
         list.forEach((pc) => {
           const ip = (pc.ips && pc.ips[0]) || pc.ip;
           const url = `http://${ip}:${pc.port || 18420}`;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "btn btn-ok";
-          btn.style.cssText = "width:100%;min-height:48px;border-radius:14px;justify-content:space-between;padding:0 14px;";
-          btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px;">${mIco("pc")} <strong>${esc(pc.name || "PC")}</strong></span><span style="font-family:monospace;font-size:12px;opacity:0.9;">${esc(ip)} · Conectar ›</span>`;
-          btn.addEventListener("click", async () => {
-            $("mPcUrlInput").value = url;
-            M.pcUrl = url;
-            localStorage.setItem(STORAGE.PC_URL, url);
-            M.transport = "wifi";
-            $("mConnStatus").style.color = "var(--grey)";
-            $("mConnStatus").textContent = `Conectando a ${ip}...`;
-            await connectCurrentTransport(false);
-          });
-          box.appendChild(btn);
+          if (box) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-ok";
+            btn.style.cssText = "width:100%;min-height:48px;border-radius:14px;justify-content:space-between;padding:0 14px;";
+            btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px;">${mIco("pc")} <strong>${esc(pc.name || "PC")}</strong></span><span style="font-family:monospace;font-size:12px;opacity:0.9;">${esc(ip)} · Conectar ›</span>`;
+            btn.addEventListener("click", async () => {
+              $("mPcUrlInput").value = url;
+              M.pcUrl = url;
+              localStorage.setItem(STORAGE.PC_URL, url);
+              M.transport = "wifi";
+              $("mConnStatus").style.color = "var(--grey)";
+              $("mConnStatus").textContent = `Conectando a ${ip}...`;
+              await connectCurrentTransport(false);
+            });
+            box.appendChild(btn);
+          }
         });
-      } catch (_) {}
+
+        // Auto-connect immediately to the first discovered Live Studio PC on Wi-Fi or Hotspot!
+        if (!isPcConnected() && !_autoPcConnBusy) {
+          const pc0 = list[0];
+          const ip0 = (pc0.ips && pc0.ips[0]) || pc0.ip;
+          if (ip0) {
+            _autoPcConnBusy = true;
+            const url0 = `http://${ip0}:${pc0.port || 18420}`;
+            if ($("mPcUrlInput")) $("mPcUrlInput").value = url0;
+            M.pcUrl = url0;
+            localStorage.setItem(STORAGE.PC_URL, url0);
+            if (pc0.pin && !M.pin) {
+              M.pin = String(pc0.pin);
+              localStorage.setItem(STORAGE.PIN, M.pin);
+              if ($("mPinInput")) $("mPinInput").value = M.pin;
+            }
+            M.transport = "wifi";
+            connectCurrentTransport(true).then(() => {
+              if (isPcConnected()) toast(`✓ Conectado automáticamente a ${pc0.name || "Live Studio PC"} (${ip0})`);
+            }).catch(() => {}).finally(() => { _autoPcConnBusy = false; });
+          }
+        }
+      } catch (_) {
+        _autoPcConnBusy = false;
+      }
     };
+
+    // Automatic background discovery on Wi-Fi & Hotspot whenever disconnected
+    function triggerAutoDiscoverPc() {
+      if (!HAS_ANDROID || typeof window.GP200Android.discoverPc !== "function") return;
+      if (document.hidden || isPcConnected() || _autoPcConnBusy) return;
+      try { window.GP200Android.discoverPc(); } catch (_) {}
+    }
+    setTimeout(triggerAutoDiscoverPc, 800);
+    setInterval(triggerAutoDiscoverPc, 8000);
+    window.addEventListener("online", () => setTimeout(triggerAutoDiscoverPc, 500));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(triggerAutoDiscoverPc, 400); });
 
     function callNative(kind, args, timeoutMs = 8500) {
       return new Promise((resolve, reject) => {
@@ -3779,7 +3929,11 @@
         if (!ef) return null;
         const sel = M.selMod === modIdx;
         const card = document.createElement("div");
+        const skinGlow = (window.PedalArt && typeof window.PedalArt.skinColor === "function")
+          ? window.PedalArt.skinColor(ef)
+          : (FAM_COLORS[ef.familyName] || "#ef4444");
         card.className = `mblock fam-${ef.familyName} ${ef.enabled ? "on" : "off"}${sel ? " selected" : ""}`;
+        card.style.setProperty("--mc", skinGlow);
         card.dataset.modIdx = String(modIdx);
         card.dataset.chainPos = String(chainPos);
         card.innerHTML = `
@@ -3808,7 +3962,7 @@
           const startX = e.clientX;
           const startY = e.clientY;
           const rect = card.getBoundingClientRect();
-          const accentCol = FAM_COLORS[ef.familyName] || "#ef4444";
+          const accentCol = skinGlow;
 
           let active = false;
           let holdTimer = 0;
@@ -3992,9 +4146,12 @@
       if (!ef) return;
       hydrateEffect(ef);
 
+      const skinGlow = (window.PedalArt && typeof window.PedalArt.skinColor === "function")
+        ? window.PedalArt.skinColor(ef)
+        : (FAM_COLORS[ef.familyName] || "var(--accent)");
       const accent = (M.prefs.theme === "glyph-dark" || M.prefs.theme === "glyph-light")
         ? "var(--fg)"
-        : (FAM_COLORS[ef.familyName] || "var(--accent)");
+        : skinGlow;
       $("mKnobDeck").style.setProperty("--deck-accent", accent);
       $("mDeckBypass").textContent = ef.enabled ? "● ON" : "○ OFF";
       $("mDeckBypass").className = "deck-bypass" + (ef.enabled ? " on" : "");
@@ -4007,12 +4164,14 @@
 
       const fam = M.cat.families.find((f) => f.id === ef.family);
       const aSel = $("mAlgoSel");
-      const famKey = String(ef.family);
-      if (aSel.dataset.famKey !== famKey) {
-        aSel.innerHTML = (fam?.algorithms || []).map((a) => `<option value="${a.ordinal}">${esc(a.name)}</option>`).join("");
-        aSel.dataset.famKey = famKey;
+      const algos = fam?.algorithms || [];
+      const algoSig = `${ef.family}:${algos.map((a) => a.name).join("|")}`;
+      if (aSel.dataset.algoSig !== algoSig) {
+        aSel.innerHTML = algos.map((a) => `<option value="${a.ordinal}">${esc(a.name)}</option>`).join("");
+        aSel.dataset.algoSig = algoSig;
       }
       if (aSel.value !== String(ef.ordinal)) aSel.value = String(ef.ordinal);
+      if ($("mStudioTapBpm") && p.tempo) $("mStudioTapBpm").textContent = Math.round(p.tempo);
 
       const mainEl = document.querySelector(".main");
       const savedScroll = mainEl ? mainEl.scrollTop : 0;
@@ -4686,7 +4845,44 @@
       list.innerHTML = "";
       const items = (s.globals || []).filter((g) => ![1, 2, 3, 4, 5, 9].includes(g.selector));
       if (!items.length) { list.innerHTML = `<div class="hint">Sin parámetros globales adicionales.</div>`; return; }
-      items.forEach((item) => {
+
+      // Tactile Cubes Grid for all switchable / 2-3 choice global settings (saves space & super easy with fingers)
+      const switchables = items.filter((it) => it.choices && it.choices.length >= 2 && it.choices.length <= 3);
+      const others = items.filter((it) => !(it.choices && it.choices.length >= 2 && it.choices.length <= 3));
+
+      if (switchables.length) {
+        const grid = document.createElement("div");
+        grid.className = "m-toggle-cubes-grid";
+        switchables.forEach((item) => {
+          const idx = Math.max(0, Math.min(item.choices.length - 1, Number(item.value) - item.min));
+          const isOn = idx > 0;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `m-toggle-cube${isOn ? " is-on" : ""}`;
+          btn.innerHTML = `
+            <div class="mtc-top">
+              <span class="mtc-dot"></span>
+              <span class="mtc-val">${esc(item.choices[idx] || (isOn ? "ON" : "OFF"))}</span>
+            </div>
+            <span class="mtc-name">${esc(item.name)}</span>
+          `;
+          btn.addEventListener("click", async () => {
+            const curIdx = Math.max(0, Math.min(item.choices.length - 1, Number(item.value) - item.min));
+            const nextIdx = (curIdx + 1) % item.choices.length;
+            const nextVal = item.min + nextIdx;
+            item.value = nextVal;
+            btn.classList.toggle("is-on", nextIdx > 0);
+            btn.querySelector(".mtc-val").textContent = item.choices[nextIdx] || (nextIdx > 0 ? "ON" : "OFF");
+            try {
+              M.settings = await api("/api/settings/global", { method: "POST", body: { selector: item.selector, value: nextVal } });
+            } catch (e) { toast(e.message, true); }
+          });
+          grid.appendChild(btn);
+        });
+        list.appendChild(grid);
+      }
+
+      others.forEach((item) => {
         const box = document.createElement("div");
         box.className = "slider-item";
         if (item.choices && item.choices.length) {
@@ -5106,18 +5302,54 @@
     $("mBtnT3kWeb").addEventListener("click", () => openExternal("https://www.tone3000.com/search?architecture=2&sizes=lite"));
 
     /* IO / TAP / SAVE */
-    $("mTapBtn").addEventListener("click", async () => {
+    async function handleMobileTapTempo() {
       haptic();
+      const sBtn = $("mStudioTapBtn");
+      if (sBtn) { sBtn.classList.add("active"); clearTimeout(sBtn._fl); sBtn._fl = setTimeout(() => sBtn.classList.remove("active"), 150); }
       const now = performance.now();
       if (M.taps.length && now - M.taps[M.taps.length - 1] > 2000) M.taps = [];
       M.taps.push(now); if (M.taps.length > 5) M.taps.shift();
       if (M.taps.length < 2) return;
       let sum = 0; for (let i = 1; i < M.taps.length; i++) sum += M.taps[i] - M.taps[i - 1];
       const bpm = Math.max(40, Math.min(250, Math.round(60000 / (sum / (M.taps.length - 1)))));
-      $("mBpmVal").textContent = bpm;
+      if ($("mBpmVal")) $("mBpmVal").textContent = bpm;
+      if ($("mStudioTapBpm")) $("mStudioTapBpm").textContent = bpm;
       if (isOffline()) { if (M.offPreset) { M.offPreset.tempo = bpm; M.offDirty = true; } return; }
       try { M.dev = await api("/api/preset/general", { method: "POST", body: { tempo: bpm } }); } catch (e) { toast(e.message, true); }
-    });
+    }
+    $("mTapBtn")?.addEventListener("click", handleMobileTapTempo);
+    $("mStudioTapBtn")?.addEventListener("click", handleMobileTapTempo);
+
+    /* 3-Language i18n (Español / English / Português) */
+    (function initMobileI18n() {
+      const LKEY = "gp200_lang_v1";
+      const DICT = {
+        es: { studio: "Studio", t3k: "TONE3000", global: "Global", offline: "Offline", themes: "1. TEMA VISUAL (20 ESTILOS)", lang: "IDIOMA (ES / EN / PT)", pstyle: "2. ESTILO DE PEDALES EN LA CADENA", kstyle: "3. ESTILO DE PERILLAS" },
+        en: { studio: "Studio", t3k: "TONE3000", global: "Global", offline: "Offline", themes: "1. VISUAL THEME (20 STYLES)", lang: "LANGUAGE (ES / EN / PT)", pstyle: "2. PEDAL CHAIN STYLE", kstyle: "3. KNOB STYLE" },
+        pt: { studio: "Estúdio", t3k: "TONE3000", global: "Global", offline: "Offline", themes: "1. TEMA VISUAL (20 ESTILOS)", lang: "IDIOMA (ES / EN / PT)", pstyle: "2. ESTILO DOS PEDAIS NA CADEIA", kstyle: "3. ESTILO DOS KNOBS" },
+      };
+      const applyLang = (code) => {
+        const c = DICT[code] ? code : "es";
+        const d = DICT[c];
+        document.documentElement.lang = c;
+        try { localStorage.setItem(LKEY, c); } catch (_) {}
+        document.querySelectorAll("#mLangRow button[data-lang]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.lang === c));
+        if ($("mThemeLbl")) $("mThemeLbl").textContent = d.themes;
+        if ($("mLangLbl")) $("mLangLbl").textContent = d.lang;
+        if ($("mPedalStyleLbl")) $("mPedalStyleLbl").textContent = d.pstyle;
+        if ($("mKnobStyleLbl")) $("mKnobStyleLbl").textContent = d.kstyle;
+        document.querySelectorAll(".bnav-btn[data-tab], .os-bnav-btn[data-tab]").forEach((b) => {
+          const sp = b.querySelector("span:last-child");
+          if (!sp) return;
+          if (b.dataset.tab === "studio") sp.textContent = d.studio;
+          else if (b.dataset.tab === "tone3000") sp.textContent = d.t3k;
+          else if (b.dataset.tab === "global") sp.textContent = d.global;
+          else if (b.dataset.tab === "offline") sp.textContent = d.offline;
+        });
+      };
+      applyLang(localStorage.getItem(LKEY) || "es");
+      document.querySelectorAll("#mLangRow button[data-lang]").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+    })();
     $("mSaveBtn").addEventListener("click", async () => {
       if (isOffline()) { saveCurrentOfflinePreset(true); return; }
       const p = M.dev?.preset; if (!p) return;
