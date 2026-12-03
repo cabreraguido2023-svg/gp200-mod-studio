@@ -1493,11 +1493,11 @@ window.PedalArt = (() => {
     </svg>`;
   }
 
-  function render(ef, mode = "mono-dark") {
+  function render(ef, mode = "realistic") {
     const P = themePalette(mode);
     if (!ef || ef.isNone) return renderNone(P);
     if (mode === "gp200-hw") return renderGp200Hardware(ef);
-    return renderRealHardwarePedal(ef, mode);
+    return renderRealistic(ef);
   }
 
   return { render };
