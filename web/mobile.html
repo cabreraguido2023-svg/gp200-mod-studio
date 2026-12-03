@@ -2168,7 +2168,7 @@
 
         <details style="background:var(--bg);border:1px solid var(--s2);border-radius:15px;padding:10px 12px;">
           <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--grey);list-style:none;display:flex;align-items:center;justify-content:space-between;">
-            <span>Conexión manual (IP / PIN)</span>
+            <span>Conexión manual por IP</span>
             <span style="font-size:11px;opacity:0.75;">▾</span>
           </summary>
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
@@ -3710,14 +3710,12 @@
       // 2. Direct Bluetooth RFCOMM SPP to Linux PC
       if (M.transport === "bt" && HAS_ANDROID && window.GP200Android.btRequest) {
         const { status, data } = await callNative("bt", { method, path, body: opts.body }, opts.timeout || 9000);
-        if (status === 401 && data.pinRequired) { openConnSheet("bt", "PIN incorrecto o requerido"); throw new Error("PIN requerido"); }
         if (status >= 400 || data.error) throw new Error(data.error || `BT ${status}`);
         return data;
       }
       // 3. Native Android HTTP proxy (LAN Wi-Fi, zero CORS issues)
       if (HAS_ANDROID && window.GP200Android.httpRequest) {
         const { status, data } = await callNative("http", { url: apiUrl(path), method, body: opts.body }, opts.timeout || 7000);
-        if (status === 401 && data.pinRequired) { openConnSheet("wifi", "PIN incorrecto o requerido"); throw new Error("PIN requerido"); }
         if (status >= 400 || data.error) throw new Error(data.error || `HTTP ${status}`);
         return data;
       }
@@ -3733,7 +3731,6 @@
           body: opts.body ? JSON.stringify(opts.body) : undefined,
         });
         const data = await res.json();
-        if (res.status === 401 && data.pinRequired) { openConnSheet("wifi", "Ingresá el PIN de 4 dígitos de tu PC"); throw new Error("PIN requerido"); }
         if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
         return data;
       } finally { clearTimeout(t); }
