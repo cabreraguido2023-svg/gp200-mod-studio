@@ -1047,11 +1047,11 @@
 
   <!-- MODAL: APPEARANCE & UI CUSTOMIZER STUDIO -->
   <div class="modal-backdrop hidden" id="appearanceModal">
-    <div class="modal glass-card" style="max-width:780px;">
+    <div class="modal glass-card" style="max-width:640px;">
       <div class="card-head">
         <div>
-          <h2>Personalizar Interfaz · Temas &amp; Estudio Visual</h2>
-          <div class="subtitle">Todos los cambios se aplican en tiempo real y quedan guardados automáticamente en tu navegador.</div>
+          <span class="eyebrow">PERSONALIZACIÓN UNIFICADA</span>
+          <h2>Temas, Pedales y Perillas</h2>
         </div>
         <div class="row-gap">
           <button class="btn btn-ghost btn-sm" id="btnResetAppearance">↺ Restablecer</button>
@@ -1059,30 +1059,10 @@
         </div>
       </div>
 
-      <div class="appear-section">
-        <span class="eyebrow">1. TEMAS PREDEFINIDOS (20 ESTILOS)</span>
-        <div class="theme-cards-grid" id="themeCardsGrid"></div>
-      </div>
-
-      <div class="appear-grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
         <div class="appear-section">
-          <span class="eyebrow">2. ESTILO GLASS ATMOSFÉRICO</span>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--s2);">
-              <span style="font-size:12.5px;font-weight:700;">✨ Estilo Glass y brillo atmosférico</span>
-              <button type="button" class="btn btn-sm" id="btnPcGlassMode">OFF</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="appear-section">
-          <span class="eyebrow">3. ESTILO DE PERILLAS (KNOBS)</span>
-          <div class="seg-row" id="knobStyleRow">
-            <button type="button" class="seg-btn" data-knob="auto">Auto</button>
-            <button type="button" class="seg-btn" data-knob="glyph">Anillo LED</button>
-            <button type="button" class="seg-btn" data-knob="hw">Arco GP-200</button>
-            <button type="button" class="seg-btn" data-knob="classic">Clásica</button>
-          </div>
+          <span class="eyebrow">1. TEMA VISUAL (20 ESTILOS)</span>
+          <div class="theme-cards-grid" id="themeCardsGrid"></div>
         </div>
 
         <div class="appear-section">
@@ -1094,8 +1074,13 @@
           </div>
         </div>
 
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--s2);">
+          <span style="font-size:13px;font-weight:700;">✨ Estilo Glass atmosférico</span>
+          <button type="button" class="btn btn-sm" id="btnPcGlassMode">OFF</button>
+        </div>
+
         <div class="appear-section">
-          <span class="eyebrow">4. ESTILO DE PEDALES</span>
+          <span class="eyebrow">2. ESTILO DE PEDALES EN LA CADENA</span>
           <div class="seg-row" id="pedalStyleRow">
             <button type="button" class="seg-btn" data-pedal="realistic">Stompbox 3D</button>
             <button type="button" class="seg-btn" data-pedal="gp200-hw">GP-200 Stock</button>
@@ -1103,45 +1088,13 @@
         </div>
 
         <div class="appear-section">
-          <span class="eyebrow">5. TIPOGRAFÍA DE DISPLAY</span>
-          <div class="seg-row" id="fontStyleRow">
-            <button type="button" class="seg-btn active" data-font="grotesk">Grotesk</button>
-            <button type="button" class="seg-btn" data-font="mono">Space Mono</button>
+          <span class="eyebrow">3. ESTILO DE PERILLAS</span>
+          <div class="seg-row" id="knobStyleRow">
+            <button type="button" class="seg-btn" data-knob="glyph">Anillo LED</button>
+            <button type="button" class="seg-btn" data-knob="hw">Hardware</button>
+            <button type="button" class="seg-btn" data-knob="classic">Clásico</button>
           </div>
         </div>
-
-        <div class="appear-section">
-          <span class="eyebrow">6. REDONDEO DE INTERFAZ</span>
-          <div class="seg-row" id="radiusStyleRow">
-            <button type="button" class="seg-btn" data-radius="sharp">Agudo (6px)</button>
-            <button type="button" class="seg-btn" data-radius="medium">Medio (14px)</button>
-            <button type="button" class="seg-btn" data-radius="round">Redondeado (26px)</button>
-          </div>
-        </div>
-
-        <div class="appear-section">
-          <span class="eyebrow">7. DENSIDAD &amp; PANELES VISIBLES</span>
-          <div class="seg-row" id="densityStyleRow" style="margin-bottom:10px;">
-            <button type="button" class="seg-btn" data-density="compact">Compacta</button>
-            <button type="button" class="seg-btn" data-density="normal">Normal</button>
-            <button type="button" class="seg-btn" data-density="spacious">Amplia</button>
-          </div>
-          <div class="appear-toggles">
-            <label class="inline-check"><input type="checkbox" id="prefFitScreen" checked><span>Ajustar a pantalla (Sin scroll)</span></label>
-            <label class="inline-check"><input type="checkbox" id="prefShowGearInfo"><span>Ficha abierta</span></label>
-            <label class="inline-check"><input type="checkbox" id="prefShowScenes" checked><span>Barra Escenas</span></label>
-            <label class="inline-check"><input type="checkbox" id="prefShowDsp" checked><span>Monitor DSP</span></label>
-            <label class="inline-check"><input type="checkbox" id="prefAmbientGlow"><span>Brillo ambiental</span></label>
-          </div>
-        </div>
-      </div>
-
-      <div class="appear-section" style="margin-top:12px;">
-        <div class="dc-slider-head" style="margin-bottom:6px;">
-          <span class="eyebrow">8. ORDEN DE PANELES DEL EDITOR (ARRASTRÁ O USÁ ↑ / ↓)</span>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnResetPanelOrder">↺ Orden original</button>
-        </div>
-        <div class="panel-order-list" id="panelOrderList"></div>
       </div>
     </div>
   </div>
