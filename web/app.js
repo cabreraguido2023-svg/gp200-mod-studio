@@ -3617,31 +3617,17 @@ function startStopRemoteSyncLoop(active) {
     }
   }, 650);
 }
-// Live Stage Unified Personalization (Dark/Light Mode + Atmospheric Glass Mode + Always-On Hardware Auto-Sync)
+// Live Stage Unified Personalization (Atmospheric Glass Mode + Always-On Hardware Auto-Sync)
 (function initPcLiveStagePersonalization() {
   const GL_KEY = "gp200_glass_mode_v1";
-  const DK_KEY = "gp200_dark_mode_v1";
   const applyGlass = (on) => {
     document.body.classList.toggle("glass-mode", !!on);
     const btn = document.getElementById("btnPcGlassMode");
     if (btn) { btn.textContent = on ? "✨ ON" : "OFF"; btn.classList.toggle("btn-primary", !!on); }
     try { localStorage.setItem(GL_KEY, on ? "1" : "0"); } catch (_) {}
   };
-  const applyDark = (dark) => {
-    if (!dark) {
-      document.body.dataset.theme = "glyph-light";
-    } else if (document.body.dataset.theme === "glyph-light") {
-      document.body.dataset.theme = (state.prefs.theme && state.prefs.theme !== "glyph-light") ? state.prefs.theme : "consola-esmeralda";
-    }
-    const btn = document.getElementById("btnPcDarkMode");
-    if (btn) { btn.textContent = dark ? "ON" : "OFF"; btn.classList.toggle("btn-primary", !!dark); }
-    try { localStorage.setItem(DK_KEY, dark ? "1" : "0"); } catch (_) {}
-  };
   applyGlass(localStorage.getItem(GL_KEY) === "1");
-  const savedDark = localStorage.getItem(DK_KEY);
-  applyDark(savedDark === null ? document.body.dataset.theme !== "glyph-light" : savedDark === "1");
   document.getElementById("btnPcGlassMode")?.addEventListener("click", () => applyGlass(!document.body.classList.contains("glass-mode")));
-  document.getElementById("btnPcDarkMode")?.addEventListener("click", () => applyDark(document.body.dataset.theme === "glyph-light"));
 
   // 3-Language i18n (Español / English / Português)
   const LANG_KEY = "gp200_lang_v1";
