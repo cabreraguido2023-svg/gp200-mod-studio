@@ -3488,7 +3488,7 @@ function startStopRemoteSyncLoop(active) {
     if (!dark) {
       document.body.dataset.theme = "glyph-light";
     } else if (document.body.dataset.theme === "glyph-light") {
-      document.body.dataset.theme = "glyph-dark";
+      document.body.dataset.theme = (state.prefs.theme && state.prefs.theme !== "glyph-light") ? state.prefs.theme : "consola-esmeralda";
     }
     const btn = document.getElementById("btnPcDarkMode");
     if (btn) { btn.textContent = dark ? "ON" : "OFF"; btn.classList.toggle("btn-primary", !!dark); }
@@ -4200,7 +4200,7 @@ function wireEvents() {
       renderAppearanceStudio();
     });
   });
-  $("customAccentPicker").addEventListener("input", (e) => {
+  $("customAccentPicker")?.addEventListener("input", (e) => {
     state.prefs.accent = e.target.value;
     applyPrefs(true);
     document.querySelectorAll("#accentSwatches .swatch-btn, #accentSwatches .swatch-dot").forEach((el) => el.classList.remove("active"));
