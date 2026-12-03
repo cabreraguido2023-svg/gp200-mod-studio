@@ -554,12 +554,11 @@ function renderAll() {
   const isOff = !!d.offlineMode;
   $("connDot").classList.toggle("online", !!d.connected && !isOff);
   if (isOff) {
+    $("connSubtitle").style.display = "";
     $("connSubtitle").textContent = `Modo Offline Studio · ${d.offlineFilename || "Preset nuevo sin guardar"}`;
   } else {
-    const caps = d.isCustomFirmware
-      ? `Goaltoday MX42/MX43 (${d.capabilities.length}/12 caps) · ${d.devicePath}`
-      : `Stock · ${d.devicePath}`;
-    $("connSubtitle").textContent = caps;
+    $("connSubtitle").textContent = "";
+    $("connSubtitle").style.display = "none";
   }
   $("namBadge").textContent = `${d.namCount ?? 0}/32`;
 
@@ -3496,6 +3495,28 @@ function startStopRemoteSyncLoop(active) {
     state.autoSync = true;
     state.autoSyncTimer = setInterval(pollLiveHardwareOnce, 650);
   }
+
+  // Automatic USB plug-and-play connection watcher (connects immediately when GP-200 is plugged in)
+  let _usbAutoBusy = false;
+  setInterval(async () => {
+    if (_usbAutoBusy || document.hidden || (state.device && state.device.connected && !state.device.offlineMode)) return;
+    _usbAutoBusy = true;
+    try {
+      const res = await fetch("/api/connect", { method: "POST" });
+      if (res.ok) {
+        const d = await res.json();
+        if (d && d.connected && !d.offlineMode) {
+          state.device = d;
+          rememberSnapshot(d);
+          renderAll();
+          toast("✓ Valeton GP-200 conectada automáticamente", "ok");
+        }
+      }
+    } catch (_) {
+    } finally {
+      _usbAutoBusy = false;
+    }
+  }, 2500);
 })();
 
 startStopRemoteSyncLoop(true);
