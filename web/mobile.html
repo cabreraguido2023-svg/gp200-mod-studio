@@ -2926,72 +2926,10 @@
 
     let _lastOtaCheckTs = 0;
     async function checkOtaUpdates(opts = {}) {
+      // Single source of truth: ONLY Cloud OTA (GitHub version.json) performs automatic updates,
+      // preventing PC-vs-Cloud uiHash ping-pong reload loops.
       if (!HAS_ANDROID || M.otaBusy) return;
-      if (!isPcConnected()) {
-        await checkSilentCloudOta();
-        return;
-      }
-      const now = Date.now();
-      if (opts.throttled && now - _lastOtaCheckTs < 15000) return;
-      _lastOtaCheckTs = now;
-      try {
-        const rv = await api("/api/mobile/version", { timeout: 3500 });
-        M.remoteVer = rv;
-        const lv = JSON.parse(window.GP200Android.getAppVersionInfo() || "{}");
-        $("mOtaVerLabel").textContent = `v${lv.versionName || "1.1.0"}`;
-        const appliedHash = (() => { try { return localStorage.getItem("gp200_ota_applied_hash") || sessionStorage.getItem("gp200_ota_reloaded") || ""; } catch (_) { return ""; } })();
-        const curUi = lv.uiHash || appliedHash || window.__BUNDLED_UI_HASH__ || "";
-        const uiDiff = !!(rv.uiHash && curUi && rv.uiHash !== curUi && rv.uiHash !== appliedHash);
-        const remoteVc = Number(rv.apkVersionCode || 0);
-        const localVc = Number(lv.versionCode || 0);
-        const apkDiff = !!(rv.apkReady && (
-          (remoteVc > 0 && localVc > 0 && remoteVc > localVc) ||
-          (rv.apkHash && lv.apkHash && rv.apkHash !== lv.apkHash && (!remoteVc || remoteVc >= localVc))
-        ));
-        const autoOn = M.prefs.autoUpdate !== false;
-
-        // 1. Automatic silent UI update (95% of updates: zero taps!)
-        if (uiDiff && autoOn && M.otaFailedHash !== rv.uiHash) {
-          if (!isUserBusyForReload()) {
-            runAutoUiUpdate(rv);
-            return;
-          }
-          // User is currently playing a song / tuning / editing: defer until idle
-          M.otaPendingUiHash = rv.uiHash;
-          $("mOtaBanner").classList.remove("hidden");
-          $("mOtaBannerText").textContent = "Nueva interfaz lista (se aplica al salir)";
-          $("mBtnOtaBannerGo").dataset.otaKind = "ui";
-          $("mOtaStatusText").textContent = `Interfaz ${rv.uiHash} lista: se instalará automáticamente al cerrar esta vista.`;
-          return;
-        }
-
-        // 2. Native APK update: silently prefetch in background for instant 1-tap install
-        if (apkDiff) {
-          const base = (M.pcUrl || "").trim().replace(/\/+$/, "");
-          const alreadyCached = !!(rv.apkHash && (lv.prefetchedApkHash === rv.apkHash || M.otaPrefetchedHash === rv.apkHash));
-          if (autoOn && base && !alreadyCached && typeof window.GP200Android.otaPrefetchApk === "function") {
-            window.GP200Android.otaPrefetchApk(base, M.pin || "", rv.apkHash || "");
-          }
-          const vn = rv.apkVersionName ? ` v${rv.apkVersionName}` : "";
-          $("mOtaBanner").classList.remove("hidden");
-          $("mOtaBannerText").textContent = alreadyCached
-            ? `APK${vn} lista · 1 toque para instalar`
-            : `Nueva APK${vn} disponible en tu PC`;
-          $("mBtnOtaBannerGo").dataset.otaKind = "apk";
-          $("mOtaStatusText").textContent = `APK${vn} disponible (${Math.round((rv.apkSize || 0) / 1024)} KB)${alreadyCached ? " · ya descargada" : ""}.`;
-          return;
-        }
-
-        if (uiDiff) {
-          $("mOtaBanner").classList.remove("hidden");
-          $("mOtaBannerText").textContent = "Nueva interfaz lista en tu PC";
-          $("mBtnOtaBannerGo").dataset.otaKind = "ui";
-          $("mOtaStatusText").textContent = `Actualización disponible en tu PC (UI ${rv.uiHash}).`;
-        } else {
-          $("mOtaBanner").classList.add("hidden");
-          $("mOtaStatusText").textContent = `Al día con tu PC (UI ${rv.uiHash || "—"}).`;
-        }
-      } catch (_) {}
+      if (opts.manual) await checkSilentCloudOta(true);
     }
 
     const DEFAULT_CLOUD_OTA_REPO = IS_LIVE_STAGE_APP
@@ -3028,6 +2966,8 @@
     async function checkSilentCloudOta(manual = false) {
       if (!HAS_ANDROID || M.otaBusy || (!manual && M.prefs.autoUpdate === false)) return;
       try {
+        const lastTs = Number(localStorage.getItem("gp200_ota_last_ts") || 0);
+        if (!manual && Date.now() - lastTs < 120000) return;
         const branch = getOtaChannel();
         const rawBase = `https://raw.githubusercontent.com/${DEFAULT_CLOUD_OTA_REPO}/${branch}`;
         const verUrl = `${rawBase}/version.json?t=${Date.now()}`;
@@ -3048,7 +2988,7 @@
             window.GP200Android.otaUpdateUiFromCloud(rawBase, rv.uiHash);
           }
         } else if (manual) {
-          if ($("mOtaStatusText")) $("mOtaStatusText").textContent = `Al día con la nube (${branch} · v${rv.version || "1.5.1"}).`;
+          if ($("mOtaStatusText")) $("mOtaStatusText").textContent = `Al día con la nube (${branch} · v${rv.version || "1.5.2"}).`;
           toast(`✓ Live Studio ya está al día (${branch})`);
         }
       } catch (_) {
