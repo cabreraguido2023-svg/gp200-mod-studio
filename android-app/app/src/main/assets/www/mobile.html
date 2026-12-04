@@ -1129,6 +1129,25 @@
     .select-opt.skin-card .so-art svg { width: 100%; height: 100%; display: block; }
     .select-opt.skin-card .so-lbl { font-size: 11.5px; font-weight: 700; line-height: 1.2; word-break: break-word; }
 
+    /* MINIMALIST MONOCHROME SVG UI ICONS */
+    .m-ico {
+      width: 15px;
+      height: 15px;
+      display: inline-block;
+      vertical-align: -2.5px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .bnav button .m-ico { width: 20px; height: 20px; vertical-align: middle; margin-bottom: 1px; }
+    .conn-tab .m-ico { width: 16px; height: 16px; vertical-align: middle; }
+    .icon-btn .m-ico, .p-save-mini .m-ico { width: 17px; height: 17px; vertical-align: middle; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .select-opt > span:first-child { display: inline-flex; align-items: center; gap: 7px; }
+
     /* ==================== LIVE STAGE FLOATING GLASSMORPHIC DESIGN (body.ls-skin) ==================== */
     body.ls-skin .app {
       max-width: 1120px; margin: 0 auto; position: relative;
@@ -1770,7 +1789,12 @@
     </div>
   </div>
 
+  <div class="toast hidden" id="mToast"></div>
+
+  <!-- Baked-in catalog & unified pedal SVG art -->
+  <script src="catalog.js" onerror="void 0"></script>
   <script src="pedal-art.js" onerror="void 0"></script>
+  <script src="i18n.js" onerror="void 0"></script>
 <script>
     const $ = (id) => document.getElementById(id);
     const M_ICONS = {
@@ -4143,19 +4167,12 @@
         }
       }
 
-      if (IS_LIVE_STAGE_APP) {
-        applyLiveStageStandaloneMode();
-        loadBundledWorshipPackIfEmpty().catch(() => {});
-        return;
-      }
-
       if (IS_STANDALONE) {
         enterOfflineMode(true);
       } else {
         M.transport = "wifi";
         await connectCurrentTransport(true);
       }
-      loadBundledWorshipPackIfEmpty().catch(() => {});
 
       let _syncInFlight = false;
       const syncFromPcOnce = async () => {
@@ -4513,6 +4530,7 @@
         window.__MOB_LANG__ = c;
         document.documentElement.lang = c;
         try { localStorage.setItem(LKEY, c); } catch (_) {}
+        if (window.LiveStudioI18n) window.LiveStudioI18n.apply(c);
         document.querySelectorAll("#mLangRow button[data-lang]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.lang === c));
         const stSheet = $("mStyleOverlay")?.querySelector(".sheet");
         if (stSheet) {

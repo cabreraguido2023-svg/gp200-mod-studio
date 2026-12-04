@@ -3796,6 +3796,7 @@ function startStopRemoteSyncLoop(active) {
     window.__PC_LANG__ = code;
     document.documentElement.lang = code;
     try { localStorage.setItem(LANG_KEY, code); } catch (_) {}
+    if (window.LiveStudioI18n) window.LiveStudioI18n.apply(code);
     document.querySelectorAll("#pcLangRow .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === code));
     const mapTab = { editor: t.editor, global: t.global, nam: t.nam, library: t.library, firmware: t.firmware };
     document.querySelectorAll(".topbar .tab[data-tab]").forEach((btn) => {
