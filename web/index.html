@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Live Studio — Valeton GP-200</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
-  <link rel="stylesheet" href="/styles.css?v=172">
+  <link rel="stylesheet" href="/styles.css?v=173">
 </head>
 <body>
   <div class="ambient-glow" id="ambientGlow"></div>
@@ -1122,14 +1122,14 @@
         </div>
       </div>
 
-      <div class="appear-section" style="margin-top:4px;">
+      <div class="appear-section" id="uiScaleBox" style="margin-top:4px;">
         <div class="appear-sec-head">
           <span class="eyebrow">TAMAÑO DE INTERFAZ (ZOOM PC)</span>
           <span id="uiScaleVal" style="font-family:var(--font-mono);font-size:12px;font-weight:800;color:var(--accent);">100%</span>
         </div>
         <div class="row-gap" style="align-items:center;gap:8px;">
           <button type="button" class="btn btn-sm" id="btnUiScaleDown" title="Achicar interfaz (Ctrl -)" style="min-width:34px;">A−</button>
-          <input type="range" id="uiScaleSlider" min="75" max="130" step="5" value="100" style="flex:1;accent-color:var(--accent);cursor:pointer;">
+          <input type="range" id="uiScaleSlider" min="75" max="130" step="1" value="100" style="flex:1;">
           <button type="button" class="btn btn-sm" id="btnUiScaleUp" title="Agrandar interfaz (Ctrl +)" style="min-width:34px;">A+</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btnUiScaleReset" title="Tamaño normal (Ctrl 0)">100%</button>
         </div>
@@ -1344,10 +1344,10 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="/pedal-art.js?v=172"></script>
-  <script src="/i18n.js?v=172"></script>
+  <script src="/pedal-art.js?v=173"></script>
+  <script src="/i18n.js?v=173"></script>
   <script src="/gear-info.js"></script>
-  <script src="/app.js?v=172"></script>
+  <script src="/app.js?v=173"></script>
   <script src="/pc-studio.js"></script>
 </body>
 </html>

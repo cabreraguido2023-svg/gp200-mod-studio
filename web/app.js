@@ -5000,7 +5000,7 @@ function wireEvents() {
 applyPrefs(false);
 setAutoSync(localStorage.getItem("gp200_autosync") === "1");
 wireEvents();
-syncAppearanceModal();
+renderAppearanceStudio();
 
 window.GP200PC = {
   getState: () => state,
@@ -5028,14 +5028,28 @@ window.GP200PC = {
 
 // PC UI Zoom / Scale controls (75% - 130% — Native WebKit2GTK + Chromium/Edge + Firefox)
 function setPcUiScale(nextScale, showBadge = false) {
-  const clamped = Math.max(75, Math.min(130, Math.round(Number(nextScale) / 5) * 5));
+  const clamped = Math.max(75, Math.min(130, Math.round(Number(nextScale))));
   state.prefs.uiScale = clamped;
   applyPrefs(false);
   if (showBadge) toast(`Zoom UI: ${clamped}%`);
 }
 window.setPcUiScale = setPcUiScale;
-$("uiScaleSlider")?.addEventListener("input", (e) => setPcUiScale(e.target.value, false));
-$("uiScaleSlider")?.addEventListener("change", (e) => setPcUiScale(e.target.value, false));
+
+const _uiScaleSlider = $("uiScaleSlider");
+if (_uiScaleSlider) {
+  const startZoomPreview = () => $("appearanceModal")?.classList.add("zoom-previewing");
+  const endZoomPreview = () => $("appearanceModal")?.classList.remove("zoom-previewing");
+  _uiScaleSlider.addEventListener("pointerdown", startZoomPreview);
+  _uiScaleSlider.addEventListener("mousedown", startZoomPreview);
+  _uiScaleSlider.addEventListener("touchstart", startZoomPreview, { passive: true });
+  window.addEventListener("pointerup", endZoomPreview);
+  window.addEventListener("pointercancel", endZoomPreview);
+  window.addEventListener("mouseup", endZoomPreview);
+  window.addEventListener("touchend", endZoomPreview);
+  window.addEventListener("blur", endZoomPreview);
+  _uiScaleSlider.addEventListener("input", (e) => setPcUiScale(e.target.value, false));
+  _uiScaleSlider.addEventListener("change", (e) => { setPcUiScale(e.target.value, false); endZoomPreview(); });
+}
 $("btnUiScaleDown")?.addEventListener("click", () => setPcUiScale((state.prefs.uiScale || 100) - 5, false));
 $("btnUiScaleUp")?.addEventListener("click", () => setPcUiScale((state.prefs.uiScale || 100) + 5, false));
 $("btnUiScaleReset")?.addEventListener("click", () => setPcUiScale(100, false));

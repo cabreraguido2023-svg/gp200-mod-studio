@@ -4528,3 +4528,48 @@ body.chain-dragging, body.chain-dragging * { cursor: grabbing !important; user-s
   border-color: var(--s3) !important;
   box-shadow: none !important;
 }
+
+/* PC UI Zoom Slider & Transparent Live Preview Mode while dragging */
+#uiScaleSlider {
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  height: 28px;
+  accent-color: var(--accent);
+  cursor: ew-resize;
+}
+#appearanceModal,
+#appearanceModal .appear-modal,
+#appearanceModal .appear-modal > * {
+  transition: opacity 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+#appearanceModal.zoom-previewing {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#appearanceModal.zoom-previewing .appear-modal {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#appearanceModal.zoom-previewing .appear-modal > *:not(#uiScaleBox) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#appearanceModal.zoom-previewing #uiScaleBox {
+  opacity: 1 !important;
+  background: color-mix(in srgb, var(--s1) 88%, transparent) !important;
+  backdrop-filter: blur(20px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--s3)) !important;
+  border-radius: 18px !important;
+  padding: 14px 16px !important;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.48) !important;
+}
+body.light-mode #appearanceModal.zoom-previewing #uiScaleBox {
+  background: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 16px 42px rgba(15, 23, 42, 0.18) !important;
+}
