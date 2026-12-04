@@ -13,6 +13,9 @@
   <a href="#versiones-destacadas-y-cambios">Versiones</a>
 </p>
 
+> [!WARNING]
+> **Proyecto en desarrollo activo:** Live Studio todavía se encuentra en desarrollo continuo, por lo que puede contener bugs, errores inesperados o cambios entre versiones. Se recomienda hacer un **backup completo de tus presets** antes de realizar cambios importantes o pruebas de firmware.
+
 ---
 
 ## Capturas de pantalla
@@ -50,9 +53,9 @@
 - **Escenas `BASE / A / B / C / D` y selector rápido `Modo Preset | Modo Escenas`**: capturá y dispará hasta 4 escenas por preset y exportá/restaurá backups `.gpscene`.
 
 ### Personalización y Motor de Color Glass
-- **20 paletas de color profesionales × Modo Oscuro y Modo Claro**, compartiendo el mismo motor de color que **Live Stage**.
+- **20 paletas de color profesionales × Modo Oscuro y Modo Claro** unificadas en PC y Android.
 - **Estilo Glass atmosférico predefinido** en todas las paletas y modos, con tarjetas traslúcidas, iluminación radial dinámica y contraste adaptado automáticamente (`--accent-ink`).
-- **Selector de apariencia en vivo**: combiná cualquiera de los 20 colores, Oscuro/Claro, 2 estilos de pedales (*Stompbox 3D* / *GP-200 Stock*), 3 estilos de perillas y orden personalizable de paneles en PC.
+- **Selector de apariencia en vivo**: combiná cualquiera de los 20 colores, Oscuro/Claro, 2 estilos de pedales (*Stompbox 3D* / *GP-200 Stock*), 3 estilos de perillas, **zoom de interfaz en PC (`75% – 130%` con previsualización transparente)** y orden personalizable de paneles.
 
 ### TONE3000, Capturas NAM e Impulsos IR
 - **Buscador integrado de TONE3000** desde PC y Android con traducción automática de descripciones y filtro opcional **Solo NAM A2 Lite**.
@@ -127,21 +130,20 @@ Crea automáticamente el acceso directo **Live Studio** en el menú de aplicacio
 
 ## Versiones destacadas y cambios
 
-### `v1.7.1` (Build 33) — Auditoría Integral de Motores y Estabilidad
+### `v1.7.1` (Build 33) — Auditoría Integral de Motores, Zoom PC y Estabilidad
 - **TONE3000 IR & NAM Direct Flash**: agregado endpoint `/api/ir/library/upload-to-device` y subida directa al slot elegido (NAM `01–32` o IR `01–20`) tanto en PC como en Android.
-- **Idiomas ES / EN / PT al 100%**: ampliado el `MutationObserver` de `i18n.js` a `attributes` (`placeholder`, `title`, `aria-label`, `data-tip`) y `characterData`, con más de 260 cadenas nuevas traducidas y verificación de ida y vuelta sin deriva.
-- **Personalización y Modo Claro Glass**: corrección de contraste en `.btn-accent` (`var(--accent-ink)`), overrides de modo claro para modales/menús y limpieza de chequeos heredados de temas viejos en EQ Global, curvas IR y Footswitches.
-- **OTA e Integración Live Stage**: bloqueo de OTA cruzado en modo embebido, corrección de `checkCloudOtaUpdates` hacia `version.json`, sincronización en tiempo real del tema de Live Stage y fix de `__getGpStatus()`.
+- **Zoom de Interfaz en PC (`75% – 130%`)**: barra deslizante en vivo con previsualización transparente al arrastrar, atajos `Ctrl + +` / `Ctrl + -` / `Ctrl + 0`, `Ctrl + Rueda` y puntito LED rojo fijo en los bloques de efectos para todos los estilos.
+- **Idiomas ES / EN / PT al 100%**: ampliado el traductor automático a atributos dinámicos (`placeholder`, `title`, `aria-label`) con más de 260 cadenas nuevas traducidas.
+- **Personalización, Modo Claro Glass y OTA**: corrección de contraste en `.btn-accent` (`var(--accent-ink)`), overrides de modo claro para modales/menús, limpieza de referencias heredadas de temas viejos y corrección del actualizador OTA hacia `version.json`.
 
 ### `v1.7.0` (Build 32) — Motor Unificado de 20 Colores × Oscuro/Claro + Glass Predefinido
-- Replicado en PC y Android el motor completo de **20 acentos × Modo Oscuro / Modo Claro** con **Glass atmosférico siempre activo** idéntico al ecosistema **Live Stage**.
-- Espejo automático de colores entre **Live Stage** y el editor embebido de GP-200.
+- Nuevo motor completo de **20 acentos × Modo Oscuro / Modo Claro** con **Glass atmosférico siempre activo** unificado entre Live Studio PC y Android.
 
-### `v1.6.0 – v1.6.3` — Switches Táctiles, Modo Preset/Escenas, Purificación y Motor i18n
+### `v1.6.0 – v1.6.3` — Switches Táctiles, Modo Preset/Escenas y Motor i18n
 - Nuevos switches táctiles (`FAT`, `AIR`, `SYNC`) y menús de vidrio en PC idénticos a Android.
 - Barra segmentada **`Modo Preset | Modo Escenas`** en Android.
 - Rediseño del modal de Personalización en PC con vistas previas SVG de perillas.
-- Purificación completa de Live Studio (el Cancionero y Afinador pasaron exclusivamente a **Live Stage**) y nuevo traductor unificado `i18n.js` en 3 idiomas.
+- Enfoque 100% dedicado a la edición de Valeton GP-200 y nuevo traductor unificado `i18n.js` en 3 idiomas.
 
 ### `v1.5.7 – v1.5.9` — Instalador Windows `.exe` y Brillo Skin-Matched
 - Nuevo instalador autocontenido **`Live-Studio-Windows-Setup.exe`** (Inno Setup + ejecutable nativo sin requerir Python).
@@ -157,9 +159,6 @@ Crea automáticamente el acceso directo **Live Studio** en el menú de aplicacio
 
 ---
 
-## Ecosistema LiveStage Labs y Créditos
+## Créditos y tecnologías base
 
-- **Live Studio** — Editor dedicado para Valeton GP-200 (PC Windows/Linux & Android).
-- **Live Stage** — Compañero de escenario para bandas y músicos en vivo (Cancionero, Setlists, Afinador, Pads, M-VAVE Studio BLE/USB e integración nativa con Valeton GP-200).
-
-Desarrollado por **LiveStage Labs**, apoyado en la investigación abierta de la comunidad de **Valeton GP-200**, **Goaltoday MX42/MX43**, **Neural Amp Modeler (NAM)** y **TONE3000**.
+Live Studio se apoya en la investigación abierta de la comunidad de **Valeton GP-200**, **Goaltoday MX42/MX43**, **Neural Amp Modeler (NAM)** y **TONE3000**.
