@@ -157,19 +157,20 @@ function isLightTheme() {
 
 function pedalArtMode() {
   if (state.prefs.pedalStyle && state.prefs.pedalStyle !== "auto") return state.prefs.pedalStyle;
-  if (isLightTheme()) return "mono-light";
-  if (state.theme === "line6-helix" || state.theme === "neural-qc") return "helix-flat";
-  if (state.theme === "nux-quicktone" || state.theme === "boss-bts") return "realistic";
-  if (state.theme === "cyber-neon" || state.theme === "nord-frost") return "blueprint";
-  if (state.theme === "glyph-color" || state.theme === "gp200-hw") return "color-dark";
-  return "mono-dark";
+  return "realistic";
 }
 
 function activeKnobStyle() {
   if (state.prefs.knobStyle && state.prefs.knobStyle !== "auto") return state.prefs.knobStyle;
-  if (["gp200-hw", "line6-helix", "nux-quicktone", "neural-qc"].includes(state.theme)) return "hw";
-  if (["studio-amber", "boutique-cream", "boss-bts"].includes(state.theme)) return "classic";
   return "glyph";
+}
+
+function currentAccentHex() {
+  try {
+    const v = getComputedStyle(document.body).getPropertyValue("--accent").trim();
+    if (v) return v;
+  } catch (_) {}
+  return state.prefs.accent || "#10b981";
 }
 
 function saveUiPrefs() {
@@ -265,7 +266,7 @@ function applyPrefs(rerender = true) {
 }
 
 function applyTheme(themeId, rerender = true) {
-  state.prefs.theme = VALID_THEMES.includes(themeId) ? themeId : "glyph-dark";
+  state.prefs.theme = VALID_THEMES.includes(themeId) ? themeId : "onstage-blue";
   applyPrefs(rerender);
 }
 
@@ -2053,8 +2054,8 @@ async function loadGlobalSettings() {
 
 function actionGlowColor(name, fsIdx = -1) {
   const isLight = isLightTheme();
-  const isHw = state.theme === "gp200-hw";
-  const acc = state.prefs.accent || "#d71921";
+  const isHw = pedalArtMode() === "gp200-hw";
+  const acc = currentAccentHex();
   if (!name || name === "None") return isLight ? "#d9d9d9" : "#2a2a2a";
   if (name.startsWith("Scene") || name === "Capture") return isHw ? "#f59e0b" : acc;
   if (name === "Looper" || name === "Tuner") return isHw ? "#22c55e" : acc;
@@ -2380,9 +2381,9 @@ function drawEqSvg(eqMap) {
   const areaPts = `${xOf(20).toFixed(1)},${yOf(0).toFixed(1)} ${pts.join(" ")} ${xOf(20000).toFixed(1)},${yOf(0).toFixed(1)}`;
 
   const isLight = isLightTheme();
-  const isHw = state.theme === "gp200-hw";
-  const lineCol = state.prefs.accent || (isHw ? "#38bdf8" : (isLight ? "#0b0b0b" : "#f2f2f2"));
-  const dotBg = isHw ? "#38bdf8" : (isLight ? "#0b0b0b" : "#f2f2f2");
+  const isHw = pedalArtMode() === "gp200-hw";
+  const lineCol = currentAccentHex();
+  const dotBg = isHw ? "#38bdf8" : lineCol;
   const dotInk = isLight ? "#ffffff" : "#000000";
   const dotBorder = isLight ? "#ffffff" : "#000000";
 
@@ -2747,8 +2748,27 @@ async function openT3kModels(toneId) {
                 body: { modelUrl: m.modelUrl, filename: m.name, toneTitle: t.title, targetBlock, slot: slotIdx },
               });
               const targetLabel = targetBlock === "ir" ? `IR ${String(slotIdx + 1).padStart(2, "0")}` : (targetBlock === "nam" ? `NAM ${String(slotIdx + 1).padStart(2, "0")}` : `SnapTone (${targetBlock.toUpperCase()} #${slotIdx + 1})`);
-              $("t3kStatusBox").textContent = `✓ Guardado para ${targetLabel}: ${dl.filename}\n${dl.message || ""}`;
-              toast(`✓ Listo para ${targetLabel}: ${dl.filename}`, "ok");
+              const shortName = String(m.name || t.title || dl.filename || "TONE").replace(/\.[^.]+$/, "").slice(0, 16);
+              if (state.connected && targetBlock === "nam") {
+                await api("/api/nam/library/upload-to-device", {
+                  method: "POST",
+                  body: { filename: dl.filename, slot: slotIdx, name: shortName },
+                });
+                $("t3kStatusBox").textContent = `✓ Instalado en ${targetLabel}: ${dl.filename}`;
+                toast(`✓ Instalado en ${targetLabel}: ${shortName}`, "ok");
+                if (typeof refreshNamSlots === "function") refreshNamSlots().catch(() => {});
+              } else if (state.connected && targetBlock === "ir") {
+                await api("/api/ir/library/upload-to-device", {
+                  method: "POST",
+                  body: { filename: dl.filename, slot: slotIdx, name: shortName },
+                });
+                $("t3kStatusBox").textContent = `✓ Instalado en ${targetLabel}: ${dl.filename}`;
+                toast(`✓ Instalado en ${targetLabel}: ${shortName}`, "ok");
+                if (typeof refreshIrSlots === "function") refreshIrSlots().catch(() => {});
+              } else {
+                $("t3kStatusBox").textContent = `✓ Guardado para ${targetLabel}: ${dl.filename}\n${dl.message || ""}`;
+                toast(`✓ Listo para ${targetLabel}: ${dl.filename}`, "ok");
+              }
               await loadNamLibrary();
             } catch (err) {
               toast(err.message, "error");
@@ -3172,8 +3192,7 @@ function drawIrCurveSvg(curve) {
   const baseY = yOf(-48).toFixed(1);
   const area = `${xOf(curve[0].hz).toFixed(1)},${baseY} ${pts.join(" ")} ${xOf(curve[curve.length - 1].hz).toFixed(1)},${baseY}`;
   const isLight = isLightTheme();
-  const isHw = state.theme === "gp200-hw";
-  const col = state.prefs.accent || (isHw ? "#38bdf8" : (isLight ? "#0b0b0b" : "#f2f2f2"));
+  const col = currentAccentHex();
   svg.innerHTML = `
     <defs><linearGradient id="irGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="${col}" stop-opacity="0.28"/>

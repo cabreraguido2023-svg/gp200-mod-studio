@@ -595,6 +595,11 @@ class Handler(BaseHTTPRequestHandler):
                 raw = T3K.read_local_nam_bytes(str(body["filename"]))
                 res = DEVICE.upload_nam(int(body["slot"]), str(body["name"]), raw)
                 return self._send_json(res)
+            if path == "/api/ir/library/upload-to-device":
+                fname = str(body["filename"])
+                raw = T3K.read_local_nam_bytes(fname)
+                res = DEVICE.upload_user_ir(int(body["slot"]), str(body["name"]), raw, fname)
+                return self._send_json(res)
             if path == "/api/tone3000/key":
                 return self._send_json(T3K.set_publishable_key(str(body.get("key", ""))))
             if path == "/api/tone3000/disconnect":

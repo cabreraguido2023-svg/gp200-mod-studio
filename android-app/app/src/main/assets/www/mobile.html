@@ -2066,7 +2066,7 @@
     })();
 
     async function checkSilentCloudOta(manual = false) {
-      if (!HAS_ANDROID) return;
+      if (!HAS_ANDROID || IS_EMBEDDED_RIG) return;
       if (M.otaBusy && !manual) return;
       try {
         const branch = getOtaChannel();
@@ -2095,7 +2095,7 @@
             window.GP200Android.otaInstallApkFromUrl(apkUrl, String(rv.version || remoteVc));
           }
         } else if (manual) {
-          const okMsg = `✓ Al día: v${lv.versionName || "1.5.6"} (build ${localVc} · nube ${remoteVc} en ${branch}).`;
+          const okMsg = `✓ Al día: v${lv.versionName || "1.7.1"} (build ${localVc} · nube ${remoteVc} en ${branch}).`;
           if ($("mUpdOtaStatus")) $("mUpdOtaStatus").textContent = okMsg;
           if ($("mOtaStatusText")) $("mOtaStatusText").textContent = okMsg;
           toast(okMsg);
@@ -2108,14 +2108,16 @@
         }
       }
     }
-    setTimeout(() => checkSilentCloudOta(), 3200);
-    setInterval(() => checkSilentCloudOta(), 600000);
+    if (!IS_EMBEDDED_RIG) {
+      setTimeout(() => checkSilentCloudOta(), 3200);
+      setInterval(() => checkSilentCloudOta(), 600000);
+    }
 
     // Wire dedicated Updates (OTA) dock tab
     function refreshUpdatesTabInfo() {
       try {
         const lv = HAS_ANDROID && window.GP200Android.getAppVersionInfo ? JSON.parse(window.GP200Android.getAppVersionInfo() || "{}") : {};
-        if ($("mUpdVerBig")) $("mUpdVerBig").textContent = `v${lv.versionName || "1.5.4"}`;
+        if ($("mUpdVerBig")) $("mUpdVerBig").textContent = `v${lv.versionName || "1.7.1"}`;
         const ch = getOtaChannel();
         if ($("mUpdChanPill")) $("mUpdChanPill").textContent = ch === "dev" ? "Canal: Desarrollador (dev)" : "Canal: Estable (main)";
       } catch (_) {}
@@ -2196,64 +2198,10 @@
 
     async function checkCloudOtaUpdates(manual = false) {
       if (IS_EMBEDDED_RIG) return;
-      const repo = IS_LIVE_STAGE_APP
-        ? DEFAULT_CLOUD_OTA_REPO
-        : (localStorage.getItem("gp200_cloud_ota_repo") || DEFAULT_CLOUD_OTA_REPO).trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
-      const hint = IS_LIVE_STAGE_APP ? ($("mLsOtaHint") || $("mCloudOtaHint")) : $("mCloudOtaHint");
-      if (!repo || !repo.includes("/")) {
-        if (manual && hint) hint.textContent = "Ingresá un repo válido con formato usuario/repositorio.";
-        return;
-      }
-      const rawBase = `https://raw.githubusercontent.com/${repo}/main`;
-      try {
-        if (manual && hint) hint.textContent = `Consultando ${repo}...`;
-        const resp = await fetch(`${rawBase}/ota-manifest.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const rv = await resp.json();
-        // Always sync cloud worship pack automatically (works even without PC!)
-        if (rv.worshipPackHash) {
-          syncCloudWorshipPack(rawBase, rv.worshipPackHash).catch(() => {});
-        }
-        if (!HAS_ANDROID || M.otaBusy) {
-          if (hint) hint.textContent = `Nube sincronizada (${repo} · ${rv.worshipPackCount || 507} temas cristianos).`;
-          if (manual) toast("✓ Repertorio sincronizado con GitHub");
-          return;
-        }
-        const lv = JSON.parse(ANDROID_BRIDGE.getAppVersionInfo?.() || "{}");
-        const curUi = lv.uiHash || window.__BUNDLED_UI_HASH__ || "";
-        const uiDiff = !!(rv.uiHash && rv.uiHash !== curUi);
-        const remoteVc = Number(rv.apkVersionCode || 0);
-        const localVc = Number(lv.versionCode || 0);
-        const apkDiff = !!(remoteVc > 0 && localVc > 0 && remoteVc > localVc && rv.apkUrl);
-        if (apkDiff && manual && typeof ANDROID_BRIDGE.otaInstallApkFromUrl === "function") {
-          const apkFull = /^https?:\/\//i.test(rv.apkUrl) ? rv.apkUrl : `${rawBase}/${String(rv.apkUrl).replace(/^\/+/, "")}`;
-          if (hint) hint.textContent = `Descargando APK v${rv.apkVersionName || remoteVc}...`;
-          toast(`Descargando APK v${rv.apkVersionName || remoteVc}...`);
-          ANDROID_BRIDGE.otaInstallApkFromUrl(apkFull, rv.apkHash || String(remoteVc));
-          return;
-        }
-        if (uiDiff && (manual || (M.prefs.autoUpdate !== false && !isUserBusyForReload())) && typeof ANDROID_BRIDGE.otaUpdateUiFromCloud === "function") {
-          M.otaBusy = true;
-          if (hint) hint.textContent = `Actualizando UI desde GitHub (${rv.uiHash})...`;
-          if (manual) toast(`Actualizando a ${rv.uiHash}...`);
-          ANDROID_BRIDGE.otaUpdateUiFromCloud(rawBase, rv.uiHash);
-          return;
-        }
-        if (apkDiff && typeof ANDROID_BRIDGE.otaInstallApkFromUrl === "function") {
-          const apkFull = /^https?:\/\//i.test(rv.apkUrl) ? rv.apkUrl : `${rawBase}/${String(rv.apkUrl).replace(/^\/+/, "")}`;
-          rv.apkUrl = apkFull;
-          if (hint) hint.textContent = `Nueva APK v${rv.apkVersionName || remoteVc} lista en la nube.`;
-          $("mOtaBanner")?.classList.remove("hidden");
-          if ($("mOtaBannerText")) $("mOtaBannerText").textContent = `Nueva APK v${rv.apkVersionName || remoteVc} en la nube`;
-          if ($("mBtnOtaBannerGo")) $("mBtnOtaBannerGo").dataset.otaKind = "cloud_apk";
-          M.cloudVer = rv;
-          return;
-        }
-        if (hint) hint.textContent = `Al día con GitHub (${repo} · v${rv.apkVersionName || lv.versionName || "1.0"} · UI ${rv.uiHash || "—"}).`;
-        if (manual) toast("✓ Ya tenés la última versión");
-      } catch (e) {
-        if (manual && hint) hint.textContent = `No se encontró ota-manifest.json en ${repo} (${e.message}).`;
-      }
+      const hint = $("mCloudOtaHint");
+      if (manual && hint) hint.textContent = "Consultando servidor OTA en la nube...";
+      await checkSilentCloudOta(manual);
+      if (hint && $("mOtaStatusText")?.textContent) hint.textContent = $("mOtaStatusText").textContent;
     }
 
     function initMobileFsColorsAndCloudOta() {
@@ -2367,6 +2315,25 @@
       } catch (_) {}
     }, 950);
 
+    function syncEmbeddedLiveStageTheme() {
+      if (!IS_EMBEDDED_RIG) return;
+      try {
+        const lsRaw = JSON.parse(localStorage.getItem("ls_os_prefs_v2") || "null");
+        if (lsRaw && typeof lsRaw === "object") {
+          let changed = false;
+          if (lsRaw.accent && THEMES.some((t) => t.id === lsRaw.accent) && M.prefs.theme !== lsRaw.accent) {
+            M.prefs.theme = lsRaw.accent;
+            changed = true;
+          }
+          if (typeof lsRaw.darkMode === "boolean" && M.prefs.darkMode !== lsRaw.darkMode) {
+            M.prefs.darkMode = lsRaw.darkMode;
+            changed = true;
+          }
+          if (changed) applyPrefs();
+        }
+      } catch (_) {}
+    }
+
     function loadPrefs() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE.PREFS) || "{}");
@@ -2379,18 +2346,17 @@
       } catch (_) {}
       // If embedded inside Live Stage, mirror Live Stage's active color & dark/light mode seamlessly
       if (IS_EMBEDDED_RIG) {
-        try {
-          const lsRaw = JSON.parse(localStorage.getItem("ls_os_prefs_v2") || "null");
-          if (lsRaw && typeof lsRaw === "object") {
-            if (lsRaw.accent) M.prefs.theme = lsRaw.accent;
-            if (typeof lsRaw.darkMode === "boolean") M.prefs.darkMode = lsRaw.darkMode;
-          }
-        } catch (_) {}
+        syncEmbeddedLiveStageTheme();
       }
       if (LEGACY_MOBILE_THEME_MAP[M.prefs.theme]) M.prefs.theme = LEGACY_MOBILE_THEME_MAP[M.prefs.theme];
       if (!THEMES.some((t) => t.id === M.prefs.theme)) M.prefs.theme = "onstage-blue";
       if (typeof M.prefs.darkMode !== "boolean") M.prefs.darkMode = true;
       applyPrefs();
+    }
+    if (IS_EMBEDDED_RIG) {
+      window.addEventListener("storage", (e) => { if (!e.key || e.key === "ls_os_prefs_v2") syncEmbeddedLiveStageTheme(); });
+      window.addEventListener("focus", syncEmbeddedLiveStageTheme);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) syncEmbeddedLiveStageTheme(); });
     }
 
     function applyPrefs() {
@@ -2953,7 +2919,7 @@
     function renderPedalArt(ef) {
       if (window.PedalArt && typeof window.PedalArt.render === "function") {
         let mode = M.prefs.pedalStyle || "realistic";
-        if ((M.prefs.theme === "glyph-light" || M.prefs.theme === "boutique-cream") && mode === "mono-dark") {
+        if (M.prefs.darkMode === false && mode === "mono-dark") {
           mode = "mono-light";
         }
         return window.PedalArt.render(ef, mode);
@@ -3689,6 +3655,8 @@
                   const r = await api("/api/tone3000/download", { method: "POST", body: { modelUrl: url, filename: fn, toneTitle: tone.title || "", targetBlock, slot }, timeout: 20000 });
                   if (targetBlock === "nam") {
                     await api("/api/nam/library/upload-to-device", { method: "POST", body: { filename: r.filename, slot, name: shortName }, timeout: 30000 });
+                  } else if (targetBlock === "ir") {
+                    await api("/api/ir/library/upload-to-device", { method: "POST", body: { filename: r.filename, slot, name: shortName }, timeout: 30000 });
                   }
                   haptic();
                   toast(`✓ Listo '${shortName}' en ${tLbl}!`);
@@ -4886,8 +4854,8 @@
           return {
             transport: M.transport,
             connected: M.transport !== "offline",
-            slot: M.dev?.active_slot ?? -1,
-            preset: M.dev?.active_preset?.name || "",
+            slot: M.dev?.preset?.index ?? -1,
+            preset: M.dev?.preset?.name || "",
           };
         };
       } catch (_) {}

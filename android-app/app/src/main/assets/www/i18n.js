@@ -254,6 +254,437 @@
     "PERILLAS 1–6": ["KNOBS 1–6", "KNOBS 1–6"],
     "Página anterior": ["Previous page", "Página anterior"],
     "Página siguiente": ["Next page", "Próxima página"],
+
+    // Complete PC & Android UI coverage (Settings, I/O, Global, TONE3000, NAM/IR, Offline, OTA, Firmware, Connection)
+    "Nuevo": ["New", "Novo"],
+    "＋ Nuevo": ["＋ New", "＋ Novo"],
+    "Crear desde cero": ["Create from scratch", "Criar do zero"],
+    "＋ Crear desde cero": ["＋ Create from scratch", "＋ Criar do zero"],
+    "Clonar actual": ["Clone current", "Clonar atual"],
+    "⧉ Clonar actual": ["⧉ Clone current", "⧉ Clonar atual"],
+    "Releer Global": ["Reload Global", "Recarregar Global"],
+    "↻ Releer Global": ["↻ Reload Global", "↻ Recarregar Global"],
+    "Desconectar": ["Disconnect", "Desconectar"],
+    "Guardar Key": ["Save Key", "Salvar Key"],
+    "Últimos": ["Latest", "Recentes"],
+    "Pedalera": ["Pedalboard", "Pedaleira"],
+    "Estudio": ["Studio", "Estúdio"],
+    "Función": ["Function", "Função"],
+    "Música": ["Music", "Música"],
+    "Afinador": ["Tuner", "Afinador"],
+    "Abrir Patcher": ["Open Patcher", "Abrir Patcher"],
+    "Abrir en TONE3000 ↗": ["Open on TONE3000 ↗", "Abrir no TONE3000 ↗"],
+    "Guardar .bin": ["Save .bin", "Salvar .bin"],
+    "Descargar .bin": ["Download .bin", "Baixar .bin"],
+    "⬇ Descargar .bin": ["⬇ Download .bin", "⬇ Baixar .bin"],
+    "Cargar .nam": ["Upload .nam", "Carregar .nam"],
+    "⬆ Cargar .nam": ["⬆ Upload .nam", "⬆ Carregar .nam"],
+    "Cargar .wav": ["Upload .wav", "Carregar .wav"],
+    "⬆ Cargar .wav": ["⬆ Upload .wav", "⬆ Carregar .wav"],
+    "Subir IR a GP-200": ["Upload IR to GP-200", "Enviar IR para GP-200"],
+    "⬆ Subir al slot elegido": ["⬆ Upload to selected slot", "⬆ Enviar ao slot escolhido"],
+    "⬇ Cargar en pedalera": ["⬇ Load to pedalboard", "⬇ Carregar na pedaleira"],
+    "⬇ Descargar offline": ["⬇ Download offline", "⬇ Baixar offline"],
+    "⬇ Exportar .json": ["⬇ Export .json", "⬇ Exportar .json"],
+    "⬆ Importar .json": ["⬆ Import .json", "⬆ Importar .json"],
+    "⬇ Traer": ["⬇ Pull", "⬇ Importar"],
+    "⬇ Buscar e instalar actualización (APK)": ["⬇ Check & install update (APK)", "⬇ Buscar e instalar atualização (APK)"],
+    "↻ Buscar USB": ["↻ Scan USB", "↻ Buscar USB"],
+    "↻ Buscar en GitHub (requiere Wi-Fi)": ["↻ Check GitHub (requires Wi-Fi)", "↻ Verificar no GitHub (requer Wi-Fi)"],
+    "▶ Reproducir Ritmo": ["▶ Play Rhythm", "▶ Tocar Ritmo"],
+    "▶ Oír": ["▶ Listen", "▶ Ouvir"],
+    "Renombrar slot": ["Rename slot", "Renomear slot"],
+    "Color propio:": ["Custom color:", "Cor própria:"],
+    "Carpeta local:": ["Local folder:", "Pasta local:"],
+    "Guardar como Stock Original": ["Save as Stock Original", "Salvar como Stock Original"],
+    "Guardar como Firmware Mod": ["Save as Mod Firmware", "Salvar como Firmware Mod"],
+    "Stock Original (volver a fábrica)": ["Stock Original (factory restore)", "Stock Original (voltar de fábrica)"],
+    "Guía Segura: Actualizar Mod o Volver a Stock": ["Safe Guide: Update Mod or Restore Stock", "Guia Seguro: Atualizar Mod ou Voltar ao Stock"],
+    "Custom Firmware Studio (UI Pantalla + LEDs + TNT)": ["Custom Firmware Studio (LCD UI + LEDs + TNT)", "Custom Firmware Studio (Tela LCD + LEDs + TNT)"],
+    "Renderizado directo con los 146 gráficos emWin RLE reales de tu binario. Sin mover punteros y con recálculo automático de checksum.": [
+      "Direct rendering using the 146 real emWin RLE graphics from your binary. Zero pointer shifts with automatic checksum recalculation.",
+      "Renderização direta com os 146 gráficos emWin RLE reais do seu binário. Sem mover ponteiros e com recálculo automático de checksum.",
+    ],
+    "1. ESTILO DE BLOQUES DE EFECTOS EN LA PANTALLA": ["1. EFFECT BLOCK STYLE ON LCD", "1. ESTILO DOS BLOCOS DE EFEITOS NA TELA"],
+    "2. TEMA VISUAL DE LA PANTALLA LCD": ["2. LCD SCREEN VISUAL THEME", "2. TEMA VISUAL DA TELA LCD"],
+    "3. COLOR DEL LED SAVE (MÁSCARA RGB 1–7)": ["3. SAVE LED COLOR (RGB MASK 1–7)", "3. COR DO LED SAVE (MÁSCARA RGB 1–7)"],
+    "3. Modo Bootloader": ["3. Bootloader Mode", "3. Modo Bootloader"],
+    "Biblioteca de Firmwares (.bin Stock & Mod)": ["Firmware Library (.bin Stock & Mod)", "Biblioteca de Firmwares (.bin Stock & Mod)"],
+    "· Verificación SHA-256 automática.": ["· Automatic SHA-256 verification.", "· Verificação SHA-256 automática."],
+    ", funciona 100% offline desde acá mismo.": [", works 100% offline right from here.", ", funciona 100% offline direto daqui."],
+    "Tocá \"Buscar en GitHub\" para ver la última versión publicada por Goaltoday.": [
+      "Tap \"Check GitHub\" to see the latest release published by Goaltoday.",
+      "Toque em \"Verificar no GitHub\" para ver a última versão publicada por Goaltoday.",
+    ],
+    "Respaldá tus 256 presets en": ["Back up your 256 presets in", "Faça backup dos seus 256 presets em"],
+    "con un clic.": ["with one click.", "com um clique."],
+    "Abrí el patcher": ["Open the patcher", "Abra o patcher"],
+    "descargado, cargá tu": ["downloaded, load your", "baixado, carregue seu"],
+    "stock v1.8.0/1.8.2 y generá el": ["stock v1.8.0/1.8.2 and generate the", "stock v1.8.0/1.8.2 e gere o"],
+    "Desconectá la fuente de 9V. Mantené apretados los": ["Unplug the 9V power supply. Hold down the", "Desconecte a fonte de 9V. Segure os"],
+    "2 footswitches centrales superiores + perilla PARA": ["2 upper-center footswitches + PARA knob", "2 footswitches centrais superiores + knob PARA"],
+    "y volvé a enchufar la fuente.": ["and plug power back in.", "e reconecte a fonte."],
+    "Usá el updater oficial de Valeton (Windows o VM KVM con USB passthrough) y elegí el": [
+      "Use the official Valeton updater (Windows or KVM VM with USB passthrough) and choose the",
+      "Use o updater oficial da Valeton (Windows ou VM KVM com USB passthrough) e escolha o",
+    ],
+    "nuevo o el stock original. No desconectes hasta que reinicie.": [
+      "new or original stock file. Do not unplug until it reboots.",
+      "novo ou stock original. Não desconecte até reiniciar.",
+    ],
+
+    // Global, I/O, MIDI, EXP, Drum
+    "COMBINACIONES DOBLES (TAP SIMULTÁNEO)": ["DUAL COMBINATIONS (SIMULTANEOUS TAP)", "COMBINAÇÕES DUPLAS (TOQUE SIMULTÂNEO)"],
+    "Entrada, Cabina y Pantalla": ["Input, Cabinet & Display", "Entrada, Gabinete e Tela"],
+    "Ajustes de nivel de guitarra, simulación de cabina por canal y vista principal de la pantalla LCD.": [
+      "Guitar input level, per-channel cab simulation, and main LCD screen view settings.",
+      "Ajustes de nível da guitarra, simulação de gabinete por canal e vista principal da tela LCD.",
+    ],
+    "Controlá la señal Wet/Dry que sale por USB a tu DAW en Linux y el volumen de monitoreo.": [
+      "Control the Wet/Dry USB signal sent to your DAW and monitoring volume.",
+      "Controle o sinal Wet/Dry enviado por USB ao seu DAW e o volume de monitoramento.",
+    ],
+    "Global EQ · Paramétrico de 4 Bandas": ["Global EQ · 4-Band Parametric", "Global EQ · Paramétrico de 4 Bandas"],
+    "GLOBAL EQ · PARAMÉTRICO 4 BANDAS": ["GLOBAL EQ · 4-BAND PARAMETRIC", "GLOBAL EQ · PARAMÉTRICO 4 BANDAS"],
+    "Ecualización global en la salida principal (se aplica a todos los presets).": [
+      "Global EQ on the main output (applies to all presets).",
+      "Equalização global na saída principal (aplica-se a todos os presets).",
+    ],
+    "Se aplica a la salida principal de toda la GP-200.": [
+      "Applied to the main output across the entire GP-200.",
+      "Aplica-se à saída principal de toda a GP-200.",
+    ],
+    "Configuración MIDI y Clock": ["MIDI & Clock Settings", "Configuração MIDI e Clock"],
+    "Canales DIN 5-pin y USB-MIDI. Nota: si elegís Clock externo, el TAP Tempo físico queda sincronizado al reloj entrante.": [
+      "DIN 5-pin and USB-MIDI channels. Note: with external Clock enabled, physical TAP Tempo syncs to the incoming clock.",
+      "Canais DIN 5-pin e USB-MIDI. Nota: com Clock externo ativado, o TAP Tempo físico sincroniza com o clock recebido.",
+    ],
+    "Pedal EXP2 / Footswitches Externos": ["EXP2 Pedal / External Footswitches", "Pedal EXP2 / Footswitches Externos"],
+    "Configurá el jack TRS trasero EXP2/FS para un pedal de expresión externo o 1–2 switches adicionales.": [
+      "Configure the rear EXP2/FS TRS jack for an external expression pedal or 1–2 extra switches.",
+      "Configure o jack TRS traseiro EXP2/FS para um pedal de expressão externo ou 1–2 switches extras.",
+    ],
+    "PATRÓN DE BATERÍA (100 RITMOS)": ["DRUM PATTERN (100 RHYTHMS)", "PADRÃO DE BATERIA (100 RITMOS)"],
+    "Patrón de batería": ["Drum pattern", "Padrão de bateria"],
+    "Volumen Batería": ["Drum Volume", "Volume da Bateria"],
+    "Tempo Batería": ["Drum Tempo", "Tempo da Bateria"],
+    "Volumen del Preset": ["Preset Volume", "Volume do Preset"],
+    "Master Volume (Global)": ["Master Volume (Global)", "Volume Master (Global)"],
+    "Guardar Preset en GP-200": ["Save Preset to GP-200", "Salvar Preset na GP-200"],
+    "Guardar preset en GP-200": ["Save preset to GP-200", "Salvar preset na GP-200"],
+    "A.GT (Acústica)": ["A.GT (Acoustic)", "A.GT (Violão)"],
+    "E.GT (Eléctrica)": ["E.GT (Electric)", "E.GT (Guitarra)"],
+    "OFF (con Cab)": ["OFF (with Cab)", "OFF (com Cab)"],
+    "ON (sin Cab)": ["ON (No Cab)", "ON (sem Cab)"],
+    "CONFIGURACIÓN GLOBAL GP-200": ["GP-200 GLOBAL SETTINGS", "CONFIGURAÇÃO GLOBAL GP-200"],
+    "Modo de Footswitches": ["Footswitch Mode", "Modo dos Footswitches"],
+    "ENTRADA (IN) & SALIDA (OUT) GLOBAL": ["GLOBAL INPUT (IN) & OUTPUT (OUT)", "ENTRADA (IN) & SAÍDA (OUT) GLOBAL"],
+    "PEDALES EXT": ["EXT PEDALS", "PEDAIS EXT"],
+    "TALÓN 0%": ["HEEL 0%", "CALCANHAR 0%"],
+    "ARCHIVO IMPULSO .WAV": [".WAV IMPULSE FILE", "ARQUIVO IMPULSO .WAV"],
+    "CURVA DE FRECUENCIA DEL IR (25 HZ – 20 KHZ)": ["IR FREQUENCY RESPONSE (25 HZ – 20 KHZ)", "CURVA DE FREQUÊNCIA DO IR (25 HZ – 20 KHZ)"],
+    "Elegí un .wav para previsualizar su curva": ["Choose a .wav file to preview its curve", "Escolha um .wav para visualizar sua curva"],
+    "Seleccioná un slot IR (01–20) y cargá un archivo .wav para ver su curva y subirlo.": [
+      "Select an IR slot (01–20) and load a .wav file to preview its curve and upload it.",
+      "Selecione um slot IR (01–20) e carregue um arquivo .wav para ver sua curva e enviar.",
+    ],
+    "Capturas (.nam)": ["Captures (.nam)", "Capturas (.nam)"],
+    "TONE3000 · CAPTURAS NAM A2 LITE": ["TONE3000 · NAM A2 LITE CAPTURES", "TONE3000 · CAPTURAS NAM A2 LITE"],
+    "Buscá cualquier ampli, pedal o IR en TONE3000 para guardarlo en tus listas.": [
+      "Search any amp, pedal or IR on TONE3000 to save it to your lists.",
+      "Busque qualquer ampli, pedal ou IR no TONE3000 para salvar nas suas listas.",
+    ],
+    "Buscá amplis y pedales NAM compatibles con tu GP-200.": [
+      "Search NAM amps & pedals compatible with your GP-200.",
+      "Busque amplis e pedais NAM compatíveis com sua GP-200.",
+    ],
+    "Desactivado = todos": ["Off = all", "Desativado = todos"],
+    "Tocá": ["Tap", "Toque"],
+    "o buscá un ampli arriba (requiere estar conectado a tu PC con TONE3000 autorizado, o tocá": [
+      "or search an amp above (requires PC connection with TONE3000 signed in, or tap",
+      "ou busque um ampli acima (requer conexão ao PC com TONE3000 autorizado, ou toque",
+    ],
+    "para explorar directo en el navegador).": ["to browse directly in your browser).", "para explorar direto no navegador)."],
+    "¿EN QUÉ BLOQUE CARGAR?": ["WHICH BLOCK TO LOAD INTO?", "EM QUAL BLOCO CARREGAR?"],
+    "CARGAR EN LA GP-200": ["LOAD TO GP-200", "CARREGAR NA GP-200"],
+    "Slot NAM destino en GP-200": ["Target NAM slot on GP-200", "Slot NAM de destino na GP-200"],
+
+    // Offline, OTA & Connection
+    "Armá sonidos sin la pedalera o traelos desde tu celular. Guardados en": [
+      "Build tones without the pedalboard or pull them from your phone. Saved in",
+      "Monte timbres sem a pedaleira ou traga do celular. Salvos em",
+    ],
+    "GUARDADOS EN ESTE TELÉFONO": ["SAVED ON THIS PHONE", "SALVOS NESTE CELULAR"],
+    "TRAER PRESETS DESDE TU PC": ["PULL PRESETS FROM YOUR PC", "TRAZER PRESETS DO SEU PC"],
+    "RESPALDO E IMPORTACIÓN": ["BACKUP & IMPORT", "BACKUP E IMPORTAÇÃO"],
+    "MODO OFFLINE (SIN PC NI PEDALERA)": ["OFFLINE MODE (NO PC OR PEDALBOARD)", "MODO OFFLINE (SEM PC NEM PEDALEIRA)"],
+    "GP-200 DIRECTO POR CABLE USB-C (SIN PC)": ["GP-200 DIRECT VIA USB-C CABLE (NO PC)", "GP-200 DIRETO POR CABO USB-C (SEM PC)"],
+    "CONEXIÓN · GP-200 MOD STUDIO": ["CONNECTION · LIVE STUDIO", "CONEXÃO · LIVE STUDIO"],
+    "Elegí cómo querés conectarte": ["Choose how you want to connect", "Escolha como deseja conectar"],
+    "Buscar mi PC (Wi-Fi / Hotspot)": ["Find my PC (Wi-Fi / Hotspot)", "Buscar meu PC (Wi-Fi / Hotspot)"],
+    "Buscar mi PC": ["Find my PC", "Buscar meu PC"],
+    "Buscar PC": ["Find PC", "Buscar PC"],
+    "Red Casa": ["Home Wi-Fi", "Rede Casa"],
+    "Conexión manual por IP": ["Manual IP connection", "Conexão manual por IP"],
+    "Conectar manualmente": ["Connect manually", "Conectar manualmente"],
+    "Activá el": ["Turn on", "Ative o"],
+    "Hotspot de tu teléfono": ["your phone's Hotspot", "Hotspot do seu celular"],
+    "(o usá el mismo Wi-Fi) y tocá": ["(or use the same Wi-Fi) and tap", "(ou use o mesmo Wi-Fi) e toque"],
+    "Enchufá un cable": ["Plug a cable", "Conecte um cabo"],
+    "directo del teléfono a la Valeton GP-200 para editar presets, cadena, modelos y perillas sin llevar la PC al show.": [
+      "straight from your phone to the Valeton GP-200 to edit presets, chain, models & knobs without bringing a PC to the gig.",
+      "direto do celular para a Valeton GP-200 para editar presets, cadeia, modelos e knobs sem levar o PC ao show.",
+    ],
+    "Conectar GP-200 por USB-C": ["Connect GP-200 via USB-C", "Conectar GP-200 via USB-C"],
+    "Creá y editá presets completos con los 300+ efectos de la GP-200 donde quieras. Al volver a casa los sincronizás como": [
+      "Create and edit complete presets with 300+ GP-200 effects anywhere. Back home, sync them as",
+      "Crie e edite presets completos com os 300+ efeitos da GP-200 onde quiser. Ao voltar para casa sincronize como",
+    ],
+    "reales en tu PC con un toque.": ["files to your PC in one tap.", "reais no seu PC com um toque."],
+    "Entrar en Modo Offline": ["Enter Offline Mode", "Entrar no Modo Offline"],
+    "Catálogo listo": ["Catalog ready", "Catálogo pronto"],
+    "Nueva versión disponible en tu PC": ["New version available on your PC", "Nova versão disponível no seu PC"],
+    "ACTUALIZAR APP DESDE TU PC": ["UPDATE APP FROM YOUR PC", "ATUALIZAR APP DO SEU PC"],
+    "Actualizá la app directo desde tu PC sin volver a mandar archivos.": [
+      "Update the app directly from your PC without transferring files manually.",
+      "Atualize o app direto do seu PC sem precisar enviar arquivos de novo.",
+    ],
+    "Actualizar automáticamente desde mi PC": ["Auto-update from my PC", "Atualizar automaticamente do meu PC"],
+    "Actualizar UI (0.5s)": ["Update UI (0.5s)", "Atualizar UI (0.5s)"],
+    "Instalar nuevo APK": ["Install new APK", "Instalar novo APK"],
+    "ACTUALIZACIÓN EN LA NUBE (SIN PC · GITHUB)": ["CLOUD UPDATE (NO PC · OTA)", "ATUALIZAÇÃO NA NUVEM (SEM PC · OTA)"],
+    "Guardá tu repo de GitHub para que la app se actualice sola por 4G/Wi-Fi sin conectarte a la PC.": [
+      "Keep cloud updates active so the app updates over Wi-Fi/4G without connecting to your PC.",
+      "Mantenha as atualizações na nuvem ativas para o app atualizar por Wi-Fi/4G sem precisar do PC.",
+    ],
+    "Cada actualización incluye la app y la interfaz completas en una sola APK.": [
+      "Each update includes the full app and interface in a single APK.",
+      "Cada atualização inclui o app e a interface completos em um único APK.",
+    ],
+    "Copiá presets offline de tu computadora al teléfono para editarlos fuera de casa.": [
+      "Copy offline presets from your computer to your phone to edit them anywhere.",
+      "Copie presets offline do seu computador para o celular para editar fora de casa.",
+    ],
+    "Conectate a tu PC con la GP-200 para editar el Ecualizador Global.": [
+      "Connect to your PC with the GP-200 to edit the Global EQ.",
+      "Conecte-se ao seu PC com a GP-200 para editar o Equalizador Global.",
+    ],
+    "Conectate a tu PC con la GP-200 para leer la configuración global.": [
+      "Connect to your PC with the GP-200 to read global settings.",
+      "Conecte-se ao seu PC com a GP-200 para ler a configuração global.",
+    ],
+    "Conectate a tu PC con la GP-200 para usar la caja de ritmos.": [
+      "Connect to your PC with the GP-200 to use the drum machine.",
+      "Conecte-se ao seu PC com a GP-200 para usar a bateria eletrônica.",
+    ],
+    "Conectate a tu PC para usar ritmos": ["Connect to your PC to use drums", "Conecte-se ao PC para usar ritmos"],
+    "Control desde tu Celular · Wi-Fi & Hotspot": ["Control from Your Phone · Wi-Fi & Hotspot", "Controle pelo Celular · Wi-Fi & Hotspot"],
+    "Conectá tu Android a esta PC por el Wi-Fi de casa o creando una zona Wi-Fi privada (sin internet ni router).": [
+      "Connect your Android phone to this PC over home Wi-Fi or a private Hotspot (no internet or router needed).",
+      "Conecte seu Android a este PC pelo Wi-Fi de casa ou criando uma rede Wi-Fi privada (sem internet nem roteador).",
+    ],
+    "Control Móvil desactivado": ["Mobile Control disabled", "Controle Móvel desativado"],
+    "Solo dispositivos en tu red local (Wi-Fi o Hotspot GP-200) con el PIN de 4 dígitos pueden conectarse.": [
+      "Only devices on your local network (Wi-Fi or GP-200 Hotspot) can connect.",
+      "Apenas dispositivos na sua rede local (Wi-Fi ou Hotspot GP-200) podem se conectar.",
+    ],
+    "Hotspot GP-200 (Sin Internet)": ["GP-200 Hotspot (No Internet)", "Hotspot GP-200 (Sem Internet)"],
+    "ZONA WI-FI DIRECTA DESDE ESTA PC": ["DIRECT WI-FI HOTSPOT FROM THIS PC", "ZONA WI-FI DIRETA DESTE PC"],
+    "URL EN TU RED LOCAL": ["URL ON YOUR LOCAL NETWORK", "URL NA SUA REDE LOCAL"],
+    "NOMBRE DE RED (SSID)": ["NETWORK NAME (SSID)", "NOME DA REDE (SSID)"],
+    "NOMBRE EN PANTALLA GP-200 (1–16 ASCII)": ["GP-200 DISPLAY NAME (1–16 ASCII)", "NOME NA TELA DA GP-200 (1–16 ASCII)"],
+    "PIN DE ACCESO (4 DÍGITOS)": ["ACCESS PIN (4 DIGITS)", "PIN DE ACESSO (4 DÍGITOS)"],
+    "CONTRASEÑA WI-FI (MÍN. 8 CARACTERES)": ["WI-FI PASSWORD (MIN. 8 CHARS)", "SENHA WI-FI (MÍN. 8 CARACTERES)"],
+    "Activar Hotspot GP-200": ["Enable GP-200 Hotspot", "Ativar Hotspot GP-200"],
+    "Descargar APK Android": ["Download Android APK", "Baixar APK Android"],
+    "Bajar APK Android": ["Download Android APK", "Baixar APK Android"],
+    "Abrí": ["Open", "Abra"],
+    ", o escaneá el QR. También podés bajar el APK nativo:": [", or scan the QR. You can also download the native APK:", ", ou escaneie o QR. Você também pode baixar o APK nativo:"],
+    "Escaneá este QR con la cámara de tu A15 para unirte al Wi-Fi": ["Scan this QR with your phone camera to join Wi-Fi", "Escaneie este QR com a câmera do celular para entrar no Wi-Fi"],
+    "sin internet": ["without internet", "sem internet"],
+    "CÓMO USARLO EN VIVO SIN WI-FI NI INTERNET": ["HOW TO USE LIVE WITHOUT WI-FI OR INTERNET", "COMO USAR AO VIVO SEM WI-FI NEM INTERNET"],
+    "acá arriba (tu PC emite su propia red Wi-Fi privada en": ["above (your PC creates its own private Wi-Fi network at", "acima (seu PC cria sua própria rede Wi-Fi privada em"],
+    "Unite con tu A15 escaneando el QR Wi-Fi (si Samsung pregunta, tocá": ["Join on your phone by scanning the Wi-Fi QR (if prompted, tap", "Conecte seu celular escaneando o QR Wi-Fi (se perguntar, toque"],
+    "Mantener conexión sin internet": ["Keep connection without internet", "Manter conexão sem internet"],
+    "en tu A15 → tocá": ["on your phone → tap", "no seu celular → toque"],
+    "· Conectá tu A15 a": ["· Connect your phone to", "· Conecte seu celular a"],
+    "y abrí": ["and open", "e abra"],
+    "Copiar comando": ["Copy command", "Copiar comando"],
+    "Copiar URL": ["Copy URL", "Copiar URL"],
+    "Corré esto una sola vez en terminal para habilitar tanto tu Wi-Fi de casa como el Hotspot GP-200 (10.42.0.1) y el autodescubrimiento:": [
+      "Run this once in terminal to allow home Wi-Fi, GP-200 Hotspot (10.42.0.1), and auto-discovery:",
+      "Execute isso uma única vez no terminal para liberar o Wi-Fi de casa, o Hotspot GP-200 (10.42.0.1) e a autodescoberta:",
+    ],
+
+    // Controls / EXP / Quick Knobs instructions
+    "Tocá cualquier footswitch CTRL 1–8 de la pedalera y después hacé clic en los pedales de abajo para asignarlos o quitarlos en vivo.": [
+      "Click any CTRL 1–8 footswitch on the pedalboard, then click pedals below to assign or remove them live.",
+      "Clique em qualquer footswitch CTRL 1–8 da pedaleira e depois clique nos pedais abaixo para atribuir ou remover ao vivo.",
+    ],
+    "Elegí el banco de expresión, probá el barrido del pedal y arrastrá las perillas MIN (talón) y MAX (punta) en tiempo real.": [
+      "Pick the expression bank, test the pedal sweep, and drag MIN (heel) and MAX (toe) knobs in real time.",
+      "Escolha o banco de expressão, teste o curso do pedal e arraste os knobs MIN (calcanhar) e MAX (ponta) em tempo real.",
+    ],
+    "Tocá una de las 3 perillas físicas bajo la pantalla de la GP-200 y elegí el bloque y parámetro que va a controlar.": [
+      "Click one of the 3 physical knobs under the GP-200 screen and choose which block & parameter it controls.",
+      "Clique em um dos 3 knobs físicos abaixo da tela da GP-200 e escolha o bloco e parâmetro que ele controla.",
+    ],
+    "Mové el barrido para ver el valor exacto en cada destino": ["Move the sweep to preview the exact value on each target", "Mova o pedal para ver o valor exato em cada destino"],
+
+    // Tooltips, Placeholders & Buttons
+    "Funciona 100% local por USB sin necesidad de internet": ["Works 100% locally over USB with no internet required", "Funciona 100% local por USB sem precisar de internet"],
+    "Editor & Escenas": ["Editor & Scenes", "Editor & Cenas"],
+    "Global & Footswitches": ["Global & Footswitches", "Global & Footswitches"],
+    "Librería & Backups": ["Library & Backups", "Biblioteca & Backups"],
+    "Cambiar tema visual del editor": ["Change visual theme", "Alterar tema visual do editor"],
+    "Personalizar modo oscuro, estilo Glass, colores, perillas e íconos": ["Customize dark/light mode, Glass colors, knobs & pedals", "Personalizar modo escuro/claro, cores Glass, knobs e pedais"],
+    "Releer estado desde la pedalera": ["Reload state from pedalboard", "Recarregar estado da pedaleira"],
+    "Escuchá este borrador en vivo en tu GP-200 sin borrar ningún slot": ["Audition this draft live on your GP-200 without overwriting any slot", "Teste este rascunho ao vivo na GP-200 sem apagar nenhum slot"],
+    "Elegir preset de la GP-200": ["Choose GP-200 preset", "Escolher preset da GP-200"],
+    "Leer los 256 nombres reales desde la GP-200 y guardarlos en caché": ["Read all 256 real preset names from GP-200 and cache them", "Ler todos os 256 nomes reais da GP-200 e salvar em cache"],
+    "Enter para aplicar": ["Press Enter to apply", "Pressione Enter para aplicar"],
+    "Copiar tono actual al otro banco": ["Copy current tone to the other bank", "Copiar timbre atual para o outro banco"],
+    "Descargar preset .prst": ["Download .prst preset", "Baixar preset .prst"],
+    "Exportar las 4 escenas (.gpscene)": ["Export all 4 scenes (.gpscene)", "Exportar as 4 cenas (.gpscene)"],
+    "Restaurar .gpscene": ["Restore .gpscene", "Restaurar .gpscene"],
+    "Ajuste rápido de Entrada (Input Level / Mode / USB Rec)": ["Quick Input settings (Input Level / Mode / USB Rec)", "Ajuste rápido de Entrada (Input Level / Mode / USB Rec)"],
+    "Ajuste rápido de Salida (Master Vol / Preset Vol / No CAB / USB Monitor)": ["Quick Output settings (Master Vol / Preset Vol / No CAB / USB Monitor)", "Ajuste rápido de Saída (Master Vol / Preset Vol / No CAB / USB Monitor)"],
+    "Click para cambiar familia del bloque": ["Click to change block family", "Clique para mudar a família do bloco"],
+    "Click para cambiar el modelo / algoritmo": ["Click to change model / algorithm", "Clique para mudar o modelo / algoritmo"],
+    "Copiar este bloque y sus perillas": ["Copy this block and its knobs", "Copiar este bloco e seus knobs"],
+    "Pegar bloque copiado aquí": ["Paste copied block here", "Colar bloco copiado aqui"],
+    "Mostrar u ocultar ficha técnica y emulación": ["Show or hide gear tech sheet", "Mostrar ou ocultar ficha técnica e emulação"],
+    "Click en el pedal para activar / bypass en vivo": ["Click pedal to toggle active / bypass live", "Clique no pedal para ativar / bypass ao vivo"],
+    "Cambiar conexión (Wi-Fi / Hotspot / USB GP-200 / Offline)": ["Switch connection (Wi-Fi / Hotspot / USB GP-200 / Offline)", "Mudar conexão (Wi-Fi / Hotspot / USB GP-200 / Offline)"],
+    "Modo Preset o Modo Escenas": ["Preset Mode or Scene Mode", "Modo Preset ou Modo Cenas"],
+    "Familia del bloque": ["Block family", "Família do bloco"],
+    "Mover bloque a la izquierda": ["Move block left", "Mover bloco para a esquerda"],
+    "Mover bloque a la derecha": ["Move block right", "Mover bloco para a direita"],
+    "Buscar CC o función (ej: tuner, looper, volume)...": ["Search CC or function (e.g. tuner, looper, volume)...", "Buscar CC ou função (ex: tuner, looper, volume)..."],
+    "Buscar ampli, pedal o cabina en TONE3000...": ["Search amp, pedal or cab on TONE3000...", "Buscar ampli, pedal ou gabinete no TONE3000..."],
+    "Buscar preset offline...": ["Search offline preset...", "Buscar preset offline..."],
+    "Buscar en mis presets offline...": ["Search my offline presets...", "Buscar nos meus presets offline..."],
+    "Buscar modelo o efecto...": ["Search model or effect...", "Buscar modelo ou efeito..."],
+    "Ir a preset (01A–64D), bloque o efecto...": ["Jump to preset (01A–64D), block or effect...", "Ir para preset (01A–64D), bloco ou efeito..."],
+    "Actualizar lista": ["Refresh list", "Atualizar lista"],
+    "Volver a los valores por defecto": ["Restore factory defaults", "Restaurar padrões de fábrica"],
+    "Actualizar redes e IPs": ["Refresh networks & IPs", "Atualizar redes e IPs"],
+    "Generar un nuevo PIN de 4 dígitos": ["Generate a new 4-digit PIN", "Gerar um novo PIN de 4 dígitos"],
+
+    // Dynamic toasts, confirms & empty states
+    "Apariencia restablecida a fábrica": ["Appearance reset to defaults", "Aparência restaurada de fábrica"],
+    "App actualizada automáticamente ✓": ["App updated automatically ✓", "App atualizado automaticamente ✓"],
+    "Biblioteca offline vacía": ["Offline library is empty", "Biblioteca offline vazia"],
+    "Cadena en bypass": ["Chain bypassed", "Cadeia em bypass"],
+    "Conectá la GP-200 para ajustar el nivel de entrada global.": ["Connect GP-200 to adjust global input level.", "Conecte a GP-200 para ajustar o nível de entrada global."],
+    "Descargando GP200-Mod-Studio.apk...": ["Downloading Live Studio Android APK...", "Baixando APK do Live Studio Android..."],
+    "Descargando GP200-Studio-Offline.html...": ["Downloading offline editor HTML...", "Baixando editor offline HTML..."],
+    "Disponible desde el APK de Android": ["Available in the Android APK", "Disponível no APK do Android"],
+    "Disponible en el APK nativo de Android": ["Available in the native Android APK", "Disponível no APK nativo do Android"],
+    "Elegí un archivo .bin o .zip": ["Choose a .bin or .zip file", "Escolha um arquivo .bin ou .zip"],
+    "Elegí un archivo .nam primero": ["Choose a .nam file first", "Escolha um arquivo .nam primeiro"],
+    "Elegí un archivo .wav primero": ["Choose a .wav file first", "Escolha um arquivo .wav primeiro"],
+    "Eliminado del teléfono": ["Deleted from phone", "Removido do celular"],
+    "Error en autorización de TONE3000": ["TONE3000 authorization error", "Erro na autorização do TONE3000"],
+    "Error leyendo configuración global:": ["Error reading global settings:", "Erro ao ler configuração global:"],
+    "Escenas .gpscene restauradas. Recordá Guardar en GP-200.": [".gpscene scenes restored. Remember to Save to GP-200.", "Cenas .gpscene restauradas. Lembre de Salvar na GP-200."],
+    "Escribí el nuevo nombre (1–16 caracteres)": ["Enter the new name (1–16 chars)", "Digite o novo nome (1–16 caracteres)"],
+    "Escribí qué ampli o pedal querés buscar": ["Type the amp or pedal you want to search", "Digite qual ampli ou pedal deseja buscar"],
+    "Escribí un nombre (1–16 caracteres)": ["Enter a name (1–16 chars)", "Digite um nome (1–16 caracteres)"],
+    "Este algoritmo no expone parámetros asignables.": ["This algorithm exposes no assignable parameters.", "Este algoritmo não possui parâmetros atribuíveis."],
+    "Este tono no trae modelos Architecture 2 publicados en el feed.": ["This tone has no Architecture 2 models published in the feed.", "Este timbre não possui modelos Architecture 2 publicados no feed."],
+    "Falta 1 toque para Modo Desarrollador...": ["1 more tap for Developer Mode...", "Falta 1 toque para o Modo Desenvolvedor..."],
+    "Faltan 2 toques para Modo Desarrollador...": ["2 more taps for Developer Mode...", "Faltam 2 toques para o Modo Desenvolvedor..."],
+    "GP-200 no detectada · Modo Offline Studio listo para crear o editar presets": [
+      "GP-200 not detected · Offline Studio ready to create or edit presets",
+      "GP-200 não detectada · Modo Offline Studio pronto para criar ou editar presets",
+    ],
+    "Global EQ en plano (0 dB)": ["Global EQ set flat (0 dB)", "Global EQ zerado (0 dB)"],
+    "Global actualizado": ["Global settings refreshed", "Global atualizado"],
+    "JSON inválido": ["Invalid JSON file", "JSON inválido"],
+    "La conexión directa por cable USB-C a la GP-200 está disponible en el APK nativo de Android.": [
+      "Direct USB-C cable connection to GP-200 is available in the native Android APK.",
+      "A conexão direta via cabo USB-C na GP-200 está disponível no APK nativo do Android.",
+    ],
+    "Leyendo 32 presets desde la GP-200...": ["Reading 32 presets from GP-200...", "Lendo 32 presets da GP-200..."],
+    "Leyendo los 256 nombres de presets desde la GP-200 (~8 s)...": ["Reading all 256 preset names from GP-200 (~8 s)...", "Lendo os 256 nomes de presets da GP-200 (~8 s)..."],
+    "Leyendo niveles desde la GP-200...": ["Reading levels from GP-200...", "Lendo níveis da GP-200..."],
+    "Modo Escenas activado": ["Scene Mode enabled", "Modo Cenas ativado"],
+    "Modo Offline activo · Editá y guardá sin PC": ["Offline Mode active · Edit & save without PC", "Modo Offline ativo · Edite e salve sem PC"],
+    "Modo de footswitches actualizado": ["Footswitch mode updated", "Modo de footswitches atualizado"],
+    "Ninguna pedalera USB-MIDI detectada todavía. Conectá el cable USB-C OTG a la GP-200 y tocá": [
+      "No USB-MIDI pedalboard detected yet. Plug a USB-C OTG cable to your GP-200 and tap",
+      "Nenhuma pedaleira USB-MIDI detectada ainda. Conecte o cabo USB-C OTG na GP-200 e toque",
+    ],
+    "No aparecieron resultados. Verificá si conectaste tu cuenta TONE3000 en la PC.": [
+      "No results found. Make sure your TONE3000 account is connected on your PC.",
+      "Nenhum resultado encontrado. Verifique se sua conta TONE3000 está conectada no PC.",
+    ],
+    "No hay .prst en tu carpeta offline de la PC.": ["No .prst files found in your PC offline folder.", "Não há arquivos .prst na pasta offline do seu PC."],
+    "No hay presets para sincronizar": ["No presets to sync", "Não há presets para sincronizar"],
+    "No se detectó PC automáticamente. Verificá que estés en el mismo Wi-Fi o Hotspot.": [
+      "PC not detected automatically. Make sure you are on the same Wi-Fi or Hotspot.",
+      "PC não detectado automaticamente. Verifique se está no mesmo Wi-Fi ou Hotspot.",
+    ],
+    "Nombre / Vol / BPM aplicados": ["Name / Vol / BPM applied", "Nome / Vol / BPM aplicados"],
+    "Nombre / Vol / BPM aplicados en vivo": ["Name / Vol / BPM applied live", "Nome / Vol / BPM aplicados ao vivo"],
+    "Nuevo PIN generado": ["New PIN generated", "Novo PIN gerado"],
+    "Preset nuevo listo": ["New preset ready", "Novo preset pronto"],
+    "Probá buscando por nombre, ampli o tipo de efecto (ej: AMP, DLY, RVB).": [
+      "Try searching by name, amp or effect type (e.g. AMP, DLY, RVB).",
+      "Tente buscar por nome, ampli ou tipo de efeito (ex: AMP, DLY, RVB).",
+    ],
+    "Reseteando Global EQ a plano (0 dB)...": ["Resetting Global EQ to flat (0 dB)...", "Zerando Global EQ para plano (0 dB)..."],
+    "Sin coincidencias": ["No matches", "Sem resultados"],
+    "Sin interfaz de red activa (conectá Wi-Fi o Bluetooth PAN).": ["No active network interface (connect Wi-Fi or Hotspot).", "Sem interface de rede ativa (conecte Wi-Fi ou Hotspot)."],
+    "Sin modelos publicados para este filtro. Probá desactivar \"Solo NAM A2 Lite\".": [
+      "No models published for this filter. Try turning off \"NAM A2 Lite Only\".",
+      "Sem modelos publicados para este filtro. Tente desativar \"Apenas NAM A2 Lite\".",
+    ],
+    "Sin parámetros globales adicionales.": ["No additional global parameters.", "Sem parâmetros globais adicionais."],
+    "Sin patchers descargados todavía. Buscá actualizaciones arriba para bajar el último Custom0.7.x.html.": [
+      "No patchers downloaded yet. Check updates above to download the latest Custom0.7.x.html.",
+      "Nenhum patcher baixado ainda. Busque atualizações acima para baixar o último Custom0.7.x.html.",
+    ],
+    "TAP Tempo · seguí marcando el pulso...": ["TAP Tempo · keep tapping the beat...", "TAP Tempo · continue marcando o pulso..."],
+    "Todavía no tenés presets offline": ["You have no offline presets yet", "Você ainda não tem presets offline"],
+    "Volviste al modo en vivo con GP-200": ["Back to live mode with GP-200", "Você voltou ao modo ao vivo com a GP-200"],
+    "¿Restablecer esta plantilla de Footswitches a fábrica? (Se guarda backup previo automático)": [
+      "Reset this Footswitch template to factory defaults? (An automatic backup is saved first)",
+      "Restaurar este modelo de Footswitches para fábrica? (Um backup automático é salvo antes)",
+    ],
+    "— OFF (Sin asignar) —": ["— OFF (Unassigned) —", "— OFF (Não atribuído) —"],
+    "✓ Valeton GP-200 conectada automáticamente": ["✓ Valeton GP-200 connected automatically", "✓ Valeton GP-200 conectada automaticamente"],
+    ", cloná tu sonido actual o importá un archivo": [", clone your current tone or import a file", ", clone seu timbre atual ou importe um arquivo"],
+    ". Esta captura se convertirá automáticamente a": [". This capture will automatically convert to", ". Esta captura será convertida automaticamente para"],
+    "para editar aunque la GP-200 no esté enchufada.": ["to edit even when the GP-200 is not plugged in.", "para editar mesmo sem a GP-200 conectada."],
+    "⚠ El bloque": ["⚠ Block", "⚠ O bloco"],
+    "Español": ["Español", "Español"],
+    "Bloque CAB · Slots IR (01–20)": ["CAB Block · IR Slots (01–20)", "Bloco CAB · Slots IR (01–20)"],
+    "Bloque NAM (Slots 01–32)": ["NAM Block (Slots 01–32)", "Bloco NAM (Slots 01–32)"],
+    "Bloque AMP · SnapTone (1–5)": ["AMP Block · SnapTone (1–5)", "Bloco AMP · SnapTone (1–5)"],
+    "Bloque DST · SnapTone (1–5)": ["DST Block · SnapTone (1–5)", "Bloco DST · SnapTone (1–5)"],
+    "Compatible nativo NAM A2 Lite 48kHz.": ["Native NAM A2 Lite 48kHz compatible.", "Compatível nativo NAM A2 Lite 48kHz."],
+    "Compatible nativo NAM A2 Lite 48kHz en tu GP-200.": ["Native NAM A2 Lite 48kHz compatible on your GP-200.", "Compatível nativo NAM A2 Lite 48kHz na sua GP-200."],
+    "Captura de cabina / IR: solo se permite en el apartado de IRs.": ["Cab / IR capture: only allowed in the IR section.", "Captura de gabinete / IR: permitida apenas na seção de IRs."],
+    "Captura de cabina / IR: solo se carga en el apartado de IRs.": ["Cab / IR capture: only loads into the IR section.", "Captura de gabinete / IR: só carrega na seção de IRs."],
+    "Conversión automática a SnapTone.": ["Automatic SnapTone conversion.", "Conversão automática para SnapTone."],
+    "El bloque NAM solo acepta NAM A2 Lite. Se convierte automáticamente a SnapTone.": [
+      "The NAM block only accepts NAM A2 Lite. Automatically converts to SnapTone.",
+      "O bloco NAM aceita apenas NAM A2 Lite. Converte automaticamente para SnapTone.",
+    ],
+    "Canal: Estable (main)": ["Channel: Stable (main)", "Canal: Estável (main)"],
+    "Canal: Desarrollador (dev)": ["Channel: Developer (dev)", "Canal: Desenvolvedor (dev)"],
+    "Consultando servidor OTA en la nube...": ["Checking cloud OTA server...", "Consultando servidor OTA na nuvem..."],
+    "No se pudo leer version.json de la nube": ["Could not read cloud version.json", "Não foi possível ler version.json da nuvem"],
+    "⚡ Modo Desarrollador activado (Canal DEV)": ["⚡ Developer Mode enabled (DEV channel)", "⚡ Modo Desenvolvedor ativado (Canal DEV)"],
+    "✓ Modo Desarrollador desactivado (Canal Estable)": ["✓ Developer Mode disabled (Stable channel)", "✓ Modo Desenvolvedor desativado (Canal Estável)"],
+    "Auto-actualización activada": ["Auto-update enabled", "Atualização automática ativada"],
+    "Auto-actualización pausada": ["Auto-update paused", "Atualização automática pausada"],
+    "Leyendo presets de la PC...": ["Reading presets from PC...", "Lendo presets do PC..."],
+    "Descargando e instalando...": ["Downloading & installing...", "Baixando e instalando..."],
+    "⬇ Instalar en GP-200": ["⬇ Install on GP-200", "⬇ Instalar na GP-200"],
+    "⬇ Cargar": ["⬇ Load", "⬇ Carregar"],
   };
 
   // Build normalized lookup (lowercase trimmed Spanish -> entry)
@@ -262,7 +693,7 @@
     EXACT.set(es.trim().toLowerCase(), { es, en: pair[0], pt: pair[1] });
   });
 
-  const PREFIX_RE = /^([●○↺⬇⬆✕‹›+\s✨🔍📂🎛️🎸⚡✓⚠]*)(.*?)(\s*[▾▴→←]?)$/;
+  const PREFIX_RE = /^([●○↺↻⬇⬆✕‹›+＋▶⧉✨🔍📂🎛️🎸⚡✓⚠🎨·\s]*)(.*?)(\s*[▾▴→←↗]?)$/;
 
   function translateString(raw, lang) {
     if (!raw || typeof raw !== "string") return raw;
@@ -301,11 +732,24 @@
         .replace(/^Versión instalada:\s*/i, "Installed version: ")
         .replace(/^Actualizaciones automáticas/i, "Automatic updates")
         .replace(/^Guardado en GP-200/i, "Saved to GP-200")
+        .replace(/^Guardado en PC:\s*/i, "Saved on PC: ")
+        .replace(/^Clonado:\s*/i, "Cloned: ")
+        .replace(/^Traído:\s*/i, "Pulled: ")
+        .replace(/^Exportados (\d+) presets? \((\.json)\)$/i, "Exported $1 preset(s) ($2)")
+        .replace(/^Importados (\d+) preset\(s\)$/i, "Imported $1 preset(s)")
+        .replace(/^Nueva v(\S+) \(build (\d+) > (\d+)\) · Descargando APK\.\.\.$/i, "New v$1 (build $2 > $3) · Downloading APK...")
+        .replace(/^✓ Al día: v(\S+) \(build (\d+) · nube (\d+) en (\S+)\)\.$/i, "✓ Up to date: v$1 (build $2 · cloud $3 on $4).")
+        .replace(/^Error consultando nube:\s*/i, "Cloud check error: ")
+        .replace(/^Descargando y cargando en (.+)\.\.\.$/i, "Downloading & loading into $1...")
+        .replace(/^✓ Listo '(.+)' en (.+)!$/i, "✓ Ready '$1' in $2!")
+        .replace(/^✓ Instalado en (.+): (.+)$/i, "✓ Installed in $1: $2")
+        .replace(/^Cargando capturas de "(.+)"\.\.\.$/i, "Loading captures for \"$1\"...")
         .replace(/^Cargando\.\.\./i, "Loading...")
         .replace(/^(\d+) presets?$/i, "$1 presets");
     } else if (lang === "pt") {
       out = out
         .replace(/^PÁGINA (\d+) DE (\d+) · PERILLAS (\d+)[–-](\d+) DE (\d+)$/i, "PÁGINA $1 DE $2 · KNOBS $3–$4 DE $5")
+        .replace(/^PÁG (\d+)\/(\d+)$/i, "PÁG $1/$2")
         .replace(/^ESCENA ([A-D])$/i, "CENA $1")
         .replace(/^Escena ([A-D])$/i, "Cena $1")
         .replace(/^Slot físico (\S+) · Arrastrá perillas · Doble click = Reset$/i, "Slot físico $1 · Arraste knobs · Duplo clique = Reset")
@@ -314,6 +758,18 @@
         .replace(/^Versión instalada:\s*/i, "Versão instalada: ")
         .replace(/^Actualizaciones automáticas/i, "Atualizações automáticas")
         .replace(/^Guardado en GP-200/i, "Salvo na GP-200")
+        .replace(/^Guardado en PC:\s*/i, "Salvo no PC: ")
+        .replace(/^Clonado:\s*/i, "Clonado: ")
+        .replace(/^Traído:\s*/i, "Importado: ")
+        .replace(/^Exportados (\d+) presets? \((\.json)\)$/i, "Exportados $1 preset(s) ($2)")
+        .replace(/^Importados (\d+) preset\(s\)$/i, "Importados $1 preset(s)")
+        .replace(/^Nueva v(\S+) \(build (\d+) > (\d+)\) · Descargando APK\.\.\.$/i, "Nova v$1 (build $2 > $3) · Baixando APK...")
+        .replace(/^✓ Al día: v(\S+) \(build (\d+) · nube (\d+) en (\S+)\)\.$/i, "✓ Atualizado: v$1 (build $2 · nuvem $3 em $4).")
+        .replace(/^Error consultando nube:\s*/i, "Erro ao consultar nuvem: ")
+        .replace(/^Descargando y cargando en (.+)\.\.\.$/i, "Baixando e carregando em $1...")
+        .replace(/^✓ Listo '(.+)' en (.+)!$/i, "✓ Pronto '$1' em $2!")
+        .replace(/^✓ Instalado en (.+): (.+)$/i, "✓ Instalado em $1: $2")
+        .replace(/^Cargando capturas de "(.+)"\.\.\.$/i, "Carregando capturas de \"$1\"...")
         .replace(/^Cargando\.\.\./i, "Carregando...");
     }
     return out !== core ? (lead + out + trail) : raw;
@@ -335,6 +791,8 @@
     return false;
   }
 
+  const ATTRS = ["placeholder", "title", "aria-label", "data-tip"];
+
   function processNode(root, lang) {
     if (!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
@@ -351,24 +809,20 @@
     }
 
     if (root.querySelectorAll) {
-      root.querySelectorAll("[placeholder], [title]").forEach((el) => {
+      root.querySelectorAll("[placeholder], [title], [aria-label], [data-tip]").forEach((el) => {
         if (shouldSkipEl(el)) return;
         let rec = origAttr.get(el);
         if (!rec) {
-          rec = {
-            placeholder: el.getAttribute("placeholder"),
-            title: el.getAttribute("title"),
-          };
+          rec = {};
+          ATTRS.forEach((a) => { rec[a] = el.getAttribute(a); });
           origAttr.set(el, rec);
         }
-        if (rec.placeholder != null) {
-          const np = lang === "es" ? rec.placeholder : translateString(rec.placeholder, lang);
-          if (el.getAttribute("placeholder") !== np) el.setAttribute("placeholder", np);
-        }
-        if (rec.title != null) {
-          const nt = lang === "es" ? rec.title : translateString(rec.title, lang);
-          if (el.getAttribute("title") !== nt) el.setAttribute("title", nt);
-        }
+        ATTRS.forEach((a) => {
+          if (rec[a] != null) {
+            const nv = lang === "es" ? rec[a] : translateString(rec[a], lang);
+            if (el.getAttribute(a) !== nv) el.setAttribute(a, nv);
+          }
+        });
       });
     }
   }
@@ -387,8 +841,18 @@
   }
 
   let _moTimer = null;
-  const observer = new MutationObserver(() => {
-    if (applying || currentLang === "es") return;
+  const observer = new MutationObserver((mutations) => {
+    if (applying) return;
+    for (const m of mutations) {
+      if (m.type === "characterData" && m.target) {
+        origText.set(m.target, m.target.nodeValue);
+      } else if (m.type === "attributes" && m.target && m.attributeName) {
+        const rec = origAttr.get(m.target) || {};
+        rec[m.attributeName] = m.target.getAttribute(m.attributeName);
+        origAttr.set(m.target, rec);
+      }
+    }
+    if (currentLang === "es") return;
     clearTimeout(_moTimer);
     _moTimer = setTimeout(() => {
       if (applying || currentLang === "es") return;
@@ -404,7 +868,13 @@
   function startObserver() {
     if (!document.body) return;
     applyGlobalLang(currentLang);
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ATTRS,
+    });
   }
 
   if (document.readyState === "loading") {
