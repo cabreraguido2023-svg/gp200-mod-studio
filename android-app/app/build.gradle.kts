@@ -11,8 +11,8 @@ android {
         applicationId = "com.gp200.modstudio"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31
-        versionName = "1.6.3"
+        versionCode = 32
+        versionName = "1.7.0"
     }
 
     buildTypes {

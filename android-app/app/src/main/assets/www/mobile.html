@@ -10,36 +10,77 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <style>
-    /* LIVE STAGE ATMOSPHERIC GLASS MODE */
+    /* ==================== LIVE STAGE UNIFIED COLOR & GLASS ENGINE (20 ACCENTS × DARK/LIGHT + ALWAYS-ON GLASS) ==================== */
+    :root {
+      --bg: #0f1113; --s1: #181a1d; --s2: #22252a; --s3: #2e3239;
+      --mute: #525864; --grey: #8b919a; --fg: #f5f7fa; --ink: #0f1113;
+      --accent: #1a8cff; --accent-ink: #ffffff; --hero-a: #2452cc; --hero-b: #1e42a8;
+      --red: var(--accent); --ok: #34d399; --amber: #f59e0b;
+      --r-card: 22px; --r-inner: 16px; --r-pill: 999px;
+      --glide: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.light-mode {
+      color-scheme: light;
+      --bg: #f2f4f7; --s1: #ffffff; --s2: #e8ecf2; --s3: #d2d9e4;
+      --mute: #94a0b2; --grey: #647082; --fg: #111418; --ink: #ffffff;
+    }
+    body[data-accent="onstage-blue"]      { --accent: #1a8cff; --accent-ink: #ffffff; --hero-a: #2452cc; --hero-b: #1b3d9e; }
+    body[data-accent="fuego-altar"]       { --accent: #f59e0b; --accent-ink: #111111; --hero-a: #b45309; --hero-b: #78350f; }
+    body[data-accent="obsidiana-carmesi"] { --accent: #e11d48; --accent-ink: #ffffff; --hero-a: #be123c; --hero-b: #881337; }
+    body[data-accent="cobalto-nocturno"]  { --accent: #3b82f6; --accent-ink: #ffffff; --hero-a: #1d4ed8; --hero-b: #1e3a8a; }
+    body[data-accent="escenario-polar"]   { --accent: #38bdf8; --accent-ink: #07131d; --hero-a: #0284c7; --hero-b: #075985; }
+    body[data-accent="brasas-vivo"]       { --accent: #f97316; --accent-ink: #111111; --hero-a: #c2410c; --hero-b: #7c2d12; }
+    body[data-accent="consola-esmeralda"] { --accent: #10b981; --accent-ink: #051610; --hero-a: #047857; --hero-b: #064e3b; }
+    body[data-accent="horizonte-neon"]    { --accent: #06b6d4; --accent-ink: #05161a; --hero-a: #0e7490; --hero-b: #164e63; }
+    body[data-accent="acustica-indigo"]   { --accent: #6366f1; --accent-ink: #ffffff; --hero-a: #4338ca; --hero-b: #312e81; }
+    body[data-accent="atmosfera-violeta"] { --accent: #a855f7; --accent-ink: #ffffff; --hero-a: #7e22ce; --hero-b: #581c87; }
+    body[data-accent="bruma-nordica"]     { --accent: #67b7d1; --accent-ink: #0a1419; --hero-a: #3b7c96; --hero-b: #245063; }
+    body[data-accent="pergamino-vintage"] { --accent: #d97706; --accent-ink: #ffffff; --hero-a: #92400e; --hero-b: #642b09; }
+    body[data-accent="rosa-neon"]         { --accent: #ec4899; --accent-ink: #ffffff; --hero-a: #be185d; --hero-b: #831843; }
+    body[data-accent="menta-electrica"]   { --accent: #2dd4bf; --accent-ink: #04201d; --hero-a: #0d9488; --hero-b: #115e59; }
+    body[data-accent="oro-estudio"]       { --accent: #eab308; --accent-ink: #171203; --hero-a: #a16207; --hero-b: #713f12; }
+    body[data-accent="lavanda-estelar"]   { --accent: #c084fc; --accent-ink: #180826; --hero-a: #7c3aed; --hero-b: #4c1d95; }
+    body[data-accent="lima-stage"]        { --accent: #84cc16; --accent-ink: #0e1a03; --hero-a: #4d7c0f; --hero-b: #365314; }
+    body[data-accent="coral-sunset"]      { --accent: #fb7185; --accent-ink: #1f060c; --hero-a: #e11d48; --hero-b: #9f1239; }
+    body[data-accent="turquesa-abismo"]   { --accent: #14b8a6; --accent-ink: #031d1a; --hero-a: #0f766e; --hero-b: #134e4a; }
+    body[data-accent="titanio-puro"]      { --accent: #94a3b8; --accent-ink: #0b111a; --hero-a: #475569; --hero-b: #1e293b; }
+
+    /* ALWAYS-ON LIVE STAGE ATMOSPHERIC GLASS MODE */
     body.glass-mode .app {
       background:
-        radial-gradient(circle at 12% 6%, color-mix(in srgb, var(--accent) 24%, transparent) 0%, transparent 46%),
-        radial-gradient(circle at 88% 24%, color-mix(in srgb, var(--red) 16%, transparent) 0%, transparent 48%),
-        radial-gradient(circle at 50% 96%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 50%),
+        radial-gradient(circle at 12% 4%, color-mix(in srgb, var(--accent) 24%, transparent) 0%, transparent 46%),
+        radial-gradient(circle at 92% 24%, color-mix(in srgb, var(--hero-a) 22%, transparent) 0%, transparent 48%),
+        radial-gradient(circle at 48% 96%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 50%),
+        var(--bg);
+    }
+    body.glass-mode.light-mode .app {
+      background:
+        radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 46%),
+        radial-gradient(circle at 90% 28%, color-mix(in srgb, var(--hero-a) 15%, transparent) 0%, transparent 48%),
+        radial-gradient(circle at 50% 96%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 52%),
         var(--bg);
     }
     body.glass-mode .card,
     body.glass-mode .hdr,
     body.glass-mode .bnav,
     body.glass-mode .sheet,
-    body.glass-mode .kcell {
-      background: color-mix(in srgb, var(--s1) 68%, transparent) !important;
+    body.glass-mode .kcell,
+    body.glass-mode .kcell-menu {
+      background: color-mix(in srgb, var(--s1) 66%, transparent) !important;
       backdrop-filter: blur(20px) saturate(165%);
       -webkit-backdrop-filter: blur(20px) saturate(165%);
-      border-color: rgba(255, 255, 255, 0.14) !important;
+      border-color: rgba(255, 255, 255, 0.13) !important;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.09);
     }
-    body.glass-mode[data-theme="glyph-light"] .card,
-    body.glass-mode[data-theme="glyph-light"] .hdr,
-    body.glass-mode[data-theme="glyph-light"] .bnav,
-    body.glass-mode[data-theme="glyph-light"] .sheet,
-    body.glass-mode[data-theme="glyph-light"] .kcell,
-    body.glass-mode[data-theme="boutique-cream"] .card,
-    body.glass-mode[data-theme="boutique-cream"] .hdr,
-    body.glass-mode[data-theme="boutique-cream"] .bnav,
-    body.glass-mode[data-theme="boutique-cream"] .sheet,
-    body.glass-mode[data-theme="boutique-cream"] .kcell {
-      background: color-mix(in srgb, var(--s1) 78%, transparent) !important;
-      border-color: color-mix(in srgb, var(--s3) 75%, rgba(255, 255, 255, 0.65)) !important;
+    body.glass-mode.light-mode .card,
+    body.glass-mode.light-mode .hdr,
+    body.glass-mode.light-mode .bnav,
+    body.glass-mode.light-mode .sheet,
+    body.glass-mode.light-mode .kcell,
+    body.glass-mode.light-mode .kcell-menu {
+      background: rgba(255, 255, 255, 0.68) !important;
+      border-color: rgba(255, 255, 255, 0.78) !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
     .scene-mode-bar {
       display: grid;
@@ -1750,7 +1791,13 @@
         <button class="btn btn-sm" id="mCloseStyle">✕</button>
       </div>
 
-      <span class="eyebrow" id="mThemeLbl">1. TEMA VISUAL (20 ESTILOS)</span>
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;">
+        <span class="eyebrow" id="mThemeLbl">1. COLOR Y AMBIENTE (20 ESTILOS · GLASS)</span>
+        <div class="row" id="mColorModeRow" style="gap:4px;">
+          <button type="button" class="btn btn-sm btn-primary" data-cmode="dark" style="min-height:30px;padding:4px 10px;font-size:11px;">Oscuro</button>
+          <button type="button" class="btn btn-sm" data-cmode="light" style="min-height:30px;padding:4px 10px;font-size:11px;">Claro</button>
+        </div>
+      </div>
       <div class="theme-grid" id="mThemeGrid"></div>
 
       <span class="eyebrow" id="mLangLbl">IDIOMA / LANGUAGE / IDIOMA</span>
@@ -1844,27 +1891,48 @@
     const IS_EMBEDDED_RIG = Boolean(window.__GP200_EMBEDDED_RIG__);
 
     const THEMES = [
-      { id: "nux-quicktone", name: "Consola Esmeralda", c: "#0e1116", dot: "#10b981" },
-      { id: "studio-amber", name: "Fuego de Altar", c: "#100c08", dot: "#f59e0b" },
-      { id: "glyph-dark", name: "Obsidiana Carmesí", c: "#111111", dot: "#d71921" },
-      { id: "glyph-color", name: "Cobalto Nocturno", c: "#121212", dot: "#2563eb" },
-      { id: "glyph-light", name: "Partitura Día", c: "#e9e9e9", dot: "#111111" },
-      { id: "gp200-hw", name: "Escenario Polar", c: "#0b0d12", dot: "#38bdf8" },
-      { id: "line6-helix", name: "Brasas del Vivo", c: "#111215", dot: "#f97316" },
-      { id: "neural-qc", name: "Horizonte Neón", c: "#0a0c10", dot: "#00d4ff" },
-      { id: "boss-bts", name: "Acústica Índigo", c: "#131417", dot: "#3b82f6" },
-      { id: "cyber-neon", name: "Atmósfera Violeta", c: "#070512", dot: "#ec4899" },
-      { id: "nord-frost", name: "Bruma Nórdica", c: "#1d222b", dot: "#88c0d0" },
-      { id: "boutique-cream", name: "Pergamino Vintage", c: "#ece5d8", dot: "#c2410c" },
-      { id: "bosque-profundo", name: "Bosque Profundo", c: "#08120e", dot: "#34d399" },
-      { id: "atardecer-coral", name: "Atardecer Coral", c: "#160c0e", dot: "#fb7185" },
-      { id: "medianoche-oro", name: "Medianoche Oro", c: "#0c0c10", dot: "#facc15" },
-      { id: "menta-electrica", name: "Menta Eléctrica", c: "#071314", dot: "#2dd4bf" },
-      { id: "rubi-nocturno", name: "Rubí Nocturno", c: "#14080c", dot: "#f43f5e" },
-      { id: "oceano-abismo", name: "Océano Abismo", c: "#070e18", dot: "#38bdf8" },
-      { id: "lavanda-suave", name: "Lavanda Suave", c: "#110d1a", dot: "#c084fc" },
-      { id: "grafito-puro", name: "Grafito Puro", c: "#0b0c0e", dot: "#94a3b8" },
+      { id: "onstage-blue",      name: "Azul Escenario",    c: "#0f1113", dot: "#1a8cff" },
+      { id: "fuego-altar",       name: "Fuego de Altar",    c: "#0f1113", dot: "#f59e0b" },
+      { id: "obsidiana-carmesi", name: "Obsidiana Carmesí", c: "#0f1113", dot: "#e11d48" },
+      { id: "cobalto-nocturno",  name: "Cobalto Nocturno",  c: "#0f1113", dot: "#3b82f6" },
+      { id: "escenario-polar",   name: "Escenario Polar",   c: "#0f1113", dot: "#38bdf8" },
+      { id: "brasas-vivo",       name: "Brasas del Vivo",   c: "#0f1113", dot: "#f97316" },
+      { id: "consola-esmeralda", name: "Consola Esmeralda", c: "#0f1113", dot: "#10b981" },
+      { id: "horizonte-neon",    name: "Horizonte Neón",    c: "#0f1113", dot: "#06b6d4" },
+      { id: "acustica-indigo",   name: "Acústica Índigo",   c: "#0f1113", dot: "#6366f1" },
+      { id: "atmosfera-violeta", name: "Atmósfera Violeta", c: "#0f1113", dot: "#a855f7" },
+      { id: "bruma-nordica",     name: "Bruma Nórdica",     c: "#0f1113", dot: "#67b7d1" },
+      { id: "pergamino-vintage", name: "Pergamino Vintage", c: "#0f1113", dot: "#d97706" },
+      { id: "rosa-neon",         name: "Rosa Neón",         c: "#0f1113", dot: "#ec4899" },
+      { id: "menta-electrica",   name: "Menta Eléctrica",   c: "#0f1113", dot: "#2dd4bf" },
+      { id: "oro-estudio",       name: "Oro Estudio",       c: "#0f1113", dot: "#eab308" },
+      { id: "lavanda-estelar",   name: "Lavanda Estelar",   c: "#0f1113", dot: "#c084fc" },
+      { id: "lima-stage",        name: "Lima Stage",        c: "#0f1113", dot: "#84cc16" },
+      { id: "coral-sunset",      name: "Coral Sunset",      c: "#0f1113", dot: "#fb7185" },
+      { id: "turquesa-abismo",   name: "Turquesa Abismo",   c: "#0f1113", dot: "#14b8a6" },
+      { id: "titanio-puro",      name: "Titanio Puro",      c: "#0f1113", dot: "#94a3b8" },
     ];
+    const LEGACY_MOBILE_THEME_MAP = {
+      "nux-quicktone": "consola-esmeralda",
+      "studio-amber": "fuego-altar",
+      "glyph-dark": "obsidiana-carmesi",
+      "glyph-color": "cobalto-nocturno",
+      "glyph-light": "onstage-blue",
+      "gp200-hw": "escenario-polar",
+      "line6-helix": "brasas-vivo",
+      "neural-qc": "horizonte-neon",
+      "boss-bts": "acustica-indigo",
+      "cyber-neon": "atmosfera-violeta",
+      "nord-frost": "bruma-nordica",
+      "boutique-cream": "pergamino-vintage",
+      "bosque-profundo": "consola-esmeralda",
+      "atardecer-coral": "coral-sunset",
+      "medianoche-oro": "oro-estudio",
+      "rubi-nocturno": "obsidiana-carmesi",
+      "oceano-abismo": "turquesa-abismo",
+      "lavanda-suave": "lavanda-estelar",
+      "grafito-puro": "titanio-puro",
+    };
 
     const FAM_COLORS = {
       PRE: "#2563eb", WAH: "#7c3aed", DST: "#ea580c", AMP: "#dc2626",
@@ -2300,22 +2368,38 @@
     }, 950);
 
     function loadPrefs() {
-      let hasSavedTheme = false;
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE.PREFS) || "{}");
         if (saved && typeof saved === "object") {
-          hasSavedTheme = Boolean(saved.theme);
           M.prefs = { ...M.prefs, ...saved };
+          if (typeof saved.darkMode !== "boolean") {
+            M.prefs.darkMode = !(saved.theme === "glyph-light" || saved.theme === "boutique-cream");
+          }
         }
       } catch (_) {}
-      if (IS_LIVE_STAGE_APP && !hasSavedTheme) {
-        M.prefs.theme = "studio-amber";
+      // If embedded inside Live Stage, mirror Live Stage's active color & dark/light mode seamlessly
+      if (IS_EMBEDDED_RIG) {
+        try {
+          const lsRaw = JSON.parse(localStorage.getItem("ls_os_prefs_v2") || "null");
+          if (lsRaw && typeof lsRaw === "object") {
+            if (lsRaw.accent) M.prefs.theme = lsRaw.accent;
+            if (typeof lsRaw.darkMode === "boolean") M.prefs.darkMode = lsRaw.darkMode;
+          }
+        } catch (_) {}
       }
+      if (LEGACY_MOBILE_THEME_MAP[M.prefs.theme]) M.prefs.theme = LEGACY_MOBILE_THEME_MAP[M.prefs.theme];
+      if (!THEMES.some((t) => t.id === M.prefs.theme)) M.prefs.theme = "onstage-blue";
+      if (typeof M.prefs.darkMode !== "boolean") M.prefs.darkMode = true;
       applyPrefs();
     }
 
     function applyPrefs() {
-      document.body.dataset.theme = M.prefs.theme || "glyph-dark";
+      const validAcc = THEMES.some((t) => t.id === M.prefs.theme) ? M.prefs.theme : "onstage-blue";
+      M.prefs.theme = validAcc;
+      document.body.removeAttribute("data-theme");
+      document.body.dataset.accent = validAcc;
+      document.body.classList.toggle("light-mode", M.prefs.darkMode === false);
+      document.body.classList.add("glass-mode");
       const autoEl = $("mOtaAutoToggle");
       if (autoEl) autoEl.checked = M.prefs.autoUpdate !== false;
       try { localStorage.setItem(STORAGE.PREFS, JSON.stringify(M.prefs)); } catch (_) {}
@@ -3754,11 +3838,15 @@
     function renderStyleModal() {
       const grid = $("mThemeGrid");
       grid.innerHTML = "";
+      const isLight = M.prefs.darkMode === false;
+      document.querySelectorAll("#mColorModeRow [data-cmode]").forEach((b) => {
+        b.classList.toggle("btn-primary", b.dataset.cmode === (isLight ? "light" : "dark"));
+      });
       THEMES.forEach((t) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "th-card" + (M.prefs.theme === t.id ? " active" : "");
-        b.innerHTML = `<span class="th-dot" style="background:${t.c};box-shadow:inset 0 0 0 4px ${t.dot};"></span><span>${esc(t.name)}</span>`;
+        b.innerHTML = `<span class="th-dot" style="background:${isLight ? "#f2f4f7" : t.c};box-shadow:inset 0 0 0 4px ${t.dot};"></span><span>${esc(t.name)}</span>`;
         b.addEventListener("click", () => { M.prefs.theme = t.id; applyPrefs(); renderStyleModal(); renderAll(); });
         grid.appendChild(b);
       });
@@ -4305,6 +4393,15 @@
     /* Style Modal */
     $("mBtnStyle").addEventListener("click", () => { renderStyleModal(); $("mStyleOverlay").classList.remove("hidden"); });
     $("mCloseStyle").addEventListener("click", () => $("mStyleOverlay").classList.add("hidden"));
+    document.querySelectorAll("#mColorModeRow [data-cmode]").forEach((b) => {
+      b.addEventListener("click", () => {
+        haptic();
+        M.prefs.darkMode = b.dataset.cmode !== "light";
+        applyPrefs();
+        renderStyleModal();
+        renderAll();
+      });
+    });
     document.querySelectorAll("#mPedalStyleRow [data-pstyle]").forEach((b) => {
       b.addEventListener("click", () => { M.prefs.pedalStyle = b.dataset.pstyle; applyPrefs(); renderStyleModal(); renderAll(); });
     });

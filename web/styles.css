@@ -2054,45 +2054,103 @@ body[data-theme="boutique-cream"] .block-tile { background: #f8f3e8; }
 body[data-theme="boutique-cream"] .block-tile.selected { background: #ffffff; }
 body[data-theme="boutique-cream"] .modal-backdrop { background: rgba(241, 234, 220, 0.78); }
 
-/* ==================== 8 EXTRA UNIFIED ANDROID THEMES (20 TOTAL MATCHING ANDROID 1:1) ==================== */
-body[data-theme="bosque-profundo"] { --bg: #08120e; --s1: #0e1d17; --s2: #152b22; --s3: #1f3d31; --accent: #34d399; --red: #34d399; }
-body[data-theme="atardecer-coral"] { --bg: #160c0e; --s1: #221316; --s2: #311c20; --s3: #47282e; --accent: #fb7185; --red: #fb7185; }
-body[data-theme="medianoche-oro"]  { --bg: #0c0c10; --s1: #15151c; --s2: #20202b; --s3: #303040; --accent: #facc15; --red: #facc15; }
-body[data-theme="menta-electrica"] { --bg: #071314; --s1: #0d1f21; --s2: #142e31; --s3: #1f4449; --accent: #2dd4bf; --red: #2dd4bf; }
-body[data-theme="rubi-nocturno"]   { --bg: #14080c; --s1: #210e14; --s2: #30151d; --s3: #47202b; --accent: #f43f5e; --red: #f43f5e; }
-body[data-theme="oceano-abismo"]   { --bg: #070e18; --s1: #0d1828; --s2: #14243b; --s3: #1e3556; --accent: #38bdf8; --red: #38bdf8; }
-body[data-theme="lavanda-suave"]   { --bg: #110d1a; --s1: #1a1428; --s2: #261d3a; --s3: #372a54; --accent: #c084fc; --red: #c084fc; }
-body[data-theme="grafito-puro"]    { --bg: #0b0c0e; --s1: #14161a; --s2: #1f2228; --s3: #2e323b; --accent: #94a3b8; --red: #94a3b8; }
-
-body[data-theme="bosque-profundo"] .topbar,
-body[data-theme="atardecer-coral"] .topbar,
-body[data-theme="medianoche-oro"] .topbar,
-body[data-theme="menta-electrica"] .topbar,
-body[data-theme="rubi-nocturno"] .topbar,
-body[data-theme="oceano-abismo"] .topbar,
-body[data-theme="lavanda-suave"] .topbar,
-body[data-theme="grafito-puro"] .topbar {
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  border-bottom-color: var(--s3);
+/* ==================== LIVE STAGE UNIFIED COLOR & GLASS ENGINE (20 ACCENTS × DARK/LIGHT + ALWAYS-ON GLASS) ==================== */
+body {
+  --bg: #0f1113;
+  --s1: #181a1d;
+  --s2: #22252a;
+  --s3: #2e3239;
+  --mute: #525864;
+  --grey: #8b919a;
+  --fg: #f5f7fa;
+  --ink: #0f1113;
+  --accent: #1a8cff;
+  --accent-ink: #ffffff;
+  --hero-a: #2452cc;
+  --hero-b: #1e42a8;
+  --red: var(--accent);
 }
 
-/* ==================== ATMOSPHERIC GLASS MODE (MATCHING LIVE STAGE) ==================== */
+body.light-mode {
+  color-scheme: light;
+  --bg: #f2f4f7;
+  --s1: #ffffff;
+  --s2: #e8ecf2;
+  --s3: #d2d9e4;
+  --mute: #94a0b2;
+  --grey: #647082;
+  --fg: #111418;
+  --ink: #ffffff;
+}
+body.light-mode .topbar { background: rgba(255, 255, 255, 0.78); border-bottom-color: rgba(15, 23, 42, 0.09); }
+body.light-mode .block-tile { background: rgba(255, 255, 255, 0.72); }
+body.light-mode .block-tile.selected { background: #ffffff; }
+body.light-mode .modal-backdrop { background: rgba(242, 244, 247, 0.72); }
+body.light-mode .block-picker-menu,
+body.light-mode .io-popover-menu,
+body.light-mode .pc-menu-popover { background: rgba(255, 255, 255, 0.94); border-color: rgba(15, 23, 42, 0.14); }
+body.light-mode .btn-accent,
+body.light-mode .btn-danger,
+body.light-mode .mode-pill-mod.active,
+body.light-mode .toast.error { color: var(--accent-ink, #ffffff); }
+
+body[data-accent="onstage-blue"]      { --accent: #1a8cff; --accent-ink: #ffffff; --hero-a: #2452cc; --hero-b: #1b3d9e; }
+body[data-accent="fuego-altar"]       { --accent: #f59e0b; --accent-ink: #111111; --hero-a: #b45309; --hero-b: #78350f; }
+body[data-accent="obsidiana-carmesi"] { --accent: #e11d48; --accent-ink: #ffffff; --hero-a: #be123c; --hero-b: #881337; }
+body[data-accent="cobalto-nocturno"]  { --accent: #3b82f6; --accent-ink: #ffffff; --hero-a: #1d4ed8; --hero-b: #1e3a8a; }
+body[data-accent="escenario-polar"]   { --accent: #38bdf8; --accent-ink: #07131d; --hero-a: #0284c7; --hero-b: #075985; }
+body[data-accent="brasas-vivo"]       { --accent: #f97316; --accent-ink: #111111; --hero-a: #c2410c; --hero-b: #7c2d12; }
+body[data-accent="consola-esmeralda"] { --accent: #10b981; --accent-ink: #051610; --hero-a: #047857; --hero-b: #064e3b; }
+body[data-accent="horizonte-neon"]    { --accent: #06b6d4; --accent-ink: #05161a; --hero-a: #0e7490; --hero-b: #164e63; }
+body[data-accent="acustica-indigo"]   { --accent: #6366f1; --accent-ink: #ffffff; --hero-a: #4338ca; --hero-b: #312e81; }
+body[data-accent="atmosfera-violeta"] { --accent: #a855f7; --accent-ink: #ffffff; --hero-a: #7e22ce; --hero-b: #581c87; }
+body[data-accent="bruma-nordica"]     { --accent: #67b7d1; --accent-ink: #0a1419; --hero-a: #3b7c96; --hero-b: #245063; }
+body[data-accent="pergamino-vintage"] { --accent: #d97706; --accent-ink: #ffffff; --hero-a: #92400e; --hero-b: #642b09; }
+body[data-accent="rosa-neon"]         { --accent: #ec4899; --accent-ink: #ffffff; --hero-a: #be185d; --hero-b: #831843; }
+body[data-accent="menta-electrica"]   { --accent: #2dd4bf; --accent-ink: #04201d; --hero-a: #0d9488; --hero-b: #115e59; }
+body[data-accent="oro-estudio"]       { --accent: #eab308; --accent-ink: #171203; --hero-a: #a16207; --hero-b: #713f12; }
+body[data-accent="lavanda-estelar"]   { --accent: #c084fc; --accent-ink: #180826; --hero-a: #7c3aed; --hero-b: #4c1d95; }
+body[data-accent="lima-stage"]        { --accent: #84cc16; --accent-ink: #0e1a03; --hero-a: #4d7c0f; --hero-b: #365314; }
+body[data-accent="coral-sunset"]      { --accent: #fb7185; --accent-ink: #1f060c; --hero-a: #e11d48; --hero-b: #9f1239; }
+body[data-accent="turquesa-abismo"]   { --accent: #14b8a6; --accent-ink: #031d1a; --hero-a: #0f766e; --hero-b: #134e4a; }
+body[data-accent="titanio-puro"]      { --accent: #94a3b8; --accent-ink: #0b111a; --hero-a: #475569; --hero-b: #1e293b; }
+
+/* ALWAYS-ON ATMOSPHERIC GLASS MODE (EXACT LIVE STAGE MULTI-RADIAL ENGINE) */
 body.glass-mode {
   background:
-    radial-gradient(circle at 12% 6%, color-mix(in srgb, var(--accent, var(--red)) 22%, transparent) 0%, transparent 44%),
-    radial-gradient(circle at 88% 22%, color-mix(in srgb, var(--red) 16%, transparent) 0%, transparent 46%),
-    radial-gradient(circle at 50% 96%, color-mix(in srgb, var(--accent, var(--red)) 15%, transparent) 0%, transparent 48%),
+    radial-gradient(circle at 12% 4%, color-mix(in srgb, var(--accent) 24%, transparent) 0%, transparent 46%),
+    radial-gradient(circle at 92% 24%, color-mix(in srgb, var(--hero-a) 22%, transparent) 0%, transparent 48%),
+    radial-gradient(circle at 48% 96%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 50%),
     var(--bg) !important;
+  background-attachment: fixed !important;
+}
+body.glass-mode.light-mode {
+  background:
+    radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 46%),
+    radial-gradient(circle at 90% 28%, color-mix(in srgb, var(--hero-a) 15%, transparent) 0%, transparent 48%),
+    radial-gradient(circle at 50% 96%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 52%),
+    var(--bg) !important;
+  background-attachment: fixed !important;
 }
 body.glass-mode .glass-card,
 body.glass-mode .card,
 body.glass-mode .topbar,
-body.glass-mode .knob-cell {
+body.glass-mode .knob-cell,
+body.glass-mode .kcell-menu {
   background: color-mix(in srgb, var(--s1) 66%, transparent) !important;
   backdrop-filter: blur(20px) saturate(165%);
   -webkit-backdrop-filter: blur(20px) saturate(165%);
-  border-color: rgba(255, 255, 255, 0.14) !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+body.glass-mode.light-mode .glass-card,
+body.glass-mode.light-mode .card,
+body.glass-mode.light-mode .topbar,
+body.glass-mode.light-mode .knob-cell,
+body.glass-mode.light-mode .kcell-menu {
+  background: rgba(255, 255, 255, 0.68) !important;
+  border-color: rgba(255, 255, 255, 0.78) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 body.glass-mode .pedal-showcase {
   backdrop-filter: blur(20px) saturate(165%);
@@ -2101,28 +2159,19 @@ body.glass-mode .pedal-showcase {
   border-color: color-mix(in srgb, var(--sc-accent, var(--fg)) 50%, rgba(255, 255, 255, 0.16)) !important;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 0 28px color-mix(in srgb, var(--sc-accent, var(--fg)) 16%, transparent) !important;
 }
+body.glass-mode.light-mode .pedal-showcase {
+  background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--sc-accent, var(--fg)) 20%, transparent) 0%, rgba(255, 255, 255, 0.72) 74%) !important;
+  border-color: color-mix(in srgb, var(--sc-accent, var(--fg)) 48%, rgba(15, 23, 42, 0.14)) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), inset 0 0 24px color-mix(in srgb, var(--sc-accent, var(--fg)) 12%, transparent) !important;
+}
 body.glass-mode .pedal-showcase.bypassed {
   background: color-mix(in srgb, var(--s1) 66%, transparent) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
 }
-body.glass-mode[data-theme="glyph-light"] .glass-card,
-body.glass-mode[data-theme="glyph-light"] .card,
-body.glass-mode[data-theme="glyph-light"] .topbar,
-body.glass-mode[data-theme="glyph-light"] .knob-cell,
-body.glass-mode[data-theme="boutique-cream"] .glass-card,
-body.glass-mode[data-theme="boutique-cream"] .card,
-body.glass-mode[data-theme="boutique-cream"] .topbar,
-body.glass-mode[data-theme="boutique-cream"] .knob-cell {
-  background: color-mix(in srgb, var(--s1) 76%, transparent) !important;
-  border-color: color-mix(in srgb, var(--s3) 75%, rgba(255, 255, 255, 0.6)) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
-}
-body.glass-mode[data-theme="glyph-light"] .pedal-showcase,
-body.glass-mode[data-theme="boutique-cream"] .pedal-showcase {
-  background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--sc-accent, var(--fg)) 20%, transparent) 0%, color-mix(in srgb, var(--s1) 74%, transparent) 74%) !important;
-  border-color: color-mix(in srgb, var(--sc-accent, var(--fg)) 48%, var(--s3)) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), inset 0 0 24px color-mix(in srgb, var(--sc-accent, var(--fg)) 12%, transparent) !important;
+body.glass-mode.light-mode .pedal-showcase.bypassed {
+  background: rgba(255, 255, 255, 0.68) !important;
+  border-color: rgba(255, 255, 255, 0.78) !important;
 }
 
 /* ==================== DYNAMIC CUSTOMIZATION OVERRIDES ==================== */

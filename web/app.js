@@ -18,49 +18,50 @@ const FAMILY_ACCENT = {
   DLY: "#6366f1", RVB: "#14b8a6", VOL: "#94a3b8", NAM: "#f59e0b",
 };
 
+/* Exact 20 Live Stage Color Accents (each works in Dark Glass & Light Glass!) */
 const THEME_DEFS = [
-  { id: "nux-quicktone", name: "Consola Esmeralda", sub: "Estudio · Esmeralda", bg: "#0e1116", s1: "#161b23", fg: "#eef4fc", red: "#10b981", light: false },
-  { id: "studio-amber", name: "Fuego de Altar", sub: "Ámbar valvular", bg: "#100c08", s1: "#1a140e", fg: "#f7ebd9", red: "#f59e0b", light: false },
-  { id: "glyph-dark", name: "Obsidiana Carmesí", sub: "OLED monocromo", bg: "#111111", s1: "#171717", fg: "#f2f2f2", red: "#d71921", light: false },
-  { id: "glyph-color", name: "Cobalto Nocturno", sub: "Color pro", bg: "#121212", s1: "#1a1a1a", fg: "#f2f2f2", red: "#2563eb", light: false },
-  { id: "glyph-light", name: "Partitura Día", sub: "Modo claro", bg: "#e9e9e9", s1: "#ffffff", fg: "#0b0b0b", red: "#111111", light: true },
-  { id: "gp200-hw", name: "Escenario Polar", sub: "Hardware azul", bg: "#0b0d12", s1: "#151923", fg: "#eef3fc", red: "#38bdf8", light: false },
-  { id: "line6-helix", name: "Brasas del Vivo", sub: "Naranja vivo", bg: "#111215", s1: "#1a1c21", fg: "#f5f6f8", red: "#f97316", light: false },
-  { id: "neural-qc", name: "Horizonte Neón", sub: "Cian estudio", bg: "#0a0c10", s1: "#12161d", fg: "#f1f5f9", red: "#00d4ff", light: false },
-  { id: "boss-bts", name: "Acústica Índigo", sub: "Azul técnico", bg: "#131417", s1: "#1c1e22", fg: "#f0f2f5", red: "#3b82f6", light: false },
-  { id: "cyber-neon", name: "Atmósfera Violeta", sub: "Neón púrpura", bg: "#070512", s1: "#100c24", fg: "#f3efff", red: "#ec4899", light: false },
-  { id: "nord-frost", name: "Bruma Nórdica", sub: "Ártico mate", bg: "#1d222b", s1: "#242a35", fg: "#eceff4", red: "#88c0d0", light: false },
-  { id: "boutique-cream", name: "Pergamino Vintage", sub: "Crema claro", bg: "#ece5d8", s1: "#f8f4ec", fg: "#1f1a14", red: "#c2410c", light: true },
-  { id: "bosque-profundo", name: "Bosque Profundo", sub: "Verde bosque", bg: "#08120e", s1: "#0e1d17", fg: "#f2f2f2", red: "#34d399", light: false },
-  { id: "atardecer-coral", name: "Atardecer Coral", sub: "Coral cálido", bg: "#160c0e", s1: "#221316", fg: "#f2f2f2", red: "#fb7185", light: false },
-  { id: "medianoche-oro", name: "Medianoche Oro", sub: "Oro estudio", bg: "#0c0c10", s1: "#15151c", fg: "#f2f2f2", red: "#facc15", light: false },
-  { id: "menta-electrica", name: "Menta Eléctrica", sub: "Menta vivo", bg: "#071314", s1: "#0d1f21", fg: "#f2f2f2", red: "#2dd4bf", light: false },
-  { id: "rubi-nocturno", name: "Rubí Nocturno", sub: "Rubí oscuro", bg: "#14080c", s1: "#210e14", fg: "#f2f2f2", red: "#f43f5e", light: false },
-  { id: "oceano-abismo", name: "Océano Abismo", sub: "Azul marino", bg: "#070e18", s1: "#0d1828", fg: "#f2f2f2", red: "#38bdf8", light: false },
-  { id: "lavanda-suave", name: "Lavanda Suave", sub: "Violeta suave", bg: "#110d1a", s1: "#1a1428", fg: "#f2f2f2", red: "#c084fc", light: false },
-  { id: "grafito-puro", name: "Grafito Puro", sub: "Titanio neutro", bg: "#0b0c0e", s1: "#14161a", fg: "#f2f2f2", red: "#94a3b8", light: false },
+  { id: "onstage-blue",      name: "Azul Escenario",    sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#1a8cff" },
+  { id: "fuego-altar",       name: "Fuego de Altar",    sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#f59e0b" },
+  { id: "obsidiana-carmesi", name: "Obsidiana Carmesí", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#e11d48" },
+  { id: "cobalto-nocturno",  name: "Cobalto Nocturno",  sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#3b82f6" },
+  { id: "escenario-polar",   name: "Escenario Polar",   sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#38bdf8" },
+  { id: "brasas-vivo",       name: "Brasas del Vivo",   sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#f97316" },
+  { id: "consola-esmeralda", name: "Consola Esmeralda", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#10b981" },
+  { id: "horizonte-neon",    name: "Horizonte Neón",    sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#06b6d4" },
+  { id: "acustica-indigo",   name: "Acústica Índigo",   sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#6366f1" },
+  { id: "atmosfera-violeta", name: "Atmósfera Violeta", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#a855f7" },
+  { id: "bruma-nordica",     name: "Bruma Nórdica",     sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#67b7d1" },
+  { id: "pergamino-vintage", name: "Pergamino Vintage", sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#d97706" },
+  { id: "rosa-neon",         name: "Rosa Neón",         sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#ec4899" },
+  { id: "menta-electrica",   name: "Menta Eléctrica",   sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#2dd4bf" },
+  { id: "oro-estudio",       name: "Oro Estudio",       sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#eab308" },
+  { id: "lavanda-estelar",   name: "Lavanda Estelar",   sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#c084fc" },
+  { id: "lima-stage",        name: "Lima Stage",        sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#84cc16" },
+  { id: "coral-sunset",      name: "Coral Sunset",      sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#fb7185" },
+  { id: "turquesa-abismo",   name: "Turquesa Abismo",   sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#14b8a6" },
+  { id: "titanio-puro",      name: "Titanio Puro",      sub: "Live Stage", bg: "#0f1113", s1: "#181a1d", fg: "#f5f7fa", red: "#94a3b8" },
 ];
 const VALID_THEMES = THEME_DEFS.map((t) => t.id);
 const LEGACY_THEME_MAP = {
-  "consola-esmeralda": "nux-quicktone",
-  "onstage-blue": "boss-bts",
-  "obsidiana-carmesi": "glyph-dark",
-  "fuego-altar": "studio-amber",
-  "cobalto-nocturno": "glyph-color",
-  "escenario-polar": "gp200-hw",
-  "brasas-vivo": "line6-helix",
-  "horizonte-neon": "neural-qc",
-  "acustica-indigo": "boss-bts",
-  "atmosfera-violeta": "cyber-neon",
-  "bruma-nordica": "nord-frost",
-  "pergamino-vintage": "boutique-cream",
-  "rosa-neon": "rubi-nocturno",
-  "oro-estudio": "medianoche-oro",
-  "lavanda-estelar": "lavanda-suave",
-  "lima-stage": "bosque-profundo",
-  "coral-sunset": "atardecer-coral",
-  "turquesa-abismo": "oceano-abismo",
-  "titanio-puro": "grafito-puro",
+  "nux-quicktone": "consola-esmeralda",
+  "studio-amber": "fuego-altar",
+  "glyph-dark": "obsidiana-carmesi",
+  "glyph-color": "cobalto-nocturno",
+  "glyph-light": "onstage-blue",
+  "gp200-hw": "escenario-polar",
+  "line6-helix": "brasas-vivo",
+  "neural-qc": "horizonte-neon",
+  "boss-bts": "acustica-indigo",
+  "cyber-neon": "atmosfera-violeta",
+  "nord-frost": "bruma-nordica",
+  "boutique-cream": "pergamino-vintage",
+  "bosque-profundo": "consola-esmeralda",
+  "atardecer-coral": "coral-sunset",
+  "medianoche-oro": "oro-estudio",
+  "rubi-nocturno": "obsidiana-carmesi",
+  "oceano-abismo": "turquesa-abismo",
+  "lavanda-suave": "lavanda-estelar",
+  "grafito-puro": "titanio-puro",
 };
 
 const PANEL_META = {
@@ -72,7 +73,8 @@ const PANEL_META = {
 const DEFAULT_PANEL_ORDER = ["preset", "scenes", "chain", "inspector"];
 
 const DEFAULT_PREFS = {
-  theme: "nux-quicktone",
+  theme: "onstage-blue",
+  darkMode: true,
   accent: "",
   knobStyle: "glyph",
   pedalStyle: "realistic",
@@ -94,8 +96,11 @@ function loadUiPrefs() {
     const legacyTheme = localStorage.getItem("gp200_theme");
     const merged = { ...DEFAULT_PREFS, ...raw };
     if (!raw.theme && legacyTheme) merged.theme = legacyTheme;
+    if (typeof raw.darkMode !== "boolean") {
+      merged.darkMode = !(merged.theme === "glyph-light" || merged.theme === "boutique-cream");
+    }
     if (LEGACY_THEME_MAP[merged.theme]) merged.theme = LEGACY_THEME_MAP[merged.theme];
-    if (!VALID_THEMES.includes(merged.theme)) merged.theme = "nux-quicktone";
+    if (!VALID_THEMES.includes(merged.theme)) merged.theme = "onstage-blue";
     merged.accent = "";
     if (!["glyph", "hw", "classic"].includes(merged.knobStyle)) merged.knobStyle = "glyph";
     if (!["realistic", "gp200-hw"].includes(merged.pedalStyle)) merged.pedalStyle = "realistic";
@@ -147,7 +152,7 @@ const state = {
 };
 
 function isLightTheme() {
-  return state.theme === "glyph-light" || state.theme === "boutique-cream";
+  return state.prefs.darkMode === false;
 }
 
 function pedalArtMode() {
@@ -219,8 +224,11 @@ function closeThemePicker() {
 
 function applyPrefs(rerender = true) {
   const pr = state.prefs;
-  state.theme = VALID_THEMES.includes(pr.theme) ? pr.theme : "glyph-dark";
-  document.body.dataset.theme = state.theme;
+  state.theme = VALID_THEMES.includes(pr.theme) ? pr.theme : "consola-esmeralda";
+  document.body.removeAttribute("data-theme");
+  document.body.dataset.accent = state.theme;
+  document.body.classList.toggle("light-mode", pr.darkMode === false);
+  document.body.classList.add("glass-mode");
   document.body.dataset.font = pr.font || "doto";
   document.body.dataset.radius = pr.radius || "round";
   document.body.dataset.density = pr.density || "normal";
@@ -3377,6 +3385,9 @@ function renderAppearanceStudio() {
   if (pr.accent && $("customAccentPicker")) $("customAccentPicker").value = pr.accent;
 
   // Segmented controls
+  document.querySelectorAll("#pcColorModeRow .seg-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.cmode === (pr.darkMode === false ? "light" : "dark"));
+  });
   document.querySelectorAll("#knobStyleRow .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.knob === pr.knobStyle));
   document.querySelectorAll("#pedalStyleRow .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.pedal === pr.pedalStyle));
   document.querySelectorAll("#fontStyleRow .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.font === pr.font));
@@ -4575,6 +4586,11 @@ function wireEvents() {
     applyPrefs(true);
     document.querySelectorAll("#accentSwatches .swatch-btn, #accentSwatches .swatch-dot").forEach((el) => el.classList.remove("active"));
   });
+  document.querySelectorAll("#pcColorModeRow .seg-btn").forEach((b) => b.addEventListener("click", () => {
+    state.prefs.darkMode = b.dataset.cmode !== "light";
+    applyPrefs(true);
+    renderAppearanceStudio();
+  }));
   document.querySelectorAll("#knobStyleRow .seg-btn").forEach((b) => b.addEventListener("click", () => { state.prefs.knobStyle = b.dataset.knob; applyPrefs(true); renderAppearanceStudio(); }));
   document.querySelectorAll("#pedalStyleRow .seg-btn").forEach((b) => b.addEventListener("click", () => { state.prefs.pedalStyle = b.dataset.pedal; applyPrefs(true); renderAppearanceStudio(); }));
   document.querySelectorAll("#fontStyleRow .seg-btn").forEach((b) => b.addEventListener("click", () => { state.prefs.font = b.dataset.font; applyPrefs(false); renderAppearanceStudio(); }));
