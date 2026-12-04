@@ -21,3 +21,8 @@ android-app/local.properties
 # Local reference dumps (keep refs/data/ catalog JSONs required at runtime)
 refs/*
 !refs/data/
+
+# Private Android Release Signing
+*.jks
+*.keystore
+signing.properties
