@@ -171,10 +171,85 @@
 
     // Placeholders
     "Buscar preset (01-A o nombre)...": ["Search preset (01-A or name)...", "Buscar preset (01-A ou nome)..."],
+    "Buscar 01-A o nombre del patch...": ["Search 01-A or patch name...", "Buscar 01-A ou nome do patch..."],
     "Buscar amplis, pedales, IRs en TONE3000...": ["Search amps, pedals, IRs on TONE3000...", "Buscar amps, pedais, IRs no TONE3000..."],
     "Buscar...": ["Search...", "Buscar..."],
     "Nombre del preset (1-16)": ["Preset name (1-16)", "Nome do preset (1-16)"],
     "Atajos de teclado": ["Keyboard Shortcuts", "Atalhos de Teclado"],
+    "Atajos de Teclado · GP-200 Mod Studio": ["Keyboard Shortcuts · Live Studio", "Atalhos de Teclado · Live Studio"],
+
+    // PC Editor, Dual Chain, DSP, Patch Settings, Shortcuts
+    "Sin conectar": ["Not connected", "Desconectado"],
+    "Preset anterior": ["Previous preset", "Preset anterior"],
+    "Preset siguiente": ["Next preset", "Próximo preset"],
+    "Nuevo": ["New", "Novo"],
+    "Guardar borrador": ["Save draft", "Salvar rascunho"],
+    "Probar en GP-200": ["Audition on GP-200", "Testar na GP-200"],
+    "Volver a GP-200": ["Back to GP-200", "Voltar para GP-200"],
+    "MONITOR DE DSP · BLOQUE POR BLOQUE": ["DSP MONITOR · BLOCK BY BLOCK", "MONITOR DE DSP · BLOCO POR BLOCO"],
+    "DUAL CHAIN · RUTAS PARALELAS": ["DUAL CHAIN · PARALLEL PATHS", "DUAL CHAIN · ROTAS PARALELAS"],
+    "Dividí la cadena en dos ramas independientes y mezclalas con alineación de fase.": [
+      "Split the signal chain into two independent paths and blend them with phase alignment.",
+      "Divida a cadeia em dois caminhos independentes e misture com alinhamento de fase.",
+    ],
+    "FASE B (Ø)": ["PHASE B (Ø)", "FASE B (Ø)"],
+    "Aplicar Dual Chain": ["Apply Dual Chain", "Aplicar Dual Chain"],
+    "START (INICIO A)": ["START (PATH A)", "START (INÍCIO A)"],
+    "SPLIT (A | B)": ["SPLIT (A | B)", "SPLIT (A | B)"],
+    "END (MEZCLA)": ["END (MERGE)", "END (MISTURA)"],
+    "BLEND A / B": ["BLEND A / B", "BLEND A / B"],
+    "ALIGN (FASE)": ["ALIGN (PHASE)", "ALIGN (FASE)"],
+    "MENÚ GLOBAL GP-200": ["GP-200 GLOBAL MENU", "MENU GLOBAL GP-200"],
+    "Footswitches & Modos": ["Footswitches & Modes", "Footswitches e Modos"],
+    "Entrada / Salida & USB": ["Input / Output & USB", "Entrada / Saída e USB"],
+    "Global EQ (4 Bandas)": ["Global EQ (4-Band)", "EQ Global (4 Bandas)"],
+    "MIDI & Clock": ["MIDI & Clock", "MIDI e Clock"],
+    "EXP Externo & Ritmos": ["External EXP & Drums", "EXP Externo e Bateria"],
+    "Releer Global": ["Reload Global", "Recarregar Global"],
+    "Pedalera de Footswitches (FS 1 – FS 8)": ["Footswitch Board (FS 1 – FS 8)", "Pedaleira de Footswitches (FS 1 – FS 8)"],
+    "Cambiá el modo activo de la GP-200 y personalizá la acción TAP y HOLD de cada pedal.": [
+      "Switch the active GP-200 mode and customize TAP and HOLD actions for each footswitch.",
+      "Altere o modo ativo da GP-200 e personalize as ações TAP e HOLD de cada footswitch.",
+    ],
+    "Mis Presets Offline": ["My Offline Presets", "Meus Presets Offline"],
+    "Crear desde cero": ["Create from scratch", "Criar do zero"],
+    "Clonar sonido actual": ["Clone current tone", "Clonar timbre atual"],
+    "Importar .prst / .json": ["Import .prst / .json", "Importar .prst / .json"],
+    "Librería de Presets (01-A a 64-D)": ["Preset Library (01-A to 64-D)", "Biblioteca de Presets (01-A a 64-D)"],
+    "Hacé clic en cualquier preset para cargarlo en vivo en la GP-200.": [
+      "Click any preset to load it live on your GP-200.",
+      "Clique em qualquer preset para carregá-lo ao vivo na GP-200.",
+    ],
+    "Leer rango": ["Read range", "Ler intervalo"],
+    "Backup completo (256)": ["Full Backup (256)", "Backup completo (256)"],
+    "Ajustes del Preset Activo · CTRL, EXP 1/2, Quick Knobs & FX Loop": [
+      "Active Preset Settings · CTRL, EXP 1/2, Quick Knobs & FX Loop",
+      "Ajustes do Preset Ativo · CTRL, EXP 1/2, Quick Knobs e FX Loop",
+    ],
+    "Los cambios se aplican en vivo (y también funcionan en Modo Offline). Recordá guardar el preset.": [
+      "Changes apply live (and also work in Offline Mode). Remember to save your preset.",
+      "As alterações aplicam ao vivo (e funcionam no Modo Offline). Lembre-se de salvar o preset.",
+    ],
+    "Aplicar Loop / Pan": ["Apply Loop / Pan", "Aplicar Loop / Pan"],
+    "Espacio": ["Space", "Espaço"],
+    "Activar / Bypass del bloque seleccionado": ["Toggle / Bypass selected block", "Ativar / Bypass do bloco selecionado"],
+    "Cambiar a Escena A, B, C o D": ["Switch to Scene A, B, C or D", "Alternar para Cena A, B, C ou D"],
+    "Volver a Escena BASE": ["Return to BASE Scene", "Voltar para Cena BASE"],
+    "Preset anterior / siguiente": ["Previous / next preset", "Preset anterior / próximo"],
+    "Bloque anterior / siguiente en la cadena": ["Previous / next block in chain", "Bloco anterior / próximo na cadeia"],
+    "Tap Tempo (ajusta BPM en vivo)": ["Tap Tempo (live BPM)", "Tap Tempo (ajusta BPM ao vivo)"],
+    "Deshacer / Rehacer cambio de tono": ["Undo / Redo tone edit", "Desfazer / Refazer alteração"],
+    "Guardar preset (GP-200 o archivo Offline)": ["Save preset (GP-200 or Offline file)", "Salvar preset (GP-200 ou Offline)"],
+    "Abrir / cerrar esta ayuda": ["Open / close this help", "Abrir / fechar esta ajuda"],
+    "ENTRADA · IN": ["INPUT · IN", "ENTRADA · IN"],
+    "SALIDA · OUT": ["OUTPUT · OUT", "SAÍDA · OUT"],
+    "Editás tranquilo sin tocar tu pedalera · Guardalo en tu biblioteca o probalo en vivo cuando quieras.": [
+      "Edit freely without touching your pedalboard · Save to your library or audition live anytime.",
+      "Edite tranquilo sem mexer na pedaleira · Salve na biblioteca ou teste ao vivo quando quiser.",
+    ],
+    "PERILLAS 1–6": ["KNOBS 1–6", "KNOBS 1–6"],
+    "Página anterior": ["Previous page", "Página anterior"],
+    "Página siguiente": ["Next page", "Próxima página"],
   };
 
   // Build normalized lookup (lowercase trimmed Spanish -> entry)
@@ -207,7 +282,7 @@
       if (innerHit) return lead + pm[1] + innerHit[idx] + pm[3] + trail;
     }
 
-    // 3. Dynamic template patterns
+    // 3. Dynamic template & phrase patterns
     let out = core;
     if (lang === "en") {
       out = out
@@ -215,15 +290,27 @@
         .replace(/^PÁG (\d+)\/(\d+)$/i, "PAGE $1/$2")
         .replace(/^PÁG (\d+)$/i, "PG $1")
         .replace(/^ESCENA ([A-D])$/i, "SCENE $1")
+        .replace(/^Escena ([A-D])$/i, "Scene $1")
+        .replace(/^Slot físico (\S+) · Arrastrá perillas · Doble click = Reset$/i, "Physical slot $1 · Drag knobs · Double-click = Reset")
+        .replace(/^Margen libre:\s*/i, "Headroom: ")
+        .replace(/^Capturar sonido actual en Escena ([A-D])$/i, "Capture current tone to Scene $1")
         .replace(/^Versión instalada:\s*/i, "Installed version: ")
         .replace(/^Actualizaciones automáticas/i, "Automatic updates")
+        .replace(/^Guardado en GP-200/i, "Saved to GP-200")
+        .replace(/^Cargando\.\.\./i, "Loading...")
         .replace(/^(\d+) presets?$/i, "$1 presets");
     } else if (lang === "pt") {
       out = out
         .replace(/^PÁGINA (\d+) DE (\d+) · PERILLAS (\d+)[–-](\d+) DE (\d+)$/i, "PÁGINA $1 DE $2 · KNOBS $3–$4 DE $5")
         .replace(/^ESCENA ([A-D])$/i, "CENA $1")
+        .replace(/^Escena ([A-D])$/i, "Cena $1")
+        .replace(/^Slot físico (\S+) · Arrastrá perillas · Doble click = Reset$/i, "Slot físico $1 · Arraste knobs · Duplo clique = Reset")
+        .replace(/^Margen libre:\s*/i, "Margem livre: ")
+        .replace(/^Capturar sonido actual en Escena ([A-D])$/i, "Capturar timbre atual na Cena $1")
         .replace(/^Versión instalada:\s*/i, "Versão instalada: ")
-        .replace(/^Actualizaciones automáticas/i, "Atualizações automáticas");
+        .replace(/^Actualizaciones automáticas/i, "Atualizações automáticas")
+        .replace(/^Guardado en GP-200/i, "Salvo na GP-200")
+        .replace(/^Cargando\.\.\./i, "Carregando...");
     }
     return out !== core ? (lead + out + trail) : raw;
   }
