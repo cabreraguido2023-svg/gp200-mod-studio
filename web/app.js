@@ -240,7 +240,14 @@ function applyPrefs(rerender = true) {
   document.body.dataset.hideDsp = pr.showDsp ? "0" : "1";
   const uiScale = Math.max(75, Math.min(130, Number(pr.uiScale) || 100));
   pr.uiScale = uiScale;
-  document.documentElement.style.zoom = uiScale === 100 ? "" : `${uiScale}%`;
+  if (window.webkit?.messageHandlers?.setZoom) {
+    document.documentElement.style.zoom = "";
+    document.body.style.zoom = "";
+    try { window.webkit.messageHandlers.setZoom.postMessage(uiScale / 100); } catch (_) {}
+  } else {
+    document.documentElement.style.zoom = "";
+    document.body.style.zoom = uiScale === 100 ? "" : String(uiScale / 100);
+  }
   if ($("uiScaleSlider")) $("uiScaleSlider").value = String(uiScale);
   if ($("uiScaleVal")) $("uiScaleVal").textContent = `${uiScale}%`;
   if (!document.body.dataset.activeTab) document.body.dataset.activeTab = "editor";
@@ -5019,21 +5026,38 @@ window.GP200PC = {
   },
 };
 
-// PC UI Zoom / Scale controls (75% - 130%)
-function setPcUiScale(nextScale) {
+// PC UI Zoom / Scale controls (75% - 130% — Native WebKit2GTK + Chromium/Edge + Firefox)
+function setPcUiScale(nextScale, showBadge = false) {
   const clamped = Math.max(75, Math.min(130, Math.round(Number(nextScale) / 5) * 5));
   state.prefs.uiScale = clamped;
   applyPrefs(false);
+  if (showBadge) toast(`Zoom UI: ${clamped}%`);
 }
-$("uiScaleSlider")?.addEventListener("input", (e) => setPcUiScale(e.target.value));
-$("btnUiScaleDown")?.addEventListener("click", () => setPcUiScale((state.prefs.uiScale || 100) - 5));
-$("btnUiScaleUp")?.addEventListener("click", () => setPcUiScale((state.prefs.uiScale || 100) + 5));
-$("btnUiScaleReset")?.addEventListener("click", () => setPcUiScale(100));
+window.setPcUiScale = setPcUiScale;
+$("uiScaleSlider")?.addEventListener("input", (e) => setPcUiScale(e.target.value, false));
+$("uiScaleSlider")?.addEventListener("change", (e) => setPcUiScale(e.target.value, false));
+$("btnUiScaleDown")?.addEventListener("click", () => setPcUiScale((state.prefs.uiScale || 100) - 5, false));
+$("btnUiScaleUp")?.addEventListener("click", () => setPcUiScale((state.prefs.uiScale || 100) + 5, false));
+$("btnUiScaleReset")?.addEventListener("click", () => setPcUiScale(100, false));
 window.addEventListener("keydown", (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
-  if (e.key === "=" || e.key === "+") { e.preventDefault(); setPcUiScale((state.prefs.uiScale || 100) + 5); }
-  else if (e.key === "-") { e.preventDefault(); setPcUiScale((state.prefs.uiScale || 100) - 5); }
-  else if (e.key === "0") { e.preventDefault(); setPcUiScale(100); }
-});
+  const k = e.key || "";
+  const c = e.code || "";
+  if (k === "+" || k === "=" || c === "NumpadAdd" || c === "Equal") {
+    e.preventDefault();
+    setPcUiScale((state.prefs.uiScale || 100) + 5, true);
+  } else if (k === "-" || k === "_" || c === "NumpadSubtract" || c === "Minus") {
+    e.preventDefault();
+    setPcUiScale((state.prefs.uiScale || 100) - 5, true);
+  } else if (k === "0" || c === "Digit0" || c === "Numpad0") {
+    e.preventDefault();
+    setPcUiScale(100, true);
+  }
+}, true);
+window.addEventListener("wheel", (e) => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  setPcUiScale((state.prefs.uiScale || 100) + (e.deltaY < 0 ? 5 : -5), false);
+}, { passive: false });
 
 connectAndSync().then(() => loadRemoteStatus().catch(() => {}));

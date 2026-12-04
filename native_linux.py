@@ -95,7 +95,11 @@ class Gp200Window(Gtk.ApplicationWindow):
         settings.set_javascript_can_open_windows_automatically(True)
         settings.set_enable_developer_extras(True)
 
-        self.webview = WebKit2.WebView.new_with_context(ctx)
+        ucm = WebKit2.UserContentManager()
+        ucm.register_script_message_handler("setZoom")
+        ucm.connect("script-message-received::setZoom", self._on_js_set_zoom)
+
+        self.webview = WebKit2.WebView(web_context=ctx, user_content_manager=ucm)
         self.webview.set_settings(settings)
         self.webview.set_background_color(rgba)
         self.webview.connect("decide-policy", self._on_decide_policy)
@@ -105,6 +109,26 @@ class Gp200Window(Gtk.ApplicationWindow):
         self.connect("key-press-event", self._on_key_press)
         self.webview.load_uri(BASE_URL)
         self.show_all()
+
+    def _on_js_set_zoom(self, _ucm, js_result):
+        try:
+            val = js_result.get_js_value().to_double()
+            if 0.65 <= val <= 1.5:
+                self.webview.set_zoom_level(val)
+        except Exception:
+            pass
+
+    def _step_zoom(self, delta_pct: int | None):
+        if delta_pct is None:
+            next_pct = 100
+        else:
+            cur_pct = round(self.webview.get_zoom_level() * 100 / 5) * 5
+            next_pct = max(75, min(130, cur_pct + delta_pct))
+        self.webview.set_zoom_level(next_pct / 100.0)
+        try:
+            self.webview.run_javascript(f"window.setPcUiScale && window.setPcUiScale({next_pct}, true);", None, None, None)
+        except Exception:
+            pass
 
     def _on_key_press(self, _win, event):
         keyval = event.keyval
@@ -118,6 +142,15 @@ class Gp200Window(Gtk.ApplicationWindow):
             return True
         if keyval == Gdk.KEY_F5 or (ctrl and keyval in (Gdk.KEY_r, Gdk.KEY_R)):
             self.webview.reload_bypass_cache()
+            return True
+        if ctrl and keyval in (Gdk.KEY_plus, Gdk.KEY_equal, Gdk.KEY_KP_Add):
+            self._step_zoom(5)
+            return True
+        if ctrl and keyval in (Gdk.KEY_minus, Gdk.KEY_underscore, Gdk.KEY_KP_Subtract):
+            self._step_zoom(-5)
+            return True
+        if ctrl and keyval in (Gdk.KEY_0, Gdk.KEY_KP_0):
+            self._step_zoom(None)
             return True
         if ctrl and keyval in (Gdk.KEY_q, Gdk.KEY_Q):
             self.close()
