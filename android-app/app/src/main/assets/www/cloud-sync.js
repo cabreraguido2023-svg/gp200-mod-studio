@@ -13,7 +13,7 @@ window.LiveStageCloud = (() => {
     appId: "1:715680114318:web:99ea9e943a7322f2c34bdf",
     measurementId: "G-QND08Z4Q9J",
   };
-  const ADMIN_EMAIL_HINTS = ["cabreraguido"];
+  const ADMIN_EMAIL_HINTS = ["admin@livestage"];
   const DEFAULT_OTA_REPO = "livestage-labs/live-stage";
 
   const LS = {

@@ -1978,7 +1978,7 @@
             <div class="row" style="justify-content:space-between;">
               <div>
                 <div style="font-weight:900;font-size:14px;">Live Stage · Banda &amp; Nube</div>
-                <div class="hint" id="mLsUserLine">@guido_stage · Modo Local</div>
+                <div class="hint" id="mLsUserLine">@musico · Modo Local</div>
               </div>
               <button type="button" class="btn btn-sm" id="mLsRefreshBtn">↻ Sync</button>
             </div>
@@ -2038,7 +2038,7 @@
               </div>
               <div class="hint" id="mLsAuthStatusTxt">Iniciá sesión para sincronizar tus canciones, amigos y grupos entre dispositivos.</div>
               <div id="mLsAuthForm" style="display:flex;flex-direction:column;gap:7px;">
-                <input type="email" id="mLsAuthEmail" placeholder="Tu correo (ej: guido@gmail.com)">
+                <input type="email" id="mLsAuthEmail" placeholder="Tu correo (ej: musico@correo.com)">
                 <input type="password" id="mLsAuthPass" placeholder="Contraseña (mín. 6 caracteres)">
                 <div class="row" style="gap:6px;">
                   <button type="button" class="btn btn-primary btn-sm" id="mLsEmailInBtn" style="flex:1;">Entrar</button>
@@ -2061,7 +2061,7 @@
             <div class="card" style="display:flex;flex-direction:column;gap:8px;">
               <span class="eyebrow">MI PERFIL EN LA AGENDA DE MÚSICOS</span>
               <input type="text" id="mLsProfName" placeholder="Tu nombre visible">
-              <input type="text" id="mLsProfHandle" placeholder="@usuario (ej: guido_stage)">
+              <input type="text" id="mLsProfHandle" placeholder="@usuario (ej: musico_live)">
               <input type="text" id="mLsProfInst" placeholder="Instrumento (ej: Guitarra, Piano, Voz)">
               <button type="button" class="btn btn-primary btn-sm" id="mLsSaveProfBtn">Guardar perfil</button>
             </div>
@@ -2144,7 +2144,7 @@
             <div style="border-top:1px solid var(--border);padding-top:8px;margin-top:2px;display:flex;flex-direction:column;gap:6px;">
               <span class="eyebrow">ACTUALIZACIÓN EN LA NUBE (SIN PC · GITHUB)</span>
               <div class="row" style="gap:6px;">
-                <input type="text" id="mCloudOtaRepo" placeholder="usuario/repo (ej: guidocb/gp200-studio)" style="flex:1;height:34px;font-size:12px;">
+                <input type="text" id="mCloudOtaRepo" placeholder="livestage-labs/gp200-mod-studio" style="flex:1;height:34px;font-size:12px;">
                 <button type="button" class="btn btn-sm" id="mBtnCheckCloudOta">Buscar</button>
               </div>
               <div class="hint" id="mCloudOtaHint">Guardá tu repo de GitHub para que la app se actualice sola por 4G/Wi-Fi sin conectarte a la PC.</div>
@@ -5246,7 +5246,7 @@
               <span>Live Stage</span>
               <span class="ls-hdr-badge" id="mLsHdrBadge">${isFb ? "Nube" : "Local"}</span>
             </div>
-            <span class="ls-hdr-sub" id="mLsHdrSub">@${esc(u?.username || "guido_stage")}</span>
+            <span class="ls-hdr-sub" id="mLsHdrSub">@${esc(u?.username || "musico")}</span>
           </div>
         `;
       }
@@ -5281,7 +5281,7 @@
         const u = window.LiveStageCloud?.getUser?.();
         const isFb = window.LiveStageCloud?.isFirebaseActive?.();
         if ($("mLsHdrBadge")) $("mLsHdrBadge").textContent = isFb ? "Nube" : "Local";
-        if ($("mLsHdrSub")) $("mLsHdrSub").textContent = `@${u?.username || "guido_stage"}`;
+        if ($("mLsHdrSub")) $("mLsHdrSub").textContent = `@${esc(u?.username || "musico")}`;
       });
 
       // Dedicated 5-tab Live Stage bottom dock (Canciones, Setlists, Acordes, Escalas, Banda ★)

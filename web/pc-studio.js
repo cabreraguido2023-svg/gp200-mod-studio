@@ -721,7 +721,7 @@
           const res = await pcApi("/api/firmware/custom/build", {
             method: "POST",
             body: {
-              name: ($("fwCustomName")?.value || "GP200_Guido_Custom.bin").trim(),
+              name: ($("fwCustomName")?.value || "GP200_Custom.bin").trim(),
               blockStyle: FWC.blockStyle,
               theme: FWC.theme,
               tint: FWC.tint,
