@@ -238,6 +238,11 @@ function applyPrefs(rerender = true) {
   document.body.dataset.hideGearinfo = pr.showGearInfo ? "0" : "1";
   document.body.dataset.hideScenes = pr.showScenes === false ? "1" : "0";
   document.body.dataset.hideDsp = pr.showDsp ? "0" : "1";
+  const uiScale = Math.max(75, Math.min(130, Number(pr.uiScale) || 100));
+  pr.uiScale = uiScale;
+  document.documentElement.style.zoom = uiScale === 100 ? "" : `${uiScale}%`;
+  if ($("uiScaleSlider")) $("uiScaleSlider").value = String(uiScale);
+  if ($("uiScaleVal")) $("uiScaleVal").textContent = `${uiScale}%`;
   if (!document.body.dataset.activeTab) document.body.dataset.activeTab = "editor";
 
   if ($("btnToggleGearInfo")) {
@@ -3418,6 +3423,9 @@ function renderAppearanceStudio() {
   if ($("prefShowScenes")) $("prefShowScenes").checked = pr.showScenes !== false;
   if ($("prefShowDsp")) $("prefShowDsp").checked = !!pr.showDsp;
   if ($("prefAmbientGlow")) $("prefAmbientGlow").checked = !!pr.ambientGlow;
+  const sc = Math.max(75, Math.min(130, Number(pr.uiScale) || 100));
+  if ($("uiScaleSlider")) $("uiScaleSlider").value = String(sc);
+  if ($("uiScaleVal")) $("uiScaleVal").textContent = `${sc}%`;
 
   // Panel order drag-and-drop + up/down arrows
   const poList = $("panelOrderList");
@@ -5010,5 +5018,22 @@ window.GP200PC = {
     return `${String(bank).padStart(2, "0")}${ch}`;
   },
 };
+
+// PC UI Zoom / Scale controls (75% - 130%)
+function setPcUiScale(nextScale) {
+  const clamped = Math.max(75, Math.min(130, Math.round(Number(nextScale) / 5) * 5));
+  state.prefs.uiScale = clamped;
+  applyPrefs(false);
+}
+$("uiScaleSlider")?.addEventListener("input", (e) => setPcUiScale(e.target.value));
+$("btnUiScaleDown")?.addEventListener("click", () => setPcUiScale((state.prefs.uiScale || 100) - 5));
+$("btnUiScaleUp")?.addEventListener("click", () => setPcUiScale((state.prefs.uiScale || 100) + 5));
+$("btnUiScaleReset")?.addEventListener("click", () => setPcUiScale(100));
+window.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  if (e.key === "=" || e.key === "+") { e.preventDefault(); setPcUiScale((state.prefs.uiScale || 100) + 5); }
+  else if (e.key === "-") { e.preventDefault(); setPcUiScale((state.prefs.uiScale || 100) - 5); }
+  else if (e.key === "0") { e.preventDefault(); setPcUiScale(100); }
+});
 
 connectAndSync().then(() => loadRemoteStatus().catch(() => {}));

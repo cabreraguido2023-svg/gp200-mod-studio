@@ -1121,6 +1121,19 @@
           </div>
         </div>
       </div>
+
+      <div class="appear-section" style="margin-top:4px;">
+        <div class="appear-sec-head">
+          <span class="eyebrow">TAMAÑO DE INTERFAZ (ZOOM PC)</span>
+          <span id="uiScaleVal" style="font-family:var(--font-mono);font-size:12px;font-weight:800;color:var(--accent);">100%</span>
+        </div>
+        <div class="row-gap" style="align-items:center;gap:8px;">
+          <button type="button" class="btn btn-sm" id="btnUiScaleDown" title="Achicar interfaz (Ctrl -)" style="min-width:34px;">A−</button>
+          <input type="range" id="uiScaleSlider" min="75" max="130" step="5" value="100" style="flex:1;accent-color:var(--accent);cursor:pointer;">
+          <button type="button" class="btn btn-sm" id="btnUiScaleUp" title="Agrandar interfaz (Ctrl +)" style="min-width:34px;">A+</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnUiScaleReset" title="Tamaño normal (Ctrl 0)">100%</button>
+        </div>
+      </div>
     </div>
   </div>
 
