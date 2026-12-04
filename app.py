@@ -33,7 +33,26 @@ REMOTE = RemoteManager(port=PORT)
 BT_BRIDGE = BtDiscoveryBridge(PORT, REMOTE)
 _SONGBOOK_LOCK = threading.Lock()
 _RIFFS_LOCK = threading.Lock()
+_WINDOW_STYLE_LOCK = threading.Lock()
+_WINDOW_STYLE = {"dark": True, "bg": "#0b0e14", "text": "#eef2ff", "accent": "#e11d48"}
+_WINDOW_STYLE_CALLBACKS = []
 _COMPRESSIBLE_TYPES = ("application/json", "application/javascript", "text/", "image/svg+xml")
+
+
+def register_window_style_callback(cb):
+    with _WINDOW_STYLE_LOCK:
+        if cb not in _WINDOW_STYLE_CALLBACKS:
+            _WINDOW_STYLE_CALLBACKS.append(cb)
+        snap = dict(_WINDOW_STYLE)
+    try:
+        cb(snap)
+    except Exception:
+        pass
+
+
+def get_window_style():
+    with _WINDOW_STYLE_LOCK:
+        return dict(_WINDOW_STYLE)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -141,6 +160,24 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if path == "/api/health":
                 return self._send_json({"ok": True, "connected": DEVICE.connected})
+            if path == "/manifest.webmanifest":
+                st = get_window_style()
+                bg = st.get("bg") or "#0b0e14"
+                manifest = {
+                    "name": "Live Studio",
+                    "short_name": "Live Studio",
+                    "start_url": "/",
+                    "display": "standalone",
+                    "background_color": bg,
+                    "theme_color": bg,
+                    "icons": [
+                        {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml"}
+                    ],
+                }
+                return self._send_bytes(
+                    json.dumps(manifest).encode("utf-8"),
+                    "application/manifest+json; charset=utf-8",
+                )
             if path == "/api/remote/status":
                 if not self._is_local():
                     return self._send_json({"enabled": REMOTE.enabled, "localIp": REMOTE.status()["localIp"]})
@@ -458,6 +495,23 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if path == "/api/connect":
                 return self._send_json(DEVICE.connect())
+            if path == "/api/window/style":
+                if not self._is_local():
+                    return self._send_json({"ok": False}, 403)
+                dark = bool(body.get("dark", True))
+                bg = str(body.get("bg", "#0b0e14")).strip()[:16] or "#0b0e14"
+                text = str(body.get("text", "#eef2ff")).strip()[:16] or "#eef2ff"
+                accent = str(body.get("accent", "#e11d48")).strip()[:16] or "#e11d48"
+                with _WINDOW_STYLE_LOCK:
+                    _WINDOW_STYLE.update({"dark": dark, "bg": bg, "text": text, "accent": accent})
+                    snap = dict(_WINDOW_STYLE)
+                    cbs = list(_WINDOW_STYLE_CALLBACKS)
+                for cb in cbs:
+                    try:
+                        cb(snap)
+                    except Exception:
+                        pass
+                return self._send_json({"ok": True, "style": snap})
             if path == "/api/preset/select":
                 return self._send_json(DEVICE.select_preset(int(body["slot"])))
             if path == "/api/preset/save":

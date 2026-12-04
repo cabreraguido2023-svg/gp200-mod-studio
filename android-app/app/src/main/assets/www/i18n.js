@@ -94,6 +94,10 @@
     "Anillo LED": ["LED Ring", "Anel LED"],
     "Hardware": ["Hardware", "Hardware"],
     "Clásico": ["Classic", "Clássico"],
+    "TAMAÑO DE INTERFAZ (ZOOM PC)": ["INTERFACE SIZE (PC ZOOM)", "TAMANHO DA INTERFACE (ZOOM PC)"],
+    "Achicar interfaz (Ctrl -)": ["Shrink interface (Ctrl -)", "Diminuir interface (Ctrl -)"],
+    "Agrandar interfaz (Ctrl +)": ["Enlarge interface (Ctrl +)", "Aumentar interface (Ctrl +)"],
+    "Tamaño normal (Ctrl 0)": ["Normal size (Ctrl 0)", "Tamanho normal (Ctrl 0)"],
 
     // Global Settings & I/O
     "Ajustes Globales": ["Global Settings", "Ajustes Globais"],

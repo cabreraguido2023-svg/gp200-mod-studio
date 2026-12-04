@@ -14,6 +14,155 @@ import webbrowser
 PORT = int(os.environ.get("GP200_PORT", "18420"))
 URL = f"http://127.0.0.1:{PORT}/"
 
+# Win32 DWM attributes for sleek Windows 10/11 native titlebar styling
+_DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 = 19
+_DWMWA_USE_IMMERSIVE_DARK_MODE = 20
+_DWMWA_WINDOW_CORNER_PREFERENCE = 33
+_DWMWA_BORDER_COLOR = 34
+_DWMWA_CAPTION_COLOR = 35
+_DWMWA_TEXT_COLOR = 36
+_DWMWCP_ROUND = 2
+
+_CURRENT_WINDOW_STYLE = {"dark": True, "bg": "#0b0e14", "text": "#eef2ff", "accent": "#e11d48"}
+_STYLE_LOCK = threading.Lock()
+
+
+def _hex_to_colorref(hex_color: str, fallback: int = 0x00140E0B) -> int:
+    s = str(hex_color or "").strip().lstrip("#")
+    if len(s) == 3:
+        s = "".join(c * 2 for c in s)
+    if len(s) != 6:
+        return fallback
+    try:
+        r = int(s[0:2], 16)
+        g = int(s[2:4], 16)
+        b = int(s[4:6], 16)
+        return (b << 16) | (g << 8) | r
+    except ValueError:
+        return fallback
+
+
+def _set_app_user_model_id() -> None:
+    if os.name != "nt":
+        return
+    try:
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("LiveStageLabs.LiveStudio")
+    except Exception:
+        pass
+
+
+def _find_live_studio_hwnds() -> list[int]:
+    if os.name != "nt":
+        return []
+    hwnds: list[int] = []
+    try:
+        user32 = ctypes.windll.user32
+        WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+
+        def _cb(hwnd, _lparam):
+            if not user32.IsWindowVisible(hwnd):
+                return True
+            length = user32.GetWindowTextLengthW(hwnd)
+            if length <= 0:
+                return True
+            buf = ctypes.create_unicode_buffer(length + 1)
+            user32.GetWindowTextW(hwnd, buf, length + 1)
+            title = buf.value
+            if "Live Studio" in title:
+                cls_buf = ctypes.create_unicode_buffer(128)
+                user32.GetClassNameW(hwnd, cls_buf, 128)
+                cls = cls_buf.value
+                if cls.startswith("Chrome_WidgetWin") or "Edge" in cls or "Mozilla" in cls or cls == "":
+                    hwnds.append(int(hwnd))
+            return True
+
+        user32.EnumWindows(WNDENUMPROC(_cb), 0)
+    except Exception:
+        pass
+    return hwnds
+
+
+def _apply_dwm_style_to_hwnd(hwnd: int, style: dict) -> bool:
+    if os.name != "nt" or not hwnd:
+        return False
+    try:
+        dwmapi = ctypes.windll.dwmapi
+        dark_val = ctypes.c_int(1 if style.get("dark", True) else 0)
+        hr = dwmapi.DwmSetWindowAttribute(
+            ctypes.c_void_p(hwnd),
+            ctypes.c_uint(_DWMWA_USE_IMMERSIVE_DARK_MODE),
+            ctypes.byref(dark_val),
+            ctypes.sizeof(dark_val),
+        )
+        if hr != 0:
+            dwmapi.DwmSetWindowAttribute(
+                ctypes.c_void_p(hwnd),
+                ctypes.c_uint(_DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1),
+                ctypes.byref(dark_val),
+                ctypes.sizeof(dark_val),
+            )
+
+        # Windows 11 22000+ custom caption, text, accent border & rounded corners
+        caption_cr = ctypes.c_uint(_hex_to_colorref(style.get("bg", "#0b0e14"), 0x00140E0B))
+        text_cr = ctypes.c_uint(_hex_to_colorref(style.get("text", "#eef2ff"), 0x00FFF2EE))
+        border_cr = ctypes.c_uint(_hex_to_colorref(style.get("accent", "#e11d48"), 0x00481DE1))
+        corner = ctypes.c_int(_DWMWCP_ROUND)
+
+        for attr, val in (
+            (_DWMWA_CAPTION_COLOR, caption_cr),
+            (_DWMWA_TEXT_COLOR, text_cr),
+            (_DWMWA_BORDER_COLOR, border_cr),
+            (_DWMWA_WINDOW_CORNER_PREFERENCE, corner),
+        ):
+            try:
+                dwmapi.DwmSetWindowAttribute(
+                    ctypes.c_void_p(hwnd),
+                    ctypes.c_uint(attr),
+                    ctypes.byref(val),
+                    ctypes.sizeof(val),
+                )
+            except Exception:
+                pass
+        return True
+    except Exception:
+        return False
+
+
+def _apply_dwm_style_all(style: dict | None = None) -> int:
+    if os.name != "nt":
+        return 0
+    with _STYLE_LOCK:
+        if style is not None:
+            _CURRENT_WINDOW_STYLE.update(style)
+        snap = dict(_CURRENT_WINDOW_STYLE)
+    hwnds = _find_live_studio_hwnds()
+    applied = 0
+    for h in hwnds:
+        if _apply_dwm_style_to_hwnd(h, snap):
+            applied += 1
+    return applied
+
+
+def _start_titlebar_watcher(duration: float = 14.0) -> None:
+    if os.name != "nt":
+        return
+
+    def _watch():
+        deadline = time.monotonic() + duration
+        styled_once = False
+        while time.monotonic() < deadline:
+            count = _apply_dwm_style_all()
+            if count > 0:
+                if not styled_once:
+                    styled_once = True
+                    # Re-apply once more shortly after Chromium finishes painting its frame
+                    time.sleep(0.45)
+                    _apply_dwm_style_all()
+                    return
+            time.sleep(0.22)
+
+    threading.Thread(target=_watch, daemon=True).start()
+
 
 def _app_data_dir() -> str:
     base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
@@ -97,6 +246,7 @@ def _launch_ui(wait_for_close: bool) -> None:
             "--no-first-run",
             "--no-default-browser-check",
         ])
+        _start_titlebar_watcher(16.0)
         if wait_for_close:
             try:
                 proc.wait()
@@ -113,6 +263,7 @@ def _launch_ui(wait_for_close: bool) -> None:
 
 
 def main():
+    _set_app_user_model_id()
     log_path = _setup_windowed_stdio()
 
     # If Live Studio is already running, just open a window pointing to it
@@ -130,6 +281,8 @@ def main():
     def _run_server():
         try:
             import app as gp_app
+            if hasattr(gp_app, "register_window_style_callback"):
+                gp_app.register_window_style_callback(_apply_dwm_style_all)
             gp_app.main()
         except Exception:
             err = traceback.format_exc()

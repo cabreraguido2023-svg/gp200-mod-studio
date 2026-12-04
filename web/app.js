@@ -268,6 +268,7 @@ function applyPrefs(rerender = true) {
 
   saveUiPrefs();
   updateThemePickerUi();
+  syncNativeWindowTitlebar(pr.darkMode !== false);
 
   if (rerender) {
     if (state.device) renderAll();
@@ -275,6 +276,40 @@ function applyPrefs(rerender = true) {
     if (state.lastIrCurve.length) drawIrCurveSvg(state.lastIrCurve);
   }
   requestAnimationFrame(positionInspectorPointer);
+}
+
+let _lastTitlebarSig = "";
+function _cssColorToHex(val, fallback) {
+  const s = String(val || "").trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toLowerCase();
+  if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+    return "#" + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+  }
+  const m = s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (m) {
+    const h = (n) => Math.max(0, Math.min(255, Number(n) || 0)).toString(16).padStart(2, "0");
+    return `#${h(m[1])}${h(m[2])}${h(m[3])}`;
+  }
+  return fallback;
+}
+
+function syncNativeWindowTitlebar(isDark) {
+  try {
+    const cs = getComputedStyle(document.body);
+    const bg = _cssColorToHex(cs.getPropertyValue("--bg"), isDark ? "#0b0e14" : "#f4f6fa");
+    const text = _cssColorToHex(cs.getPropertyValue("--text"), isDark ? "#eef2ff" : "#141926");
+    const accent = _cssColorToHex(cs.getPropertyValue("--accent"), "#e11d48");
+    const meta = document.getElementById("metaThemeColor");
+    if (meta) meta.setAttribute("content", bg);
+    const sig = `${isDark ? 1 : 0}|${bg}|${text}|${accent}`;
+    if (sig === _lastTitlebarSig) return;
+    _lastTitlebarSig = sig;
+    fetch("/api/window/style", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dark: !!isDark, bg, text, accent }),
+    }).catch(() => {});
+  } catch (_) {}
 }
 
 function applyTheme(themeId, rerender = true) {
