@@ -4,7 +4,7 @@ set -euo pipefail
 APP_DIR="$HOME/.local/share/live-studio"
 BIN_DIR="$HOME/.local/bin"
 DESKTOP_DIR="$HOME/.local/share/applications"
-REPO_URL="https://github.com/livestage-labs/gp200-mod-studio.git"
+REPO_URL="https://github.com/livestage-labs/Live-Studio.git"
 
 echo "=========================================="
 echo "   Live Studio · Instalador para Linux"

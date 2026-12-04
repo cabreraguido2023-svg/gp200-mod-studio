@@ -107,7 +107,7 @@
 
 ### 2. Linux (Arch / CachyOS / Ubuntu / Fedora)
 ```bash
-curl -fsSL https://raw.githubusercontent.com/livestage-labs/gp200-mod-studio/main/installers/install_linux.sh | bash
+curl -fsSL https://raw.githubusercontent.com/livestage-labs/Live-Studio/main/installers/install_linux.sh | bash
 ```
 Crea automáticamente el acceso directo **Live Studio** en el menú de aplicaciones y el comando de terminal `live-studio`.
 
