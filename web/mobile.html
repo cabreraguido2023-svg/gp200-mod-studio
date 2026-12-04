@@ -2065,12 +2065,29 @@
       });
     })();
 
+    async function resolveLatestCommitSha(repo, branch = "main") {
+      try {
+        const apiUrl = `https://api.github.com/repos/${repo}/commits/${branch}?t=${Date.now()}`;
+        let meta = null;
+        if (window.GP200Android?.httpRequest) {
+          const { status, data } = await callNative("http", { url: apiUrl, method: "GET" }, 8000);
+          if (status >= 200 && status < 300) meta = data;
+        } else {
+          const r = await fetch(apiUrl, { cache: "no-store", headers: { Accept: "application/vnd.github.v3+json" } });
+          if (r.ok) meta = await r.json();
+        }
+        if (meta && typeof meta.sha === "string" && /^[0-9a-f]{40}$/i.test(meta.sha)) return meta.sha;
+      } catch (_) {}
+      return branch;
+    }
+
     async function checkSilentCloudOta(manual = false) {
       if (!HAS_ANDROID || IS_EMBEDDED_RIG) return;
       if (M.otaBusy && !manual) return;
       try {
         const branch = getOtaChannel();
-        const verUrl = `https://raw.githubusercontent.com/${DEFAULT_CLOUD_OTA_REPO}/${branch}/version.json?nocache=${Date.now()}`;
+        const latestRef = await resolveLatestCommitSha(DEFAULT_CLOUD_OTA_REPO, branch);
+        const verUrl = `https://raw.githubusercontent.com/${DEFAULT_CLOUD_OTA_REPO}/${latestRef}/version.json?nocache=${Date.now()}`;
         let rv = null;
         if (window.GP200Android.httpRequest) {
           const { status, data } = await callNative("http", { url: verUrl, method: "GET" }, 8000);
@@ -2083,9 +2100,17 @@
         const lv = JSON.parse(window.GP200Android.getAppVersionInfo() || "{}");
         const localVc = Number(lv.versionCode || 0);
         const remoteVc = Number(rv.versionCode || 0);
-        const apkUrl = rv.apkUrl || "https://livestage-labs.github.io/downloads/Live-Studio-Android.apk";
+        let apkUrl = rv.apkUrl || "https://livestage-labs.github.io/downloads/Live-Studio-Android.apk";
         if (remoteVc > localVc && apkUrl) {
-          const msg = `Nueva v${rv.version || "?"} (build ${remoteVc} > ${localVc}) · Descargando APK...`;
+          // Resolve exact latest commit SHA on livestage-labs.github.io so Fastly/Pages NEVER serves an older cached APK!
+          const mPages = apkUrl.match(/^https:\/\/livestage-labs\.github\.io\/(.+?)(?:\?.*)?$/i);
+          if (mPages) {
+            const pagesSha = await resolveLatestCommitSha("livestage-labs/livestage-labs.github.io", "main");
+            apkUrl = `https://raw.githubusercontent.com/livestage-labs/livestage-labs.github.io/${pagesSha}/${mPages[1]}?t=${Date.now()}`;
+          } else {
+            apkUrl = `${apkUrl}${apkUrl.includes("?") ? "&" : "?"}t=${Date.now()}`;
+          }
+          const msg = `Nueva v${rv.version || "?"} (build ${remoteVc} > ${localVc}) · Descargando última versión...`;
           if ($("mUpdOtaStatus")) $("mUpdOtaStatus").textContent = msg;
           if ($("mOtaStatusText")) $("mOtaStatusText").textContent = msg;
           if (typeof window.GP200Android.otaInstallApkFromUrl === "function") {
@@ -2095,7 +2120,7 @@
             window.GP200Android.otaInstallApkFromUrl(apkUrl, String(rv.version || remoteVc));
           }
         } else if (manual) {
-          const okMsg = `✓ Al día: v${lv.versionName || "1.7.1"} (build ${localVc} · nube ${remoteVc} en ${branch}).`;
+          const okMsg = `✓ Al día: v${lv.versionName || "1.7.2"} (build ${localVc} · nube ${remoteVc} en ${branch}).`;
           if ($("mUpdOtaStatus")) $("mUpdOtaStatus").textContent = okMsg;
           if ($("mOtaStatusText")) $("mOtaStatusText").textContent = okMsg;
           toast(okMsg);

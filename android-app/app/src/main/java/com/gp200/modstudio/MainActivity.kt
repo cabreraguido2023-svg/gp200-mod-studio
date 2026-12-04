@@ -1382,6 +1382,9 @@ class MainActivity : Activity() {
                     conn = (URL(apkUrl.trim()).openConnection() as HttpURLConnection).apply {
                         requestMethod = "GET"
                         instanceFollowRedirects = true
+                        useCaches = false
+                        setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
+                        setRequestProperty("Pragma", "no-cache")
                         connectTimeout = 8000
                         readTimeout = 45000
                     }
@@ -1390,6 +1393,8 @@ class MainActivity : Activity() {
                     }
                     val tmpFile = File(cacheDir, "update.apk.tmp")
                     val outFile = File(cacheDir, "update.apk")
+                    if (tmpFile.exists()) tmpFile.delete()
+                    if (outFile.exists()) outFile.delete()
                     conn.inputStream.use { inp ->
                         FileOutputStream(tmpFile).use { out ->
                             val buf = ByteArray(16384)
