@@ -1,20 +1,37 @@
-# Live Studio — Editor Profesional para Valeton GP-200
+<p align="center">
+  <img src="web/icon.svg" alt="Live Studio" width="88" height="88" />
+</p>
+
+<h1 align="center">Live Studio</h1>
 
 <p align="center">
-  <strong>Editor de escritorio (Windows y Linux) + App Android nativa para la pedalera Valeton GP-200</strong><br/>
+  <strong>Editor profesional de escritorio (Windows y Linux) + App Android nativa para la pedalera Valeton GP-200.</strong><br/>
   Compatible con <strong>Firmware Original (Stock)</strong> y <strong>Mod Comunitario Goaltoday MX42 / MX43</strong> (NAM A2 Lite, Dual Chain y SnapTone).
 </p>
 
 <p align="center">
-  <a href="https://livestage-labs.github.io/"><strong>Portal Oficial de Descargas (livestage-labs.github.io)</strong></a> ·
-  <a href="#cómo-funciona">Cómo funciona</a> ·
-  <a href="#funciones-y-características">Funciones</a> ·
-  <a href="#guía-de-instalación-y-uso">Guía de uso</a> ·
-  <a href="#versiones-destacadas-y-cambios">Versiones</a>
+  <a href="https://livestage-labs.github.io/">
+    <img src="https://img.shields.io/badge/Portal_Oficial-Descargar-D71921?style=for-the-badge&logo=githubpages&logoColor=white" alt="Portal Oficial de Descargas" />
+  </a>
+  <a href="https://livestage-labs.github.io/">
+    <img src="https://img.shields.io/badge/Versi%C3%B3n-v1.7.2-10b981?style=for-the-badge" alt="Versión v1.7.2" />
+  </a>
+  <img src="https://img.shields.io/badge/Plataformas-Windows_%C2%B7_Linux_%C2%B7_Android-0ea5e9?style=for-the-badge" alt="Windows · Linux · Android" />
+  <br/>
+  <img src="https://img.shields.io/badge/Estado-Experimental_%C2%B7_En_desarrollo-f59e0b?style=for-the-badge" alt="Proyecto experimental en desarrollo" />
 </p>
 
 > [!WARNING]
 > **Proyecto experimental en desarrollo activo:** Live Studio es un proyecto experimental que todavía se encuentra en desarrollo continuo, por lo que puede contener bugs, errores inesperados o cambios entre versiones. Se recomienda hacer un **backup completo de tus presets** antes de realizar cambios importantes o pruebas de firmware.
+
+---
+
+## Descarga oficial
+
+- **Portal oficial de descargas:** [https://livestage-labs.github.io/](https://livestage-labs.github.io/)
+- **Windows 10 / 11 (Instalador):** [Live-Studio-Windows-Setup.exe](https://livestage-labs.github.io/downloads/Live-Studio-Windows-Setup.exe)
+- **Android (APK):** [Live-Studio-Android.apk](https://livestage-labs.github.io/downloads/Live-Studio-Android.apk)
+- **Linux (Arch / Ubuntu / Fedora):** instalación rápida en una línea (ver [Guía de instalación](#guía-de-instalación-y-uso))
 
 ---
 
@@ -105,7 +122,7 @@
 2. Ejecutá el instalador. Es 100% autocontenido (no requiere instalar Python ni drivers externos), crea accesos directos en el Escritorio y Menú Inicio, e incluye desinstalador oficial.
 3. Enchufá tu Valeton GP-200 por USB y abrí **Live Studio**.
 
-### 2. Linux (Arch / CachyOS / Ubuntu / Fedora)
+### 2. Linux (Arch / Ubuntu / Fedora)
 ```bash
 curl -fsSL https://raw.githubusercontent.com/livestage-labs/Live-Studio/main/installers/install_linux.sh | bash
 ```
