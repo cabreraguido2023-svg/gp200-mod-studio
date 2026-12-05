@@ -14,7 +14,7 @@
 </p>
 
 > [!WARNING]
-> **Proyecto en desarrollo activo:** Live Studio todavía se encuentra en desarrollo continuo, por lo que puede contener bugs, errores inesperados o cambios entre versiones. Se recomienda hacer un **backup completo de tus presets** antes de realizar cambios importantes o pruebas de firmware.
+> **Proyecto experimental en desarrollo activo:** Live Studio es un proyecto experimental que todavía se encuentra en desarrollo continuo, por lo que puede contener bugs, errores inesperados o cambios entre versiones. Se recomienda hacer un **backup completo de tus presets** antes de realizar cambios importantes o pruebas de firmware.
 
 ---
 
@@ -162,3 +162,12 @@ Crea automáticamente el acceso directo **Live Studio** en el menú de aplicacio
 ## Créditos y tecnologías base
 
 Live Studio se apoya en la investigación abierta de la comunidad de **Valeton GP-200**, **Goaltoday MX42/MX43**, **Neural Amp Modeler (NAM)** y **TONE3000**.
+
+---
+
+## Reportar bugs y enviar comentarios
+
+¿Encontraste un error, un problema con tu pedalera o tenés una sugerencia para mejorar Live Studio? Podés enviarlo directamente desde GitHub Issues (con formulario guiado):
+
+- **Reportar un error o enviar sugerencias:** [Abrir un nuevo reporte en GitHub Issues](https://github.com/livestage-labs/Live-Studio/issues/new/choose)
+- **Ver reportes y mejoras en curso:** [Lista de Issues](https://github.com/livestage-labs/Live-Studio/issues)
