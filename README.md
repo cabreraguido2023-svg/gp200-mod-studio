@@ -150,37 +150,6 @@ Crea automáticamente el acceso directo **Live Studio** en el menú de aplicacio
 
 ---
 
-## Versiones destacadas y cambios
-
-### `v1.7.1` (Build 33) — Auditoría Integral de Motores, Zoom PC y Estabilidad
-- **TONE3000 IR & NAM Direct Flash**: agregado endpoint `/api/ir/library/upload-to-device` y subida directa al slot elegido (NAM `01–32` o IR `01–20`) tanto en PC como en Android.
-- **Zoom de Interfaz en PC (`75% – 130%`)**: barra deslizante en vivo con previsualización transparente al arrastrar, atajos `Ctrl + +` / `Ctrl + -` / `Ctrl + 0`, `Ctrl + Rueda` y puntito LED rojo fijo en los bloques de efectos para todos los estilos.
-- **Idiomas ES / EN / PT al 100%**: ampliado el traductor automático a atributos dinámicos (`placeholder`, `title`, `aria-label`) con más de 260 cadenas nuevas traducidas.
-- **Personalización, Modo Claro Glass y OTA**: corrección de contraste en `.btn-accent` (`var(--accent-ink)`), overrides de modo claro para modales/menús, limpieza de referencias heredadas de temas viejos y corrección del actualizador OTA hacia `version.json`.
-
-### `v1.7.0` (Build 32) — Motor Unificado de 20 Colores × Oscuro/Claro + Glass Predefinido
-- Nuevo motor completo de **20 acentos × Modo Oscuro / Modo Claro** con **Glass atmosférico siempre activo** unificado entre Live Studio PC y Android.
-
-### `v1.6.0 – v1.6.3` — Switches Táctiles, Modo Preset/Escenas y Motor i18n
-- Nuevos switches táctiles (`FAT`, `AIR`, `SYNC`) y menús de vidrio en PC idénticos a Android.
-- Barra segmentada **`Modo Preset | Modo Escenas`** en Android.
-- Rediseño del modal de Personalización en PC con vistas previas SVG de perillas.
-- Enfoque 100% dedicado a la edición de Valeton GP-200 y nuevo traductor unificado `i18n.js` en 3 idiomas.
-
-### `v1.5.7 – v1.5.9` — Instalador Windows `.exe` y Brillo Skin-Matched
-- Nuevo instalador autocontenido **`Live-Studio-Windows-Setup.exe`** (Inno Setup + ejecutable nativo sin requerir Python).
-- Sincronización del color de las perillas y del halo del showcase con el color real de cada skin 3D / GP-200 Stock en todos los bloques.
-- Portal oficial rediseñado en **[livestage-labs.github.io](https://livestage-labs.github.io/)**.
-
-### `v1.5.3 – v1.5.6` — Actualizador OTA en la Nube y Aislamiento de Modos
-- Pestaña dedicada **OTA** en Android con actualización directa por `version.json` vía puente HTTP nativo (sin caché WebView) y canal Desarrollador (`dev`).
-- Aislamiento estricto entre Wi-Fi, USB-C OTG y Modo Offline (sin reconexiones forzadas cuando elegís Offline o USB) y conexión local sin PIN.
-
-### `v1.0.0 – v1.4.x` — Base del Motor GP-200
-- Motor bidireccional USB-MIDI SysEx para Linux y Windows, cadena visual de 11 bloques con 366 modelos y skins 3D, escenas `BASE / A / B / C / D`, Dual Chain, buscador TONE3000 con filtro NAM A2 Lite, Modo Offline `.prst`, Global Settings/EQ/Ritmos y Custom Firmware Studio.
-
----
-
 ## Créditos y tecnologías base
 
 Live Studio se apoya en la investigación abierta de la comunidad de **Valeton GP-200**, **Goaltoday MX42/MX43**, **Neural Amp Modeler (NAM)** y **TONE3000**.
