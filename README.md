@@ -123,10 +123,15 @@
 3. Enchufá tu Valeton GP-200 por USB y abrí **Live Studio**.
 
 ### 2. Linux (Arch / Ubuntu / Fedora)
+Instalá desde la terminal en una sola línea (funciona con `git` o solo `curl`/`wget` + `python3`):
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/livestage-labs/Live-Studio/main/installers/install_linux.sh | bash
+curl -fsSL https://livestage-labs.github.io/downloads/install_linux.sh | bash
 ```
-Crea automáticamente el acceso directo **Live Studio** en el menú de aplicaciones y el comando de terminal `live-studio`.
+
+*(Si no tenés `curl`, podés usar `wget -qO- https://livestage-labs.github.io/downloads/install_linux.sh | bash`)*
+
+Crea automáticamente el acceso directo **Live Studio** en el menú de aplicaciones (con ícono oficial) y el comando de terminal `live-studio`. Para desinstalarlo en cualquier momento, ejecutá el script con `--uninstall`.
 
 ### 3. Android
 1. Descargá **`Live-Studio-Android.apk`** desde **[livestage-labs.github.io](https://livestage-labs.github.io/)** e instalalo.

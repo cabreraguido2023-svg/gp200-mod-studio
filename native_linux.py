@@ -11,16 +11,24 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-gi.require_version("WebKit2", "4.1")
+try:
+    gi.require_version("WebKit2", "4.1")
+except ValueError:
+    gi.require_version("WebKit2", "4.0")
 from gi.repository import Gdk, Gio, GLib, Gtk, WebKit2  # noqa: E402
 
-APP_ID = "gp200-mod-studio"
-APP_TITLE = "GP-200 Mod Studio"
+APP_ID = "live-studio"
+APP_TITLE = "Live Studio"
 PORT = int(os.environ.get("GP200_PORT", "18420"))
 BASE_URL = f"http://127.0.0.1:{PORT}/"
-DATA_DIR = os.path.expanduser("~/.local/share/gp200-mod-studio/webkit")
-ICON_PATH = os.path.expanduser("~/.local/share/icons/hicolor/scalable/apps/gp200-mod-studio.svg")
+DATA_DIR = os.path.expanduser("~/.local/share/live-studio/webkit")
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+ICON_CANDIDATES = [
+    os.path.expanduser("~/.local/share/icons/hicolor/scalable/apps/live-studio.svg"),
+    os.path.join(PROJECT_DIR, "web", "icon.svg"),
+    os.path.expanduser("~/.local/share/icons/hicolor/scalable/apps/gp200-mod-studio.svg"),
+]
+ICON_PATH = next((p for p in ICON_CANDIDATES if os.path.isfile(p)), "")
 
 
 def ensure_backend_running():
