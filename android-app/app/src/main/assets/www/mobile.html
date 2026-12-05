@@ -1749,7 +1749,7 @@
             <span style="font-size:11px;opacity:0.75;">▾</span>
           </summary>
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-            <input type="url" id="mPcUrlInput" placeholder="http://192.168.1.35:18420" style="min-height:42px;">
+            <input type="url" id="mPcUrlInput" placeholder="http://192.168.1.100:18420" style="min-height:42px;">
             <input type="hidden" id="mPcPinInput" value="">
             <button type="button" class="btn btn-primary" id="mBtnConnectWifi" style="min-height:44px;border-radius:13px;">Conectar manualmente</button>
           </div>
@@ -1942,7 +1942,7 @@
 
     const M = {
       pin: localStorage.getItem(STORAGE.PIN) || (window.__PC_SERVER__?.pin || ""),
-      pcUrl: localStorage.getItem(STORAGE.PC_URL) || (window.__PC_SERVER__?.baseUrl || (IS_STANDALONE ? "http://192.168.1.35:18420" : "")),
+      pcUrl: localStorage.getItem(STORAGE.PC_URL) || (window.__PC_SERVER__?.baseUrl || ""),
       transport: IS_STANDALONE ? "offline" : "wifi", // "wifi" | "bt" | "usb" | "offline"
       btDeviceName: "",
       dev: null,
@@ -3867,7 +3867,7 @@
     }
 
     function openConnSheet(tab = null, errMsg = "") {
-      $("mPcUrlInput").value = M.pcUrl || (IS_STANDALONE ? "http://192.168.1.35:18420" : location.origin);
+      $("mPcUrlInput").value = M.pcUrl || (IS_STANDALONE ? "" : location.origin);
       $("mPcPinInput").value = M.pin || "";
       $("mBtnAutoDiscover").classList.toggle("hidden", !(HAS_ANDROID && window.GP200Android.discoverPc));
       $("mConnOverlay").classList.remove("hidden");
@@ -4413,11 +4413,10 @@
       localStorage.setItem(STORAGE.PC_URL, M.pcUrl);
       toast("IP de Hotspot PC cargada (10.42.0.1)");
     });
-    $("mBtnPresetHome").addEventListener("click", () => {
-      $("mPcUrlInput").value = "http://192.168.1.35:18420";
-      M.pcUrl = "http://192.168.1.35:18420";
-      localStorage.setItem(STORAGE.PC_URL, M.pcUrl);
-      toast("IP Wi-Fi casa cargada (192.168.1.35)");
+    $("mBtnPresetHome")?.addEventListener("click", () => {
+      $("mPcUrlInput").value = "http://192.168.1.100:18420";
+      $("mPcUrlInput").focus();
+      toast("Ingresá la IP Wi-Fi local de tu PC o tocá Buscar PC");
     });
     $("mBtnUsbScan").addEventListener("click", renderUsbDevices);
     $("mBtnUsbConnect").addEventListener("click", () => {

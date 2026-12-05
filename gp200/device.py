@@ -855,10 +855,12 @@ class Gp200Device:
             return self.get_full_state()
 
     def scene_action(self, action: str, scene_index: int | None = None) -> dict:
-        if not self.supports(16):
-            raise RuntimeError("El firmware no soporta Escenas por USB.")
         if self.offline_mode:
             raise RuntimeError("Las Escenas solo están disponibles con la GP-200 conectada en vivo.")
+        if not self.dev_path:
+            self.connect()
+        if not self.supports(16):
+            raise RuntimeError("El firmware no soporta Escenas por USB.")
         with self.midi.lock:
             # Always read fresh active preset so slot & module-10 code match hardware even after footswitch changes
             doc = self._read_active_doc()
@@ -982,6 +984,8 @@ class Gp200Device:
 
     # --- NAM A2 Lite 32 slots ---
     def list_nam_slots(self) -> list[dict]:
+        if not self.dev_path:
+            self.connect()
         if not self.supports(512):
             raise RuntimeError("Este firmware no soporta subida directa de NAM por USB.")
         with self.midi.lock:

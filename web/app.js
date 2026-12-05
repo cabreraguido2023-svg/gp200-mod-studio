@@ -3712,7 +3712,7 @@ function renderRemoteHotspot() {
   if (active) {
     banner.classList.remove("hidden");
     banner.innerHTML = `
-      <span>✓ <strong>Hotspot GP-200 activo</strong> · Conectá tu A15 a <code>${escHtml(hs.ssid)}</code> y abrí <code>${escHtml(hs.url)}</code></span>
+      <span>✓ <strong>Hotspot GP-200 activo</strong> · Conectá tu celular Android a <code>${escHtml(hs.ssid)}</code> y abrí <code>${escHtml(hs.url)}</code></span>
       <button type="button" class="btn btn-primary btn-sm" id="btnShowHsQr">Ver QR App</button>
     `;
     $("btnShowHsQr").addEventListener("click", () => {
@@ -3745,7 +3745,7 @@ function applyRemoteData(r) {
   $("remoteStateLabel").textContent = state.remoteEnabled ? `Control Móvil ACTIVO (${modeTxt})` : "Control Móvil desactivado";
   $("remoteUfwCmd").textContent = r.ufwCmd || "";
   $("remoteFwTitle").textContent = r.ufwActive
-    ? "Firewall ufw ACTIVO en CachyOS (requiere abrir el puerto 18420):"
+    ? "Firewall ufw ACTIVO en Linux (requiere abrir el puerto 18420):"
     : "Firewall (ufw inactivo / opcional):";
   $("btnRemoteModal").classList.toggle("btn-primary", state.remoteEnabled);
   $("btnRemoteModal").classList.toggle("btn-ghost", !state.remoteEnabled);

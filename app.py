@@ -449,6 +449,10 @@ class Handler(BaseHTTPRequestHandler):
             ctype, _ = mimetypes.guess_type(full)
             with open(full, "rb") as f:
                 return self._send_bytes(f.read(), ctype or "application/octet-stream")
+        except FileNotFoundError as e:
+            return self._send_json({"error": str(e), "disconnected": True}, 503)
+        except (ValueError, RuntimeError) as e:
+            return self._send_json({"error": str(e)}, 400)
         except Exception as e:
             traceback.print_exc()
             return self._send_json({"error": str(e)}, 500)
@@ -917,6 +921,10 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 return self._send_json(res)
             return self._send_json({"error": f"Ruta desconocida: {path}"}, 404)
+        except FileNotFoundError as e:
+            return self._send_json({"error": str(e), "disconnected": True}, 503)
+        except (ValueError, RuntimeError) as e:
+            return self._send_json({"error": str(e)}, 400)
         except Exception as e:
             traceback.print_exc()
             return self._send_json({"error": str(e)}, 500)
